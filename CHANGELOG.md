@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.24.0 (2026-??-??):
+- v3.24.0 (2026-11-29):
     - PRA32-U2/P: **Dump Synth and Dump Panel** (Page C-9, and CC #115 and #116 on the Panel Channel): the values now of the synth
       parameters (of a synth, on its channel) or of the panel parameters (on the Panel Channel) as Control Changes,
       by the port that the request came from; Undo Write and Undo Read moved to Page C-10
