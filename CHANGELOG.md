@@ -1,12 +1,10 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.23.1 (2026-??-??):
-    - MIDI: Read 5 bytes per loop in all, UART MIDI first and USB MIDI in the rest (all 5 without UART MIDI, as before;
-      UART MIDI 8 before), as the sender of USB MIDI waits while it is not read, so that USB MIDI and UART MIDI at the same
-      time load a loop about as much as UART MIDI alone (also in the Customization Examples)
+- v3.24.0 (2026-??-??):
     - PRA32-U2/P: **Dump Synth and Dump Panel** (Page C-9, and CC #115 and #116 on the Panel Channel): the values now of the synth
-      parameters (of a synth, on its channel) or of the panel parameters (on the Panel Channel) as Control Changes;
-      **Get Current and Get Panel** of PRA32-U2 Editor get them by MIDI In (Undo Write and Undo Read moved to Page C-10)
+      parameters (of a synth, on its channel) or of the panel parameters (on the Panel Channel) as Control Changes,
+      by the port that the request came from; Undo Write and Undo Read moved to Page C-10
+        - PRA32-U2 Editor: **Get Current and Get Panel** get them by MIDI In (Undo goes back)
     - PRA32-U2/P: **Panel Play Mode [Key|Key|K+S|K+S|Drn|Seq]**: Drn (Drone Mode), Key Mode with the note always on
       (Panel Play Pitch Off stops it; the Play Key, Panel Key, and Panel Play retrigger it)
         - **Not compatible**: Panel Play Mode 0-38 is Key (0-31 before), 39-89 K+S (32-95), 90-115 Drn (K+S or Seq before),
@@ -14,17 +12,24 @@
     - **Assign Range (CC #41)**: The range of each of CC #16-19 (General Purpose Controller 1-4), Full (0-127),
       Low (0-64), or High (64-127), at half the resolution, e.g. for a modulation amount from the center up;
       GP1 + 3 x GP2 + 9 x GP3 + 27 x GP4 (0-80), 0 (all Full, as before) in the Presets; Rl2 and Rl1 keep the parameter
-      in the range; the lists of #16-19 (F, L, or H) in PRA32-U2 Editor; Assign Mode moved after Assign #19
-      (PRA32-U2 Editor, PRA32-U2 Native, the panel (Page A-33), and the MIDI Implementation Chart)
+      in the range; Assign Mode moved after Assign #19 (PRA32-U2 Editor, PRA32-U2 Native, the panel (Page A-33),
+      and the MIDI Implementation Chart)
+        - PRA32-U2 Editor: the lists of #16-19 (F, L, or H)
     - **Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1]**: Rl2 (Relative 2) takes the values of an endless encoder as two's
       complement (1 for +1, 127 for -1); Rel renamed Rl1 (Relative 1, 65 for +1, 63 for -1), working as before
         - **Not compatible**: Assign Mode 0-38 is Jmp (0-31 before), 39-89 Cat (32-95), 90-115 Rl2 (Cat or Rel before),
           and 116-127 Rl1 (Rel at 96-127 before); 0, 64, and 127 (e.g. the Presets) are the same
-    - Undo Write (of the panel) also brings back a program written by MIDI (CC #106, e.g. by PRA32-U2 Editor)
-    - PRA32-U2 Editor: Add Undo Write in the heading of "Write & Program Change" (for PRA32-U2 with the panel parameters),
+    - PRA32-U2/P: Undo Write also brings back a program written by MIDI (CC #106, e.g. by PRA32-U2 Editor)
+    - MIDI: Read 5 bytes per loop in all, UART MIDI first and USB MIDI in the rest (all 5 without UART MIDI, as before;
+      UART MIDI 8 before), as the sender of USB MIDI waits while it is not read, so that USB MIDI and UART MIDI at the same
+      time load a loop about as much as UART MIDI alone (also in the Customization Examples)
+    - PRA32-U2 Editor: Undo Write in the heading of "Write & Program Change" (for PRA32-U2 with the panel parameters),
       and Read (on Device) and Undo Read of the panel parameters (to test Write); "Program Change (on Device)"
-    - PRA32-U2 Editor: Tooltips (the synth and the panel): on the names, the choices and the units; on the values, the meanings
+    - PRA32-U2 Editor: Tooltips (the synth and the panel): on the names, the choices and the units (the names of
+      the Wave Tables in Osc 1 Morph); on the values, the meanings
     - PRA32-U2 Editor: Show the CC# of Panel Key, Play, and Seq Randomize Pitch/Velo
+    - PRA32-U2 Load Estimate: The MIDI input read by the veneers too (UART MIDI was not counted where loop() reads it
+      by a veneer before)
     - Fixes: PRA32-U2 Editor: The panel showed Seq Pitch 4-7 as the shifts at Seq Pattern 32-63 (Std on the device)
     - Tested with Arduino-Pico version 6.4.0
 - v3.23.0 (2026-11-22):
