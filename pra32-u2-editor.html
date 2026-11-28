@@ -291,6 +291,7 @@ input[type="range"]:not(.ready)::-moz-range-thumb {
 .prog-label.above {
   flex-direction: row;
   justify-content: flex-start;
+  align-items: center;  /* with a button (Undo Write) */
   gap: 4px;
   height: auto;
   flex-basis: 100%;
@@ -460,6 +461,13 @@ span.cc {
   max-width: 132px;
   padding: 0;
 }
+/* Assign Range by the ranges of #16-#19 (F: Full, L: Low, H: High), in the line of the name */
+.asgn-rng-select {
+  font-size: 0.85em;
+  padding: 0 16px 0 3px;
+  background-position: right 3px center;
+  margin-left: 2px;
+}
 /* A break only in 2 or 1 column (MIDI In 1, 2 / MIDI In 3, 4) */
 .narrow-only {
   display: none;
@@ -513,6 +521,7 @@ span.cc {
   .prog-label {
     flex-direction: row;
     justify-content: flex-start;
+    align-items: center;
     gap: 4px;
     height: auto;
     flex-basis: 100%;
@@ -885,6 +894,10 @@ span.cc {
 .panel-summary-buttons > button {
   margin-right: 4px;
 }
+/* Undo Write in the heading of Write & Program Change: only while it is shown (not to be pressed by mistake) */
+#writePCDetails:not([open]) > summary .panel-summary-buttons {
+  visibility: hidden;
+}
 #panelCtrlDetails > .section:last-child {
   margin-bottom: 0;
 }
@@ -905,7 +918,7 @@ span.cc {
 }
 </style>
 <script>
-const APP_NAME_VERSION = "PRA32-U2 Editor v3.23.0";
+const APP_NAME_VERSION = "PRA32-U2 Editor v3.24.0";
 
 // localStorage that throws (e.g. disabled by the Web browser) is replaced by one in memory, as the start of the page
 // reads it without try / catch. The settings are then kept only until the page is closed
@@ -1019,6 +1032,7 @@ const GEN_PURPOSE_2   = 17;
 const GEN_PURPOSE_3   = 18;
 const GEN_PURPOSE_4   = 19;
 const ASSIGN_MODE     = 42;
+const ASSIGN_RANGE    = 41;
 const ASSIGN_16       = 48;
 const ASSIGN_17       = 49;
 const ASSIGN_18       = 50;
@@ -1130,11 +1144,12 @@ var controlNumberToStringMap = new Map([
   [ OSC_SAW_W_MODE , "OSC_SAW_W_MODE " ],
   [ STRETCH_TUNE   , "STRETCH_TUNE   " ],
   [ PAN            , "PAN            " ],
-  [ ASSIGN_MODE    , "ASSIGN_MODE    " ],
   [ ASSIGN_16      , "ASSIGN_16      " ],
   [ ASSIGN_17      , "ASSIGN_17      " ],
   [ ASSIGN_18      , "ASSIGN_18      " ],
   [ ASSIGN_19      , "ASSIGN_19      " ],
+  [ ASSIGN_MODE    , "ASSIGN_MODE    " ],
+  [ ASSIGN_RANGE   , "ASSIGN_RANGE   " ],
 
   [ DISTORTION     , "DISTORTION     " ],
   [ FX_ROUTING     , "FX_ROUTING     " ],
@@ -1217,12 +1232,13 @@ var controllersInLocalStorage = [
   OSC_SAW_W_MODE ,
   STRETCH_TUNE   ,
   PAN            ,
-  ASSIGN_MODE    ,
 
   ASSIGN_16      ,
   ASSIGN_17      ,
   ASSIGN_18      ,
   ASSIGN_19      ,
+  ASSIGN_MODE    ,
+  ASSIGN_RANGE   ,
 
   DISTORTION     ,
   FX_ROUTING     ,
@@ -1308,11 +1324,12 @@ presetControllers[OSC_SAW_W_MODE ] = [127, 127, 127, 127, 127, 127, 127, 127,   
 presetControllers[STRETCH_TUNE   ] = [72 , 72 , 72 , 72 , 72 , 72 , 72 , 72 ,   72 , 72 , 72 , 72 , 72 , 72 , 72 , 72 ];
 presetControllers[PAN            ] = [64 , 64 , 64 , 64 , 64 , 64 , 64 , 64 ,   64 , 64 , 64 , 64 , 64 , 64 , 64 , 64 ];
 
-presetControllers[ASSIGN_MODE    ] = [0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ,   0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ];
 presetControllers[ASSIGN_16      ] = [74 , 74 , 74 , 74 , 74 , 74 , 74 , 0  ,   74 , 74 , 74 , 74 , 74 , 74 , 74 , 0  ];
 presetControllers[ASSIGN_17      ] = [71 , 71 , 71 , 71 , 71 , 71 , 71 , 0  ,   71 , 71 , 71 , 71 , 71 , 71 , 71 , 0  ];
 presetControllers[ASSIGN_18      ] = [47 , 47 , 47 , 47 , 47 , 47 , 47 , 0  ,   47 , 47 , 47 , 47 , 47 , 47 , 47 , 0  ];
 presetControllers[ASSIGN_19      ] = [20 , 20 , 20 , 20 , 20 , 20 , 20 , 0  ,   20 , 20 , 20 , 20 , 20 , 20 , 20 , 0  ];
+presetControllers[ASSIGN_MODE    ] = [0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ,   0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ];
+presetControllers[ASSIGN_RANGE   ] = [0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ,   0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ];
 
 presetControllers[DISTORTION     ] = [0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ,   0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ];
 presetControllers[FX_ROUTING     ] = [0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ,   0  , 0  , 0  , 0  , 0  , 0  , 0  , 0  ];
@@ -1335,8 +1352,95 @@ var transpose = 0;
 var fileReaderImportAll = new FileReader();
 var fileReaderImportCurrent = new FileReader();
 
+// The tooltips of the parameter names: the meanings of the choices shown in 3 characters, and the units of the values
+// shown (which are shown without them), at the least; see the Parameter Guide for more
+const PARAM_TOOLTIPS = [
+  [OSC_1_WAVE     , "Saw: Saw, Sqr: Square, Tri: Triangle, Sin: Sine, WT: Wave Tables, Pls: Pulse"],
+  [MIXER_SUB_OSC  , "N: Noise, S: Sub Osc (e.g. N64: Noise 100%)"],
+  [OSC_1_SHAPE    , "By Osc 1 Wave: Saw: the detune (cents), Sqr: the sync ratio, Tri: the fold gain, Sin: the FM depth (periods), WT: the Shape, Pls: the pulse width (%)"],
+  [OSC_1_MORPH    , "By Osc 1 Wave: Saw, Sqr, and Tri: the mix (%), Sin: the FM ratio, WT: the table, Pls: P (Pulse) to 0 (Saw) to S (2nd Saw)"],
+  [OSC_2_WAVE     , "Saw: Saw, Sqr: Square, Tri: Triangle, Sin: Sine, O1: as Osc 1 Wave, Nos: Noise"],
+  [MIXER_OSC_MIX  , "Osc 2 (%)"],
+  [OSC_2_COARSE   , "Semitones"],
+  [OSC_2_PITCH    , "Cents, and semitones above 50 cents (\".\": .5)"],
+  [FILTER_CUTOFF  , "Hz (e.g. 2k4: 2.4 kHz)"],
+  [FILTER_RESO    , "Q (Osc: self-oscillation)"],
+  [FILTER_EG_AMT  , "Semitones of the cutoff, at the full EG"],
+  [FILTER_KEY_TRK , "%"],
+  [EG_ATTACK      , "ms (s with \".\")"],
+  [EG_DECAY       , "ms (s with \".\")"],
+  [EG_SUSTAIN     , "%"],
+  [EG_RELEASE     , "ms (s with \".\")"],
+  [EG_OSC_AMT     , "By EG Mod Dst, at the full EG: P and 2P: cents, and semitones from 1, F: semitones of the cutoff, 1S: the Shape"],
+  [EG_OSC_DST     , "P: Osc 1 & 2 Pitch, 2P: Osc 2 Pitch, F: Filter Cutoff, 1S: Osc 1 Shape"],
+  [VOICE_MODE     , "Pol: Polyphonic, Mon: Monophonic, LP: Legato Portamento, Lgt: Legato"],
+  [PORTAMENTO     , "ms (s with \".\"); with Portamento Mode LSw and LAu, of an octave"],
+  [LFO_WAVE       , "Tri: Triangle, Sin: Sine, Nos: Red Noise, Saw: Saw, S&H: Sample & Hold, Sqr: Square"],
+  [LFO_FADE_TIME  , "ms (s with \".\")"],
+  [LFO_RATE       , "Hz (with LFO Wave Nos: the cutoff of the noise, Off: none)"],
+  [LFO_DEPTH      , "%"],
+  [LFO_OSC_AMT    , "By LFO Mod Dst, at the full LFO: P and 2P: cents, and semitones from 1, F: semitones of the cutoff, 1S: the Shape"],
+  [LFO_OSC_DST    , "P: Osc 1 & 2 Pitch, 2P: Osc 2 Pitch, F: Filter Cutoff, 1S: Osc 1 Shape"],
+  [LFO_FILTER_AMT , "Semitones of the cutoff, at the full LFO"],
+  [AMP_GAIN       , "dB (Off: silent)"],
+  [FILTER_MODE    , "LP: Low Pass, BR: Band Reject, HP: High Pass, BP: Band Pass; L-R, R-H, H-B, B-L: in between"],
+  [FILTER_DRIVE   , "dB"],
+  [AMP_ATTACK     , "ms (s with \".\")"],
+  [AMP_DECAY      , "ms (s with \".\")"],
+  [AMP_SUSTAIN    , "%"],
+  [AMP_RELEASE    , "ms (s with \".\")"],
+  [P_BEND_RANGE   , "Semitones"],
+  [COARSE_TUNE    , "Semitones"],
+  [FINE_TUNE      , "Cents"],
+  [A_D_VEL_SENS   , "%"],
+  [REL_VEL_SENS   , "%"],
+  [EG_VEL_SENS    , "%"],
+  [AMP_VEL_SENS   , "%"],
+  [A_D_KEY_TRK    , "% of +-12 / octave"],
+  [VOICE_ASGN_MODE, "1: Round Robin, 2: Smaller Number First, 3: 1 reusing the note-off voices, 4: 2 reusing the note-off voices"],
+  [VOICE_GRP_MODE , "Off, Ly2: Layering of 2 (x 2), RLy: Round Robin of 2, layered, RR2: Round Robin of 2 (x 2), RR4: Round Robin of 4, RR3: Round Robin of 3 (PRA32-U2/M)"],
+  [LFO_TRIG_MODE  , "Aut: Auto, Off, On, VOn: Voice On, VOf: Voice Off, VAu: Voice Auto (V: an LFO for each Voice)"],
+  [BTH_FILTER_AMT , "Semitones of the cutoff, at the full breath"],
+  [BTH_AMP_MOD    , "Off, Q: Quadratic, L: Linear, LO: Linear Open, QO: Quadratic Open, Opn: Open"],
+  [PORTA_MODE     , "ESw: Exponential Switch, LSw: Linear Switch, LAu: Linear Auto, EAu: Exponential Auto"],
+  [OSC_SAW_W_MODE , "Str: Straight, Cur: Curved"],
+  [STRETCH_TUNE   , "Cents at note 108"],
+  [PAN            , "L: Left, C: Center, R: Right"],
+  [ASSIGN_MODE    , "Jmp: Jump, Cat: Catch, Rl2: Relative 2 (two's complement: 1 for +1, 127 for -1), Rl1: Relative 1 (65 for +1, 63 for -1)"],
+  [ASSIGN_RANGE   , "The range of each of CC#16-19: GP1 + 3 x GP2 + 9 x GP3 + 27 x GP4 (0-80; 81-127 as 80), each 0: Full (0-127), 1: Low (0-64), 2: High (64-127)"],
+  [DISTORTION     , "dB"],
+  [FX_ROUTING     , "Dst: Distortion, Cho: Chorus, Dly: Delay, Cmp: Compressor (where the FX begin), Dry: none"],
+  [CHORUS_MIX     , "%"],
+  [CHORUS_RATE    , "Hz"],
+  [CHORUS_DEPTH   , "ms"],
+  [DELAY_LEVEL    , "%"],
+  [DELAY_MODE     , "Ste: Stereo Delay, PP: Ping Pong Delay, Rev: Reverb"],
+  [DELAY_TIME     , "ms"],
+  [DELAY_FEEDBACK , "%"],
+];
+
+function setParamTooltips() {
+  PARAM_TOOLTIPS.forEach(function([number, text]) {
+    var input = document.getElementById("input" + controlNumberToStringMap.get(number));
+    var name = input && input.parentElement.previousElementSibling;
+    if (name && name.classList.contains("param-name")) {
+      name.title = text;
+    }
+  });
+  // Write (to Device) and Program Change (on Device), as Write (to Device) and Read (on Device) of the panel
+  document.querySelectorAll("#writePCDetails button").forEach(function(button) {
+    var m = /^(writeParameters|sendProgramChange)\((\d+)\)$/.exec(button.getAttribute("onclick") || "");
+    if (m) {
+      button.title = (m[1] == "writeParameters") ?
+        "Write the current parameters to the program #" + m[2] + " of PRA32-U2 (or PRA32-U2 Web, until the page is closed) in its flash" :
+        "Program Change #" + m[2] + ": Read the program #" + m[2] + " of PRA32-U2 from its flash (the editor keeps its values)";
+    }
+  });
+}
+
 window.onload = function() {
-  // "PRA32-U2 Editor" and "v3.23.0" apart, styled apart
+  setParamTooltips();
+  // "PRA32-U2 Editor" and "v3.24.0" apart, styled apart
   var nameEnd = APP_NAME_VERSION.lastIndexOf(" v");
   var appName = document.createElement("span");
   appName.className = "app-name";
@@ -1741,7 +1845,7 @@ function updateGeneralPurposeIndicators() {
     }
     var mark = "";
     if ((mode == 1) && (current != null)) {
-      var slider = parseInt(document.getElementById("inputPerfGEN_PURPOSE_" + (index + 1)).value);
+      var slider = assignRangeValue(assignRange(index), parseInt(document.getElementById("inputPerfGEN_PURPOSE_" + (index + 1)).value));
       if ((generalPurposeLastValues[index] == current) || (slider == current)) {
         mark = "=";
       } else {
@@ -1752,15 +1856,67 @@ function updateGeneralPurposeIndicators() {
   }
 }
 
-// Assign Mode [Jmp|Cat|Rel]: 0, 1, and 2
+// Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1]: 0 (Jmp), 1 (Cat), 2 (Rl2), and 3 (Rl1), as PRA32_U2_assign_mode()
 function assignMode() {
-  return (((parseInt(localStorage.getItem("key" + controlNumberToStringMap.get(ASSIGN_MODE))) || 0) * 4) + 128) >> 8;
+  var index = (((parseInt(localStorage.getItem("key" + controlNumberToStringMap.get(ASSIGN_MODE))) || 0) * 10) + 128) >> 8;
+  return (index < 4) ? (index >> 1) : (index - 2);
+}
+
+// Assign Range: the range of General Purpose Controller 1-4 (index 0-3), as PRA32_U2_assign_range(): 0 Full (0-127),
+// 1 Low (0-64), and 2 High (64-127), the base 3 digits of the value (0-80, 81-127 as 80)
+function assignRange(index) {
+  var value = Math.min(parseInt(localStorage.getItem("key" + controlNumberToStringMap.get(ASSIGN_RANGE))) || 0, 80);
+  return Math.floor(value / Math.pow(3, index)) % 3;
+}
+
+// An absolute value in the range, as PRA32_U2_assign_range_value(): Low (v + 1) / 2 (0-64), and High 64 + that (127 at most)
+function assignRangeValue(range, value) {
+  if (range == 0) {
+    return value;
+  }
+  var half = (value + 1) >> 1;
+  return Math.min(((range == 1) ? half : (64 + half)), 127);
+}
+
+// The texts of Assign Range: "#16 Full, #17 Low (0-64), ..." (a tooltip)
+function assignRangeText(value) {
+  var names = ["Full", "Low (0-64)", "High (64-127)"];
+  var v = Math.min(parseInt(value) || 0, 80);
+  var texts = [];
+  for (var index = 0; index < 4; index++) {
+    texts.push("#" + (16 + index) + " " + names[Math.floor(v / Math.pow(3, index)) % 3]);
+  }
+  return texts.join(", ");
+}
+
+// The lists of Assign Range (#16-#19): the digits of the value (shown), and the value from them (selected)
+function updateAsgnRangeSelects(value) {
+  var v = Math.min(parseInt(value) || 0, 80);
+  for (var index = 0; index < 4; index++) {
+    var select = document.getElementById("selectASSIGN_RANGE_" + index);
+    if (select) {
+      select.value = String(Math.floor(v / Math.pow(3, index)) % 3);
+    }
+  }
+}
+
+function onChangeAsgnRangeSelect(index, value) {
+  var v = Math.min(parseInt(localStorage.getItem("key" + controlNumberToStringMap.get(ASSIGN_RANGE))) || 0, 80);
+  var weight = Math.pow(3, index);
+  v += (parseInt(value) - (Math.floor(v / weight) % 3)) * weight;
+  saveUndo();
+  onChangeControlChange(ASSIGN_RANGE, v);
+}
+
+// Assign Mode Rl2 and Rl1: the step that the value adds to the parameter, as PRA32_U2_assign_relative_step()
+function assignRelativeStep(mode, value) {
+  return (mode == 2) ? ((value < 64) ? value : (value - 128)) : (value - 64);
 }
 
 // General Purpose Controller 1-4 (from MIDI In, or the sliders), as PRA32-U2: the parameter (or the performance control) of
 // Assign #16-#19, and the value to set, by Assign Mode: Jmp, the value at once; Cat, only after the value comes to that of
-// the parameter (the same, or across it), so that it does not jump; Rel, the value - 64 added to that of the parameter (the
-// sliders of the editor: absolute values, as Jmp); { dst: 0 } if none now. The value of the parameter here is that of the
+// the parameter (the same, or across it), so that it does not jump; Rl2 and Rl1, a relative value added to that of the
+// parameter (the sliders of the editor: absolute values, as Jmp); { dst: 0 } if none now. The value of the parameter here is that of the
 // editor (as PRA32-U2 has it, unless it was changed on PRA32-U2 alone, e.g. by the panel)
 var generalPurposeLastValues = [-1, -1, -1, -1];
 function generalPurposeDst(index, value, absolute) {
@@ -1778,9 +1934,14 @@ function generalPurposeDst(index, value, absolute) {
     return { dst: 0, value: value };  // none that the editor shows
   }
   var mode = assignMode();
-  if ((mode == 2) && !absolute) {
-    return { dst: dst, value: Math.min(Math.max(current + value - 64, 0), 127) };
+  var range = assignRange(index);
+  if ((mode >= 2) && !absolute) {
+    var low  = (range == 2) ? 64 : 0;
+    var high = (range == 1) ? 64 : 127;
+    return { dst: dst, value: Math.min(Math.max(current + assignRelativeStep(mode, value), low), high) };
   }
+  value = assignRangeValue(range, value);
+  generalPurposeLastValues[index] = value;
   if ((mode != 1) || (value == current) || (last == current) || ((last >= 0) && (last < current) && (value > current)) ||
       ((last > current) && (value < current))) {
     return { dst: dst, value: value };
@@ -1796,6 +1957,10 @@ function onMIDIMessage(event) {
   var status = event.data[0];
   if (!(status >= 0x80) || (status == 0xF0) || (status == 0xF7)) {
     return;
+  }
+
+  if ((event.data[0] == (CONTROL_CHANGE | panelCCCh())) && (event.data.length >= 3)) {
+    panelOnReceiveValue(event.data[1], event.data[2]);  // the panel parameters (e.g. by Get Panel)
   }
 
   if (event.data[0] == (CONTROL_CHANGE | midi_ch)) {
@@ -1818,6 +1983,7 @@ function onMIDIMessage(event) {
       updateDisplayOfPerformanceControl(SUSTAIN_PEDAL, 0);
     }
     if (controllersInLocalStorage.indexOf(number) >= 0) {
+      if (dumpWaiting == "synth") { dumpWaiting = null; }
       updateDisplayOfControl(number, value);
       if (DIMMING_CONTROLS.indexOf(number) >= 0) {
         updateDimmedParameters();
@@ -2360,6 +2526,109 @@ function shapeAmtDispValue(value) {
   return (a == 0) ? "0" : (((a < 100) ? ((n > 0) ? "+" : "-") : "") + String(a));
 }
 
+// The tooltip of the value shown (e.g. "[LSw]" -> "Linear Switch", "[100]" -> "100 ms", "[2k4]" -> "2.4 kHz"): the
+// meaning of the choice, or the value with its unit (and its sign where it does not fit), at the least
+const VALUE_CHOICE_NAMES = {
+  "Saw": "Saw", "Sqr": "Square", "Tri": "Triangle", "Sin": "Sine", "WT": "Wave Tables", "Pls": "Pulse", "O1": "as Osc 1 Wave",
+  "Nos": "Noise", "P": "Osc 1 & 2 Pitch", "2P": "Osc 2 Pitch", "F": "Filter Cutoff", "1S": "Osc 1 Shape",
+  "Pol": "Polyphonic", "Mon": "Monophonic", "LP": "Low Pass", "Lgt": "Legato", "S&H": "Sample & Hold",
+  "BR": "Band Reject", "HP": "High Pass", "BP": "Band Pass", "L-R": "Low Pass to Band Reject", "R-H": "Band Reject to High Pass",
+  "H-B": "High Pass to Band Pass", "B-L": "Band Pass to Low Pass",
+  "Ly2": "Layering of 2 (x 2)", "RLy": "Round Robin of 2, layered", "RR2": "Round Robin of 2 (x 2)", "RR4": "Round Robin of 4",
+  "RR3": "Round Robin of 3", "Aut": "Auto", "VOn": "Voice On", "VOf": "Voice Off", "VAu": "Voice Auto",
+  "Q": "Quadratic", "L": "Linear", "LO": "Linear Open", "QO": "Quadratic Open", "Opn": "Open",
+  "ESw": "Exponential Switch", "LSw": "Linear Switch", "LAu": "Linear Auto", "EAu": "Exponential Auto",
+  "Str": "Straight", "Cur": "Curved", "Jmp": "Jump", "Cat": "Catch", "Rl2": "Relative 2 (two's complement)", "Rl1": "Relative 1 (64 + n)",
+  "Dst": "Distortion", "Cho": "Chorus", "Dly": "Delay", "Cmp": "Compressor", "Dry": "Dry",
+  "Ste": "Stereo Delay", "PP": "Ping Pong Delay", "Rev": "Reverb",
+};
+
+function valueTooltip(number, value, disp) {
+  var v = parseInt(value), d = String(disp);
+  var signed = function(text) {  // the sign where it does not fit (e.g. "100" for -100)
+    return (/^[0-9.]/.test(text) && (text != "0") && (v < 64)) ? "-" + text : (/^[0-9.]/.test(text) && (text != "0") && (v > 64)) ? "+" + text : text;
+  };
+  var num = function(text) { return text.replace(/^(-|\+)?\./, "$10.").replace(/\.$/, ".5"); };  // ".5" -> "0.5", "1." -> "1.5"
+  var time = function(text) { return (text == "0") ? "0 (none)" : (text.indexOf(".") >= 0) ? text.replace(/\.$/, "") + " s" : text + " ms"; };
+  var hz = function(text) { return /k/.test(text) ? text.replace(/k(\d)/, ".$1").replace(/k$/, "") + " kHz" : num(text) + " Hz"; };
+  var wave = function(n) { return Math.floor(((parseInt(localStorage.getItem("key" + controlNumberToStringMap.get(n))) || 0) * 10 + 128) >> 8); };
+  switch (number) {
+  case VOICE_MODE:
+    return (d == "LP") ? "Legato Portamento" : (VALUE_CHOICE_NAMES[d] || "");
+  case LFO_WAVE:
+    return (d == "Nos") ? "Red Noise" : (VALUE_CHOICE_NAMES[d] || "");
+  case OSC_2_WAVE:
+    return (d == "Nos") ? "White Noise" : (VALUE_CHOICE_NAMES[d] || "");
+  case OSC_1_WAVE: case EG_OSC_DST: case LFO_OSC_DST: case FILTER_MODE:
+  case VOICE_GRP_MODE: case LFO_TRIG_MODE: case BTH_AMP_MOD: case PORTA_MODE: case OSC_SAW_W_MODE: case ASSIGN_MODE:
+  case FX_ROUTING: case DELAY_MODE:
+    return VALUE_CHOICE_NAMES[d] || "";
+  case VOICE_ASGN_MODE:
+    return "Mode " + d;
+  case ASSIGN_RANGE:
+    return assignRangeText(v);
+  case EG_ATTACK: case EG_DECAY: case EG_RELEASE: case AMP_ATTACK: case AMP_DECAY: case AMP_RELEASE: case LFO_FADE_TIME:
+    return time(d);
+  case PORTAMENTO:
+    return time(d) + (((wave(PORTA_MODE) >= 2) && (wave(PORTA_MODE) <= 4) && (d != "0")) ? " (an octave)" : "");
+  case FILTER_CUTOFF: case CHORUS_RATE:
+    return hz(d);
+  case LFO_RATE:
+    return (d == "Off") ? "Off (no low pass)" : hz(d) + ((wave(LFO_WAVE) == 2) ? ", the cutoff of the noise" : "");
+  case FILTER_RESO:
+    return (d == "Osc") ? "Self-oscillation" : "Q " + num(d);
+  case AMP_GAIN:
+    return (d == "Off") ? "Off (silent)" : d + " dB";
+  case FILTER_DRIVE: case DISTORTION:
+    return d + " dB";
+  case CHORUS_DEPTH: case DELAY_TIME:
+    return num(d) + " ms";
+  case OSC_2_COARSE: case COARSE_TUNE: case P_BEND_RANGE:
+    return d + " semitones";
+  case OSC_2_PITCH:
+    return (Math.abs(v - 64) <= 32) ? d + " cents" : num(signed(d)) + " semitones";
+  case FINE_TUNE:
+    return signed(d) + " cents";
+  case STRETCH_TUNE:
+    return d + " cents at note 108";
+  case FILTER_EG_AMT: case LFO_FILTER_AMT: case BTH_FILTER_AMT:
+    return signed(d) + " semitones of the cutoff";
+  case EG_OSC_AMT: case LFO_OSC_AMT:
+    {
+      var dst = wave((number == EG_OSC_AMT) ? EG_OSC_DST : LFO_OSC_DST);
+      if (dst <= 3) { return (Math.abs(v - 64) <= 31) ? d + " cents" : signed(d) + " semitones"; }
+      return signed(d) + ((dst == 4) ? " semitones of the cutoff" : " (the Shape)");
+    }
+  case EG_SUSTAIN: case AMP_SUSTAIN: case LFO_DEPTH: case CHORUS_MIX: case DELAY_LEVEL: case DELAY_FEEDBACK:
+  case EG_VEL_SENS: case AMP_VEL_SENS:
+    return d.replace(/%$/, "") + "%";
+  case MIXER_OSC_MIX:
+    return "Osc 2 " + d.replace(/%$/, "") + "%";
+  case FILTER_KEY_TRK: case A_D_VEL_SENS: case REL_VEL_SENS: case A_D_KEY_TRK:
+    return signed(d.replace(/%$/, "")) + "%";
+  case PAN:
+    return (d == "C") ? "Center" : ((d[0] == "L") ? "Left " : "Right ") + d.slice(1);
+  case MIXER_SUB_OSC:
+    return (d == "0") ? "None" : ((d[0] == "N") ? "Noise " : "Sub Osc ") + Math.round(parseInt(d.slice(1)) * 100 / 64) + "%";
+  case OSC_1_SHAPE:
+    return ["Detune " + num(d) + " cents", "Sync ratio " + num(d), "Fold gain " + num(d), "FM depth " + num(d) + " periods", "Shape " + d,
+            "Pulse width " + d.replace(/%$/, "") + "%"][wave(OSC_1_WAVE)] || "";
+  case OSC_1_MORPH:
+    {
+      var w = wave(OSC_1_WAVE);
+      if (w <= 2) { return ["Multi Saw ", "Sync Square ", "Folded Triangle "][w] + d.replace(/%$/, "") + "%"; }
+      if (w == 3) { return "FM ratio " + num(d); }
+      if (w == 4) {  // the names of the tables, as the Parameter Guide
+        var n = parseInt(d.replace(/^WT/, ""));
+        return "Wave Table " + n + " (" + ["Sync Pulse 1/8", "Sync Pulse 1/4", "Serial Sync 8/3", "Sync & Ring", "8+0 to 0+8",
+                                           "6+0 to 0+10"][n] + ")";
+      }
+      return (d == "0") ? "Saw" : ((d[0] == "P") ? "Pulse " : "2nd Saw ") + Math.round(parseInt(d.slice(1)) * 100 / 64) + "%";
+    }
+  }
+  return "";
+}
+
 function updateDisplayOfControl(number, value) {
   var input = document.getElementById("input" + controlNumberToStringMap.get(number));
   input.value = parseInt(value);
@@ -2578,10 +2847,15 @@ function updateDisplayOfControl(number, value) {
       dispValue = ary[index];
     }
     break;
+  case ASSIGN_RANGE    :
+    dispValue = String(Math.min(parseInt(value), 80));  // GP1 + 3 x GP2 + 9 x GP3 + 27 x GP4 (the tooltip tells them)
+    updateAsgnRangeSelects(value);  // the lists of #16-#19
+    alwaysShown = true;
+    break;
   case ASSIGN_MODE     :
     {
-      var ary = ["Jmp","Cat","Rel"];
-      var index = ((value * 4) + 128) >> 8;
+      var ary = ["Jmp","Jmp","Cat","Cat","Rl2","Rl1"];
+      var index = ((value * 10) + 128) >> 8;
       dispValue = ary[index];
     }
     break;
@@ -2610,6 +2884,7 @@ function updateDisplayOfControl(number, value) {
   document.getElementById("span" + controlNumberToStringMap.get(number)).innerHTML = value;
   if (alwaysShown || (String(value) != dispValue)) {
     document.getElementById("span2" + controlNumberToStringMap.get(number)).innerHTML = "[" + dispValue + "]";
+    document.getElementById("span2" + controlNumberToStringMap.get(number)).title = valueTooltip(number, value, dispValue);
   } else {
     document.getElementById("span2" + controlNumberToStringMap.get(number)).innerHTML = "";
   }
@@ -2688,6 +2963,7 @@ function setRandom() {
         (i != AMP_SUSTAIN    ) &&
         (i != AMP_RELEASE    ) &&
         (i != ASSIGN_MODE    ) &&
+        (i != ASSIGN_RANGE   ) &&
         (i != ASSIGN_16      ) &&
         (i != ASSIGN_17      ) &&
         (i != ASSIGN_18      ) &&
@@ -2803,6 +3079,16 @@ function sendProgramChange(number) {
     midiOutput.send([(PROGRAM_CHANGE | midi_ch), number]);
     sleep(2);
   }
+}
+
+// Undo Write of PRA32-U2 with the panel parameters (on the Panel CC Ch, as Undo Write of the panel): the last Write,
+// by the panel or by MIDI (e.g. Write (to Device) of the editor)
+function undoWrite() {
+  if (!confirm("Bring back what the last Write replaced in the flash of PRA32-U2?")) {
+    return;
+  }
+  panelSendCC(105, 0);
+  panelSendCC(105, 127);
 }
 
 function writeParameters(number) {
@@ -3451,18 +3737,22 @@ const PERFORMANCE_CONTROLS = new Map([
 function onChangePerformanceControl(number, value) {
   updateDisplayOfPerformanceControl(number, value);
   var numberToSend = number;
+  var valueToSend  = parseInt(value);
   if ((number >= GEN_PURPOSE_1) && (number <= GEN_PURPOSE_4)) {
-    // The parameter of Assign #16-#19, as PRA32-U2 takes it (and as from MIDI In); with Assign Mode Rel, the slider sends
+    // The parameter of Assign #16-#19, as PRA32-U2 takes it (and as from MIDI In); with Assign Mode Rl2 or Rl1, the slider sends
     // the Control Change of the parameter itself (an absolute value, which PRA32-U2 would take as a relative one by the slider's)
-    var dst = generalPurposeDst(number - GEN_PURPOSE_1, parseInt(value), true).dst;
-    if ((assignMode() == 2) && (dst != 0)) {
+    // (in the range of Assign Range, as PRA32-U2 takes the value of the General Purpose Controller in it)
+    var generalPurpose = generalPurposeDst(number - GEN_PURPOSE_1, parseInt(value), true);
+    var dst = generalPurpose.dst;
+    if ((assignMode() >= 2) && (dst != 0)) {
       numberToSend = dst;
+      valueToSend = generalPurpose.value;
     }
     updateGeneralPurposeIndicators();
     if (PERFORMANCE_CONTROLS.has(dst)) {
-      updateDisplayOfPerformanceControl(dst, value);
+      updateDisplayOfPerformanceControl(dst, generalPurpose.value);
     } else if (dst != 0) {
-      updateDisplayOfControl(dst, value);
+      updateDisplayOfControl(dst, generalPurpose.value);
       if (DIMMING_CONTROLS.indexOf(dst) >= 0) {
         updateDimmedParameters();
       }
@@ -3475,7 +3765,7 @@ function onChangePerformanceControl(number, value) {
     } else if (number == CH_PRESSURE) {
       midiOutput.send([(CH_PRESSURE | midi_ch), parseInt(value)]);
     } else {
-      midiOutput.send([(CONTROL_CHANGE | midi_ch), numberToSend, parseInt(value)]);
+      midiOutput.send([(CONTROL_CHANGE | midi_ch), numberToSend, valueToSend]);
     }
     sleep(2);
   }
@@ -3796,12 +4086,13 @@ function fileExport() {
   str += fileExportOneLine(OSC_SAW_W_MODE );
   str += fileExportOneLine(STRETCH_TUNE   );
   str += fileExportOneLine(PAN            );
-  str += fileExportOneLine(ASSIGN_MODE    );
   str += "\n";
   str += fileExportOneLine(ASSIGN_16      );
   str += fileExportOneLine(ASSIGN_17      );
   str += fileExportOneLine(ASSIGN_18      );
   str += fileExportOneLine(ASSIGN_19      );
+  str += fileExportOneLine(ASSIGN_MODE    );
+  str += fileExportOneLine(ASSIGN_RANGE   );
   str += "\n";
   str += fileExportOneLine(DISTORTION     );
   str += fileExportOneLine(FX_ROUTING     );
@@ -3873,7 +4164,8 @@ function getStoredCCValueString(index, number) {
 
 <details class="section" id="midiDetails" open>
 <summary class="midi-bar"><span class="midi-bar-items"><span>MIDI</span>
-<span class="midi-buttons" onclick="event.preventDefault()"><button type="button" onclick="sendCurrentParameters()">Send Current</button></span></span></summary>
+<span class="midi-buttons" onclick="event.preventDefault()"><button type="button" onclick="sendCurrentParameters()">Send Current</button>
+<button type="button" onclick="onClickGetCurrent()" title="Gets the parameters of the synth of MIDI Ch from PRA32-U2/P or /M/P by MIDI In (Dump Synth, CC#115): Basic Ch + 0 to + 3 only. Undo goes back (and sends it)">Get Current</button></span></span></summary>
 <div class="section midi">
 <div class="midi-item"><span class="lbl-midi">MIDI Ch</span>
 <select id="selectMIDICh" size="1" onchange="onChangeMIDICh()">
@@ -4021,7 +4313,7 @@ function getStoredCCValueString(index, number) {
 </details>
 
 <details class="section" id="writePCDetails">
-<summary>Write &amp; Program Change</summary>
+<summary style="color:green">Write &amp; Program Change <span class="panel-summary-buttons" onclick="event.preventDefault()"><button type="button" id="buttonUndoWrite" onclick="undoWrite()" style="color:green" title="Bring back what the last Write (of a program, or of the panel parameters) replaced in the flash of PRA32-U2: with the panel parameters only (PRA32-U2/P, PRA32-U2/M/P, and PRA32-U2/M/P Web), on the Panel CC Ch">Undo Write</button></span></summary>
 <div class="section prog-row">
 <div class="prog-group">
 <div class="prog-label lbl-green" style="color:green"><span>Write</span> <span>(to Device)</span></div>
@@ -4053,7 +4345,7 @@ function getStoredCCValueString(index, number) {
 
 <div class="section prog-row">
 <div class="prog-group">
-<div class="prog-label lbl-green" style="color:green"><span>Program Change</span> <span>(to Device)</span></div>
+<div class="prog-label lbl-green" style="color:green"><span>Program Change</span> <span>(on Device)</span></div>
 <div class="banks split-2">
 <div class="bank named">
   <button type="button" onclick="sendProgramChange(4)" style="color:green">#4</button>
@@ -4317,10 +4609,6 @@ function getStoredCCValueString(index, number) {
   <div class="param-name">Pan <span class="cc">CC#10</span></div>
   <div class="param-ctrl soft-marker-c"><input  id="inputPAN            "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(PAN            , value)"><span    id="spanPAN            " >-</span><span   id="span2PAN            " >-</span></div>
 </div>
-<div class="param">
-  <div class="param-name"><b>Assign</b> Mode <span class="sup">[Jmp|Cat|Rel]</span> <span class="cc">CC#42</span></div>
-  <div class="param-ctrl soft-markers-3"><input  id="inputASSIGN_MODE    "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(ASSIGN_MODE    , value)"><span    id="spanASSIGN_MODE    " >-</span><span   id="span2ASSIGN_MODE    " >-</span></div>
-</div>
 </div>
 <div class="param-group param-group-continuing">
 <div class="param">
@@ -4338,6 +4626,14 @@ function getStoredCCValueString(index, number) {
 <div class="param">
   <div class="param-name"><b>Assign</b> #19 <select id="selectASSIGN_19" class="asgn-dst-select" onchange="onChangeAsgnDstSelect(ASSIGN_19, value)" aria-label="Assign #19"></select> <span class="cc">CC#51</span></div>
   <div class="param-ctrl"><input  id="inputASSIGN_19      "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(ASSIGN_19      , value)"><span    id="spanASSIGN_19      " >-</span><span   id="span2ASSIGN_19      " >-</span></div>
+</div>
+<div class="param">
+  <div class="param-name"><b>Assign</b> Mode <span class="sup">[Jmp|Jmp|Cat|Cat|Rl2|Rl1]</span> <span class="cc">CC#42</span></div>
+  <div class="param-ctrl soft-markers-6"><input  id="inputASSIGN_MODE    "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(ASSIGN_MODE    , value)"><span    id="spanASSIGN_MODE    " >-</span><span   id="span2ASSIGN_MODE    " >-</span></div>
+</div>
+<div class="param">
+  <div class="param-name"><b>Assign</b> Range <select id="selectASSIGN_RANGE_0" class="asgn-rng-select" onchange="onChangeAsgnRangeSelect(0, value)" aria-label="Assign Range #16" title="The range of #16: F: Full (0-127), L: Low (0-64), H: High (64-127)"><option value="0">F</option><option value="1">L</option><option value="2">H</option></select><select id="selectASSIGN_RANGE_1" class="asgn-rng-select" onchange="onChangeAsgnRangeSelect(1, value)" aria-label="Assign Range #17" title="The range of #17: F: Full (0-127), L: Low (0-64), H: High (64-127)"><option value="0">F</option><option value="1">L</option><option value="2">H</option></select><select id="selectASSIGN_RANGE_2" class="asgn-rng-select" onchange="onChangeAsgnRangeSelect(2, value)" aria-label="Assign Range #18" title="The range of #18: F: Full (0-127), L: Low (0-64), H: High (64-127)"><option value="0">F</option><option value="1">L</option><option value="2">H</option></select><select id="selectASSIGN_RANGE_3" class="asgn-rng-select" onchange="onChangeAsgnRangeSelect(3, value)" aria-label="Assign Range #19" title="The range of #19: F: Full (0-127), L: Low (0-64), H: High (64-127)"><option value="0">F</option><option value="1">L</option><option value="2">H</option></select> <span class="cc">CC#41</span></div>
+  <div class="param-ctrl"><input  id="inputASSIGN_RANGE   "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(ASSIGN_RANGE   , value)"><span    id="spanASSIGN_RANGE   " >-</span><span   id="span2ASSIGN_RANGE   " >-</span></div>
 </div>
 </div>
 </div>
@@ -4394,8 +4690,9 @@ function getStoredCCValueString(index, number) {
 <summary>Panel &amp; Step Sequencer <span class="cc">for PRA32-U2/P and PRA32-U2/M/P</span></summary>
 <details class="section panel-sub" id="panelCtrlDetails" open>
 <summary>Panel &amp; Operations <span class="panel-summary-buttons" onclick="event.preventDefault()"><button type="button" onclick="sendPanelCurrent()">Send Panel</button>
-<button type="button" id="buttonPanelKey" title="Panel Key (CC#110): plays Panel Play Pitch while pressed (Key and K+S)">Key</button>
-<button type="button" id="buttonPanelPlay" onclick="onClickPanelPlay()" title="Panel Play (CC#111): Key: holds the note; K+S and Seq: starts and stops the sequencer">Play</button></span></summary>
+<button type="button" onclick="onClickGetPanel()" title="Gets the panel parameters from PRA32-U2/P or /M/P by MIDI In (Dump Panel, CC#116). Undo goes back (and sends them)">Get Panel</button>
+<button type="button" id="buttonPanelKey" title="Panel Key (CC#110): plays Panel Play Pitch while pressed (Key and K+S); retriggers it (Drn)">Key <span class="cc">CC#110</span></button>
+<button type="button" id="buttonPanelPlay" onclick="onClickPanelPlay()" title="Panel Play (CC#111): Key: holds the note; K+S and Seq: starts and stops the sequencer; Drn: retriggers the note">Play <span class="cc">CC#111</span></button></span></summary>
 <div class="section misc">
 <div class="misc-group"><span>Basic Ch</span><div class="misc-buttons">
 <select id="selectPanelCh" onchange="onChangePanelCh()" aria-label="Basic Ch"></select><span class="cc" id="spanPanelCCCh"></span>
@@ -4405,19 +4702,22 @@ function getStoredCCValueString(index, number) {
 </div>
 <div class="section misc">
 <div class="misc-group"><span>Actions</span><div class="misc-buttons">
-<button type="button" onclick="panelRandomizeSteps(16)">Seq Randomize Pitch</button>
-<button type="button" onclick="panelRandomizeSteps(70)">Seq Randomize Velo</button>
+<button type="button" onclick="panelRandomizeSteps(16)">Seq Randomize Pitch <span class="cc">CC#112</span></button>
+<button type="button" onclick="panelRandomizeSteps(70)">Seq Randomize Velo <span class="cc">CC#113</span></button>
 <button type="button" id="buttonPanelUndo" onclick="panelUndo()" title="Back to the panel parameters before the last change (Seq Randomize Pitch/Velo, Initialize, User Preset, Import, or a move of a slider or a check box) (Ctrl+Z, with the focus here)">Undo</button>
 <button type="button" id="buttonPanelRedo" onclick="panelRedo()" title="Forward again to the panel parameters before Undo (Ctrl+Y or Ctrl+Shift+Z, with the focus here)">Redo</button></div></div>
 </div>
 <div class="section misc">
-<div class="misc-group"><span>Store &amp; Write</span><div class="misc-buttons">
+<div class="misc-group"><span>Store &amp; File</span><div class="misc-buttons">
 <button type="button" onclick="panelInitValues()">Initialize</button>
 <button type="button" id="buttonPanelRecall" onclick="panelRecall()">User Preset (from Browser)</button>
 <button type="button" id="buttonPanelStore" onclick="panelStore()">Store (to Browser)</button>
 <input type="file" id="filePanelImport" style="display:none" accept=".json">
 <button type="button" onclick="document.getElementById('filePanelImport').click()">Import</button>
-<button type="button" onclick="panelExport()">Export</button>
+<button type="button" onclick="panelExport()">Export</button></div></div>
+</div>
+<div class="section misc">
+<div class="misc-group"><span style="color:green">Write &amp; Read</span><div class="misc-buttons">
 <span id="divPanelOps" style="display:contents"></span></div></div>
 </div>
 </details>
@@ -4516,10 +4816,12 @@ function panelClamp(v, min, max) { return Math.min(Math.max(v, min), max); }
 function panelSigned(v) { return (v > 0 ? "+" : "") + v; }
 function panelHex2(v) { return "x" + v.toString(16).toUpperCase().padStart(2, "0"); }
 
+const PANEL_PLAY_MODES = ["Key", "Key", "K+S", "K+S", "Drn", "Seq"];
+
 // [category, name, supplement, CC#, default, display, markers (the class of PRA32-U2 Editor)], in groups (rows of 4)
 const PANEL_PARAM_GROUPS = [
   // In the order of the pages of the panel (B-0 to B-3), 2 a page (MIDI Basic Ch of B-3 is an empty cell here)
-  [["Panel", "Play Mode",  "[Key|K+S|Seq]",             53, 0,   v => ["Key", "K+S", "Seq"][(v * 4 + 128) >> 8], "soft-markers-3"],
+  [["Panel", "Play Mode",  "[Key|Key|K+S|K+S|Drn|Seq]", 53, 0,   v => PANEL_PLAY_MODES[(v * 10 + 128) >> 8],    "soft-markers-6"],
    ["Panel", "Scale",      "[Maj|Min|Mel|MaP|MiP|Chr]", 51, 0,   v => PANEL_SCALES[(v * 10 + 128) >> 8],        "soft-markers-6"],
    ["Panel", "Pitch Ofst", "[- to +]",                  56, 64,  v => panelSigned(panelClamp(v - 64, -60, 60)), "soft-marker-c"],
    ["Panel", "Transpose",  "[- to +]",                  52, 64,  v => panelSigned(v - 64),                      "soft-marker-c"],
@@ -4553,9 +4855,12 @@ const PANEL_PARAM_GROUPS = [
 const PANEL_PARAMS = PANEL_PARAM_GROUPS.flat().filter(p => p);
 const PANEL_ON_STEPS_CC = 93, PANEL_ACT_STEPS_CC = 90;
 const PANEL_OPERATIONS = [
-  // Write (and its Undo) only: Read and Init of PRA32-U2 would change the parameters there, not in the editor
+  // Write (and its Undo), and Read (and its Undo) to test them; not Init: Read of PRA32-U2 changes the parameters there,
+  // not in the editor
   [102, "Write (to Device)", "Write the panel parameters of PRA32-U2 (or PRA32-U2/M/P Web, until the page is closed) to its flash", true],
   [105, "Undo Write", "Bring back what the last Write replaced in the flash of PRA32-U2", true],
+  [103, "Read (on Device)", "Read the panel parameters of PRA32-U2 from its flash (e.g. to test Write; the editor keeps its values)", false],
+  [106, "Undo Read", "Bring back the panel parameters of PRA32-U2 that the last Read replaced (the editor keeps its values)", false],
 ];
 // The channels that PRA32-U2/M/P (and PRA32-U2/M/P Web) selects (Panel Target Ch): [name, the Basic Channel + this]
 const PANEL_TARGETS = [
@@ -4581,8 +4886,8 @@ const PANEL_SCALE_TABLES = [
 ];
 const PANEL_NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 // The pitch as PRA32-U2/P shows it (see PRA32_U2_ControlPanel_calc_value_display_pitch())
-// Seq Pattern 4x4 (#62 at 32 and more)
-function panelPattern4x4() { return (panelValues[62] !== undefined) && (panelValues[62] >= 32); }
+// Seq Pattern 4x4 (#62 at 64 and more, as PRA32-U2/P)
+function panelPattern4x4() { return (panelValues[62] !== undefined) && (panelValues[62] >= 64); }
 
 function panelPitchName(pitch) {
   if (pitch === 0) { return "Off"; }
@@ -4667,7 +4972,16 @@ function panelPushUndo() {
   panelUpdateUndoButtons();
 }
 
+// Panel Play Mode changed (to another of Key, K+S, Drn, and Seq): PRA32-U2 stops the note and the Step Sequencer (Play
+// as not playing)
+function panelPlayModeChanged(oldValue, newValue) {
+  if (PANEL_PLAY_MODES[(oldValue * 10 + 128) >> 8] !== PANEL_PLAY_MODES[(newValue * 10 + 128) >> 8]) {
+    panelPlaying = false;
+  }
+}
+
 function panelSetValues(newValues) {
+  panelPlayModeChanged(panelValues[53], newValues[53]);
   for (const cc in newValues) {
     if (panelValues[cc] !== newValues[cc]) { panelSendCC(Number(cc), newValues[cc]); }
   }
@@ -4695,7 +5009,65 @@ function panelUpdateUndoButtons() {
   document.getElementById("buttonPanelRedo").disabled = (panelRedoStack.length === 0);
 }
 
+// Get Current and Get Panel: Dump Synth (CC#115, the synth of MIDI Ch as the Basic Ch + 0 to + 3) and Dump Panel (CC#116)
+// asked on the Panel Channel; PRA32-U2/P and PRA32-U2/M/P answer by the port that they came from, with the values now as
+// Control Changes, which MIDI In takes (as those of the synth of MIDI Ch, and below, of the Panel Channel); a message if
+// none come in a second (e.g. another Basic Ch, or + 1 to + 3 with Voice Group Mode Off)
+let dumpWaiting = null;  // "synth" or "panel", until the first value comes
+let dumpWaitingTimer = null;
+
+function dumpRequest(kind, number, value, noAnswer) {
+  if (!midiOutput || !(midiInput1 || midiInput2 || midiInput3 || midiInput4)) {
+    alert("Select MIDI In and MIDI Out of PRA32-U2/P or PRA32-U2/M/P.");
+    return false;
+  }
+  dumpWaiting = kind;
+  clearTimeout(dumpWaitingTimer);
+  dumpWaitingTimer = setTimeout(function() {
+    if (dumpWaiting) {
+      dumpWaiting = null;
+      alert(noAnswer || "No answer from PRA32-U2/P or PRA32-U2/M/P: check MIDI In and Basic Ch (of Panel & Operations).");
+    }
+  }, 1000);
+  panelSendCC(number, value);
+  return true;
+}
+
+function onClickGetCurrent() {
+  const offset = (midi_ch - panelSettings.basicCh + 16) & 0x0F;
+  if (offset > 3) {
+    alert("Get Current is for MIDI Ch of the Basic Ch + 0 to + 3 (the Main Synth and the Sub Synths 1-3).");
+    return;
+  }
+  saveUndo();
+  dumpRequest("synth", 115, offset, (offset == 0) ?
+              "No answer from PRA32-U2/P or PRA32-U2/M/P: check MIDI In, Basic Ch (of Panel & Operations), and MIDI Ch." :
+              "No answer: for MIDI Ch of the Basic Ch + 1 to + 3 (the Sub Synths), Voice Group Mode of the Main Synth must not be Off (see also MIDI In and Basic Ch).");
+}
+
+function onClickGetPanel() {
+  panelPushUndo();
+  dumpRequest("panel", 116, 0);
+}
+
+// A value of the panel parameters from MIDI In on the Panel Channel (e.g. by Get Panel): shown and kept (not sent by
+// panelSendCC(); MIDI In goes on to MIDI Out as the other messages, back to PRA32-U2 with the same values, which change
+// nothing); not Basic Ch (#57), which the editor keeps as a setting (the same as that of PRA32-U2, as it comes)
+let panelReceiveTimer = null;
+
+function panelOnReceiveValue(cc, value) {
+  if (!PANEL_PARAM_NAMES.some(function(p) { return p[0] == cc; })) {
+    return;
+  }
+  if (dumpWaiting == "panel") { dumpWaiting = null; }
+  if (cc == 53) { panelPlayModeChanged(panelValues[53], value); }
+  panelValues[cc] = value;
+  clearTimeout(panelReceiveTimer);
+  panelReceiveTimer = setTimeout(function() { panelUpdateDisplay(); panelSave(); }, 50);  // once, after a dump
+}
+
 function panelOnChangeValue(cc, value) {
+  if (cc == 53) { panelPlayModeChanged(panelValues[53], value); }
   panelValues[cc] = value;
   panelSendCC(cc, value);
   panelUpdateDisplay();
@@ -4710,6 +5082,64 @@ function panelOnChangeBits(cc, prefix) {
   panelOnChangeValue(cc, bits);
 }
 
+// The tooltips (as those of the synth): of the names, the meanings of the choices and the units (at the least;
+// see README-PRA32-U2-P.md for more), and of the values shown, the meanings
+const PANEL_NAME_TOOLTIPS = {
+  53: "Key: Key Mode, K+S: Key + Seq Mode, Drn: Drone Mode (Key Mode with the note always on; Off by Play Pitch 0, retriggered by Key and Play), Seq: Step Sequencer Mode",
+  51: "Maj: Major, Min: Natural Minor, Mel: Ascending Melodic Minor, MaP: Major Pentatonic, MiP: Minor Pentatonic, Chr: Chromatic",
+  56: "Added to Panel Play Pitch and Seq Pitch 0-7 (-60 to +60)",
+  52: "Semitones",
+  54: "The note (Off at 0)",
+  55: "The velocity",
+  59: "Off: none, Clk: MIDI Clock, All: Clock, Start, and Stop, Nte: the notes, C+N: Clk and the notes, A+N: All and the notes",
+  94: "Receive MIDI Start and Stop",
+  60: "The channel of the Step Sequencer, as the channel that the panel selects + the offset (mod 16)",
+  92: "4: Quarter Note, 8: Eighth Note, 16: Sixteenth Note",
+  86: "Aut: Auto, Int: Internal, Ext: External (MIDI Clock)",
+  85: "BPM",
+  87: "Of a step",
+  89: "Fwd: Forward, Rvs: Reverse, Bnc: Bounce",
+  88: "Steps (with Seq Pattern 4x4, the length of each shift)",
+  62: "Std: Standard, 4x4: Seq Pitch/Velo 0-3 as the pattern, and 4-7 as the shifts",
+  95: "Added to Seq Pitch 0-7 (-60 to +60), and to Panel Pitch Ofst",
+  61: "Semitones, added to Panel Transpose",
+  93: "Bit 0: Step 1 On, ..., bit 6: Step 7 On (Step 0 always On)",
+  90: "Bit 0: Step 1 Active, ..., bit 6: Step 7 Active (Step 0 always Active)",
+};
+[0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
+  PANEL_NAME_TOOLTIPS[16 + i] = "The note (Off at 0)" + ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-60 to +60)" : "");
+  PANEL_NAME_TOOLTIPS[70 + i] = "The velocity" + ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-63 to +63)" : "");
+});
+const PANEL_CHOICE_NAMES = {
+  "Key": "Key Mode", "K+S": "Key + Seq Mode", "Drn": "Drone Mode", "Seq": "Step Sequencer Mode",
+  "Maj": "Major", "Min": "Natural Minor", "Mel": "Ascending Melodic Minor", "MaP": "Major Pentatonic", "MiP": "Minor Pentatonic",
+  "Chr": "Chromatic", "Off": "Off", "On": "On", "Clk": "MIDI Clock", "All": "MIDI Clock, Start, and Stop", "Nte": "The notes",
+  "C+N": "MIDI Clock and the notes", "A+N": "MIDI Clock, Start, Stop, and the notes",
+  "4": "Quarter Note", "8": "Eighth Note", "16": "Sixteenth Note", "Aut": "Auto", "Int": "Internal", "Ext": "External (MIDI Clock)",
+  "Fwd": "Forward", "Rvs": "Reverse", "Bnc": "Bounce", "Std": "Standard", "4x4": "The pattern and the shifts",
+};
+
+function panelValueTooltip(cc, value, text) {
+  switch (cc) {
+  case 53: case 51: case 59: case 94: case 92: case 86: case 89: case 62:
+    return PANEL_CHOICE_NAMES[text] || "";
+  case 52: case 61:
+    return text + " semitones";
+  case 85:
+    return text + " BPM";
+  case 87:
+    return text + " of a step";
+  case 88:
+    return text + ((text == "1") ? " step" : " steps");
+  case 93: case 90:
+    return ((cc == 93) ? "On: Steps " : "Active: Steps ") + [0, 1, 2, 3, 4, 5, 6, 7].filter(i => (i == 0) || ((value >> (i - 1)) & 1)).join(", ");
+  }
+  if ((cc >= 20 && cc <= 23) && panelPattern4x4()) { return "The shift " + text; }
+  if ((cc >= 74 && cc <= 77) && panelPattern4x4()) { return "The shift " + text + " of the velocity"; }
+  if ((cc >= 16 && cc <= 23) || (cc == 54)) { return (text == "Off") ? "No note" : ""; }
+  return "";
+}
+
 function panelUpdateDisplay() {
   PANEL_PARAMS.forEach(p => {
     const cc = p[3];
@@ -4719,6 +5149,7 @@ function panelUpdateDisplay() {
     const text = p[5](panelValues[cc]);
     document.getElementById("spanPanel" + cc).textContent = panelValues[cc];
     document.getElementById("span2Panel" + cc).textContent = (text === String(panelValues[cc])) ? "" : "[" + text + "]";
+    document.getElementById("span2Panel" + cc).title = (text === String(panelValues[cc])) ? "" : panelValueTooltip(cc, panelValues[cc], text);
   });
   for (let i = 1; i < 8; i++) {
     document.getElementById("panelOn" + i).checked = (panelValues[PANEL_ON_STEPS_CC] >> (i - 1)) & 1;
@@ -4727,8 +5158,9 @@ function panelUpdateDisplay() {
   panelUpdateTargetSelected();
   const play = document.getElementById("buttonPanelPlay");
   play.classList.toggle("kbd-hold-on", panelPlaying);
-  const seqText = (panelValues[53] >= 32) ? "Seq " : "";  // K+S and Seq: the Step Sequencer
-  play.textContent = seqText + (panelPlaying ? "Stop" : "Play");
+  const mode = PANEL_PLAY_MODES[(panelValues[53] * 10 + 128) >> 8];
+  const seqText = ((mode == "K+S") || (mode == "Seq")) ? "Seq " : "";  // K+S and Seq: the Step Sequencer
+  play.innerHTML = seqText + (panelPlaying ? "Stop" : "Play") + ' <span class="cc">CC#111</span>';
 }
 
 function panelSetKey(on) {
@@ -4748,6 +5180,12 @@ function panelSetKey(on) {
 })();
 
 function onClickPanelPlay() {
+  if (PANEL_PLAY_MODES[(panelValues[53] * 10 + 128) >> 8] == "Drn") {  // Drn: retriggers the note (always on)
+    panelPlaying = false;
+    panelSendCC(111, 127);
+    panelUpdateDisplay();
+    return;
+  }
   panelPlaying = !panelPlaying;
   panelSendCC(111, panelPlaying ? 127 : 0);
   panelUpdateDisplay();
@@ -4762,6 +5200,7 @@ function sendPanelCurrent() {
 
 function panelInitValues() {
   panelPushUndo();
+  panelPlayModeChanged(panelValues[53], panelDefaultValues()[53]);
   panelValues = panelDefaultValues();
   panelUpdateDisplay();
   panelSave();
@@ -4946,6 +5385,7 @@ function setupPanel() {
       param.className = "param";
       param.innerHTML = `<div class="param-name"><b>${category}</b> ${name}${sup ? ` <span class="sup">${sup}</span>` : ""} <span class="cc">CC#${cc}</span></div>
         <div class="param-ctrl ${markers}"><input id="inputPanel${cc}" type="range" min="0" max="127" step="1" aria-label="${category} ${name}"><span id="spanPanel${cc}">-</span><span id="span2Panel${cc}">-</span></div>`;
+      if (PANEL_NAME_TOOLTIPS[cc]) { param.querySelector(".param-name").title = PANEL_NAME_TOOLTIPS[cc]; }
       const input = param.querySelector("input");
       input.addEventListener("input", () => {
         if (panelSliderBefore) { panelUndoStack.push(panelSliderBefore); panelRedoStack = []; panelSliderBefore = null; panelUpdateUndoButtons(); }
@@ -4976,6 +5416,7 @@ function setupPanel() {
     b.type = "button";
     b.textContent = name;
     b.style.color = "green";  // As Write (to Device) of the programs
+    b.title = title;
     b.addEventListener("click", () => {
       if (confirmIt && !confirm(title + "?")) { return; }
       panelSendCC(cc, 0);

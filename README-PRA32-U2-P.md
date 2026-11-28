@@ -91,7 +91,9 @@
 #### Group B
 
 - Panel Parameters
-    - Panel Play Mode [Key|K+S|Seq]: Key Mode, Key + Seq Mode, Step Sequencer Mode
+    - Panel Play Mode [Key|Key|K+S|K+S|Drn|Seq]: Key Mode, Key + Seq Mode, Drone Mode, Step Sequencer Mode
+        - Drn: Key Mode with the note always on (from when selected), at Panel Play Pitch; Panel Play Pitch Off (0) stops it,
+          and the Play Key (and Panel Key and Panel Play) retriggers it (e.g. after Panic)
         - K+S: the Step Sequencer (started and stopped by Next Key + Play Key, Panel Play, or MIDI Start/Stop), and the Play Key that plays
           as in Key Mode (and Panel Key) (e.g. the Step Sequencer on a Sub Synth by Seq Ch Ofst, and the Play Key on the synth that the panel selects)
         - The display shows the step of the Step Sequencer at the right end of the top line, as in Seq Mode, and "*" on its left while the Play Key plays
@@ -165,7 +167,7 @@
     - Channel Pressure
     - General Purpose Controller 1-4 (Pages B-24 and B-25): the knobs control them at once (without the catch of the knobs), and the display shows
       the parameter that they control (Assign #16-#19): its value, "<" or ">" until the knob comes to it with Assign Mode Cat (from then,
-      it follows the knob; always "=" with Jmp and Rel, as the knobs work as Jmp with Rel too), and its number (e.g. "A>112[ 74]", "A=112[ 74]"); with "[Off]", their own values
+      it follows the knob; always "=" with Jmp, Rl2, and Rl1, as the knobs work as Jmp with Rl2 and Rl1 too), and its number (e.g. "A>112[ 74]", "A=112[ 74]"); with "[Off]", their own values
 - Control Operations
     - Panic: Change the value from 0-31 [Rdy] to 96-127 [Exe]
     - Randomize Synth (Randomize Synth Parameters, as Program Change #127): Change the value from 0-31 [Rdy] to 96-127 [Exe]
@@ -176,6 +178,15 @@
 - Write Operations
     - Write #0-15 (User), Write Panel Prms (Write Panel and Step Sequencer Parameters)
         - Change the value from 0-31 [Rdy] to 96-127 [Exe] to write to the flash
+- Dump Operations (Page C-9)
+    - Dump Synth: Sends the values now of the parameters of the synth (channel) that the panel selects (those of the programs),
+      as Control Changes on its channel; only the Basic Channel + 0 to + 3 (not the groups nor the Layering)
+    - Dump Panel: Sends the values now of the Panel and Step Sequencer Parameters as Control Changes on the Panel Channel
+      (by the CC numbers of the Panel Channel)
+        - Change the value from 0-31 [Rdy] to 96-127 [Exe] to send them, by USB MIDI and UART MIDI (whatever Panel MIDI Tx is),
+          one about every 1.3 ms (e.g. for Get Current and Get Panel of PRA32-U2 Editor, or to record them in a DAW)
+        - Also by Dump Synth (CC #115, the value: the Basic Channel + 0 to + 3) and Dump Panel (CC #116) on the Panel Channel,
+          answered by the port that they came from (USB MIDI or UART MIDI)
 
 
 #### Group D
@@ -184,8 +195,9 @@
     - Read #0-15 (User), #16-31 (Factory Presets), Read Panel Prms, Init Panel Prms
         - Change the value from 0-31 [Rdy] to 96-127 [Exe] to read from the flash
         - Read Panel Prms and Init Panel Prms are for the panel parameters, whatever synth (channel) the panel selects
-- Undo Operations (also on Page C-9, after the Write Operations)
+- Undo Operations (also on Page C-10, after the Write Operations)
     - Undo Write: Brings back the user program (or the panel parameters) in the flash that the last Write replaced
+      (the last Write by the panel, or by MIDI: Write Parameters to Program, CC #106, e.g. by Write (to Device) of PRA32-U2 Editor)
     - Undo Read: Brings back the parameters (or the panel parameters) that the last Read (or Init Panel Prms) replaced
         - Change the value from 0-31 [Rdy] to 96-127 [Exe] to undo; doing it again redoes it
         - Only the last Write and the last Read, of the synth selected then, until the power is turned off
@@ -200,11 +212,16 @@
 - "Panel & Step Sequencer" of [PRA32-U2 Editor](./README.md#pra32-u2-editor) (hidden by default) edits them by the Panel Channel
   (also those of PRA32-U2/M/P Web (Built-in))
     - "Basic Ch": that of PRA32-U2 (not "MIDI Ch" of the editor); "Set Basic Ch (to Device)" changes it on PRA32-U2 too (kept by Write)
-    - PRA32-U2 sends nothing back: "Send Panel" sends the values that the editor keeps ("presets/pra32-u2-panel-initial.json": the initial ones);
+    - "Send Panel" sends the values that the editor keeps ("presets/pra32-u2-panel-initial.json": the initial ones);
       Export keeps the Basic Ch too, which Import sets on PRA32-U2 if asked
+    - "Get Panel" gets the values now from PRA32-U2 by MIDI In (Dump Panel, CC #116); "Get Current" (on the heading of "MIDI")
+      gets those of the synth of "MIDI Ch" (Dump Synth, CC #115; the Basic Channel + 0 to + 3)
+        - Undo (and Redo) brings back the values before them, and sends them to PRA32-U2 (as Undo does): Write or Export to keep those got
+        - The values that come by MIDI In on the Panel Channel (e.g. by Dump Panel on the panel) are taken too
+        - MIDI In goes on to MIDI Out (as the other messages), so the values go back to PRA32-U2, the same (nothing changes)
     - The values are kept (in the browser, and in the files of Export) by the names of the panel parameters (e.g. "SEQ_TEMPO"), as the synth parameters are
     - "Key" plays Panel Play Pitch while pressed (Panel Key, CC #110), as the Play Key in Key Mode and K+S; "Play" ("Seq Play" in K+S and Seq Mode)
-      starts and stops (Panel Play, CC #111) the note in Key Mode, or the Step Sequencer in K+S and Seq Mode
+      starts and stops (Panel Play, CC #111) the note in Key Mode, or the Step Sequencer in K+S and Seq Mode; in Drn, both retrigger the note
 
 ### PRA32-U2/P Headless
 
@@ -247,7 +264,7 @@
 
 | Page           | Parameter A          | Parameter B          |
 | :------------- | :------------------- | :------------------- |
-| A-0 Info       | PRA32-U2/P           | v3.23.0              |
+| A-0 Info       | PRA32-U2/P           | v3.24.0              |
 | A-1 Voice a    | Voice Mode           | Voice Asgn Mode      |
 | A-2 Voice b    | Voice Group Mode     |                      |
 | A-3 Pitch a    | Portamento Time      | Portamento Mode      |
@@ -280,7 +297,7 @@
 | A-30 Aft Touch | Aft Touch LFO Amt    |                      |
 | A-31 Assign a  | Assign #16           | Assign #17           |
 | A-32 Assign b  | Assign #18           | Assign #19           |
-| A-33 Assign c  | Assign Mode          |                      |
+| A-33 Assign c  | Assign Mode          | Assign Range         |
 | A-34 FX        | Distortion Drive     | FX Routing           |
 | A-35 Chorus a  | Chorus Level         |                      |
 | A-36 Chorus b  | Chorus Rate          | Chorus Depth         |
@@ -322,7 +339,8 @@
 | C-6 Write 12   | Write #12 User       | Write #13 User       |
 | C-7 Write 14   | Write #14 User       | Write #15 User       |
 | C-8 Write a    | Write Panel Prms     |                      |
-| C-9 Undo       | Undo Write           | Undo Read            |
+| C-9 Dump       | Dump Synth           | Dump Panel           |
+| C-10 Undo      | Undo Write           | Undo Read            |
 | D-0 Read 0     | Read #0 User         | Read #1 User         |
 | D-1 Read 2     | Read #2 User         | Read #3 User         |
 | D-2 Read 4     | Read #4 User         | Read #5 User         |

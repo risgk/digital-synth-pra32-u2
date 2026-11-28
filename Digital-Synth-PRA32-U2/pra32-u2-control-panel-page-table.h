@@ -58,7 +58,7 @@ static const PRA32_U2_ControlPanelPage g_control_panel_page_table_a[] = {
   { "Page A-30 ", "Aft Touch ",   "Aft Touch ", "LFO Amt   ", AFT_T_LFO_AMT  ,   "          ", "          ", 0xFF           ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
   { "Page A-31 ", "Assign a  ",   "Assign    ", "#16       ", ASSIGN_16      ,   "Assign    ", "#17       ", ASSIGN_17      ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
   { "Page A-32 ", "Assign b  ",   "Assign    ", "#18       ", ASSIGN_18      ,   "Assign    ", "#19       ", ASSIGN_19      ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
-  { "Page A-33 ", "Assign c  ",   "Assign    ", "Mode      ", ASSIGN_MODE    ,   "          ", "          ", 0xFF           ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
+  { "Page A-33 ", "Assign c  ",   "Assign    ", "Mode      ", ASSIGN_MODE    ,   "Assign    ", "Range     ", ASSIGN_RANGE   ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
   { "Page A-34 ", "FX        ",   "Distortion", "Drive     ", DISTORTION     ,   "FX        ", "Routing   ", FX_ROUTING     ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
   { "Page A-35 ", "Chorus a  ",   "Chorus    ", "Level     ", CHORUS_MIX     ,   "          ", "          ", 0xFF           ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
   { "Page A-36 ", "Chorus b  ",   "Chorus    ", "Rate      ", CHORUS_RATE    ,   "Chorus    ", "Depth     ", CHORUS_DEPTH   ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
@@ -106,7 +106,8 @@ static const PRA32_U2_ControlPanelPage g_control_panel_page_table_c[] = {
   { "Page C-6  ", "Write 12  ",   "Write #12 ", "User      ", WR_PROGRAM_12  ,   "Write #13 ", "User      ", WR_PROGRAM_13  ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
   { "Page C-7  ", "Write 14  ",   "Write #14 ", "User      ", WR_PROGRAM_14  ,   "Write #15 ", "User      ", WR_PROGRAM_15  ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
   { "Page C-8  ", "Write a   ",   "Write     ", "Panel Prms", WR_PANEL_PRMS  ,   "          ", "          ", 0xFF           ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
-  { "Page C-9  ", "Undo      ",   "Undo      ", "Write     ", UNDO_WRITE     ,   "Undo      ", "Read      ", UNDO_READ      ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
+  { "Page C-9  ", "Dump      ",   "Dump      ", "Synth     ", DUMP_SYNTH_OP  ,   "Dump      ", "Panel     ", DUMP_PANEL_OP  ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
+  { "Page C-10 ", "Undo      ",   "Undo      ", "Write     ", UNDO_WRITE     ,   "Undo      ", "Read      ", UNDO_READ      ,   "Panel     ", "Play Pitch", PANEL_PLAY_PIT , },
 };
 
 static const PRA32_U2_ControlPanelPage g_control_panel_page_table_d[] = {

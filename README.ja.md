@@ -1,6 +1,6 @@
-# Digital Synth PRA32-U2 v3.23.0
+# Digital Synth PRA32-U2 v3.24.0
 
-- 2026-11-22 ISGK Instruments
+- 2026-11-29 ISGK Instruments
 - <https://github.com/risgk/digital-synth-pra32-u2>
 - [English README](./README.md) の抄訳です (英語版が正です)。詳しい仕様は英語版を参照してください
     - 英語のドキュメントは、必要に応じて Web ブラウザーなどの自動翻訳を使ってお読みください
@@ -108,6 +108,7 @@
         - Basic Channel は最初は 1 です。編集するシンセは "MIDI Ch" で選んでください (チャンネルは PRA32-U2/M の説明を参照。2-4 は Voice Group Mode が Off 以外のとき。プリセットは RR3)
         - PRA32-U2/M と同じく、Main Synth はプログラム #0、Sub Synth 1-3 は #1-3 で始まります。Sub Synth は Main Synth が Poly でないときだけ鳴ります
     - 出力を選んでも何も送りません (PRA32-U2 Web も同じ)。"MIDI" の見出しの "Send Current" で PRA32-U2 Editor のパラメーター (1 組) を "MIDI Ch" のシンセに送ります
+    - "Get Current" で、PRA32-U2/P と PRA32-U2/M/P から "MIDI Ch" のシンセの今のパラメーターを MIDI In で取り込みます ([README-PRA32-U2-P.md](./README-PRA32-U2-P.md) の Dump Synth を参照)
 
 
 ### プログラムとプリセット
@@ -120,7 +121,8 @@
     - PRA32-U2 自身のプログラムを選ぶには、Editor を経由せずにプログラム・チェンジを送るか、"Write & Program Change" の Program Change ボタンを使ってください
 - Editor で作った音を PRA32-U2 に書き込んでおけば、後で Editor なしで呼び出せます
     1. Write: Editor の "Write & Program Change" にある Write ボタン (#0-15) で、現在のパラメーターを PRA32-U2 のプログラムに書き込みます
-       (フラッシュにも書き込まれるので、電源を切っても残ります)。書き込みの前に、Editor に表示されているパラメーターを送り直します
+       (フラッシュにも書き込まれるので、電源を切っても残ります)。書き込みの前に、Editor に表示されているパラメーターを送り直します。
+       "Write (to Device)" の横の "Undo Write" で、最後の Write で置き換えた内容に戻せます (パネル・パラメーターのある PRA32-U2/P、PRA32-U2/M/P、Headless)
     2. Editor を経由せずに、PRA32-U2 にプログラム・チェンジ #0-15 を直接送ると、そのプログラムを呼び出せます
 - Randomize Synth: シンセのパラメーターをランダムに設定します (プログラム・チェンジ #127、またはコントロール・チェンジ #111 を Off (63 以下) から On (64 以上) に)
     - 変えるのは、Editor の最初の 32 個のうち、Voice Mode と Amp Gain を除くパラメーターです
@@ -134,7 +136,8 @@
 - 対応している機能は [MIDI Implementation Chart](./docs/midi-implementation-chart.md) (英語) を参照してください
 - General Purpose Controller 1-4 (CC #16-19) で、Assign #16-#19 (CC #48-51) で選んだパラメーターを操作できます (MIDI キーボードのつまみなど)
     - 選ぶパラメーターはプログラムごとです (プリセットでは Filter Cutoff、Filter Resonance、Osc 1 Shape、Osc 1 Morph)
-    - すぐに効きます (Assign Mode Jmp)。Assign Mode (CC #42) を Cat にすると、パラメーターの今の値に届いてから効くので値が飛ばず (ライブなどに)、Rel にするとエンドレス・エンコーダー向けの相対値として効きます (英語版の [Parameter Guide](./docs/parameter-guide.md#performance-controllers) を参照)
+    - すぐに効きます (Assign Mode Jmp)。Assign Mode (CC #42) を Cat にすると、パラメーターの今の値に届いてから効くので値が飛ばず (ライブなどに)、Rl2 (2 の補数: 1 で +1、127 で -1) か Rl1 (64 中心: 65 で +1、63 で -1) にするとエンドレス・エンコーダー向けの相対値として効きます (英語版の [Parameter Guide](./docs/parameter-guide.md#performance-controllers) を参照)
+    - Assign Range (CC #41) で、それぞれをパラメーターの全範囲、下半分 (0-64)、上半分 (64-127) のどれかにできます
     - v3.22.0 から、EG Att/Dec Key Track、LFO Depth、Voice Mode、Osc 1 Shape は CC #44-47 (以前は CC #16-19)、EG Att/Dec Velo Sens は CC #43 (以前は #51) です
 - プログラム #0-31 は "pra32-u2-program-table.h" を編集して変更できます
 

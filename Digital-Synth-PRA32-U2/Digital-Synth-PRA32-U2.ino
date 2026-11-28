@@ -2,7 +2,7 @@
  * Digital Synth PRA32-U2
  */
 
-#define PRA32_U2_VERSION                       "v3.23.0   "
+#define PRA32_U2_VERSION                       "v3.24.0   "
 
 //#define PRA32_U2_USE_DEBUG_PRINT
 
@@ -226,6 +226,14 @@ static void __not_in_flash_func(programChange)(uint8_t program_number) {
 // stream of them does not overload a loop either; the synth does not get them
 static uint8_t s_special_cc_values[PC_BY_CC_7 - SP_RAND_CTRL + 1];
 
+#if defined(PRA32_U2_USE_CONTROL_PANEL)
+// A Write by MIDI (Write Parameters to Program): kept for Undo Write of the control panel (see
+// PRA32_U2_ControlPanel_on_write_by_midi()); in the flash, out of line (rare)
+static __attribute__((noinline)) void onWriteByMIDI(uint8_t value) {
+  PRA32_U2_ControlPanel_on_write_by_midi(g_midi_ch + 1, g_synth.program_written_by(WRITE_P_TO_PROG, value));
+}
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
+
 static void __not_in_flash_func(controlChange)(uint8_t number, uint8_t value) {
   if ((number >= SP_RAND_CTRL) && (number <= PC_BY_CC_7)) {
     uint8_t old_value = s_special_cc_values[number - SP_RAND_CTRL];
@@ -236,6 +244,11 @@ static void __not_in_flash_func(controlChange)(uint8_t number, uint8_t value) {
     return;
   }
   processPendingProgramChange();
+#if defined(PRA32_U2_USE_CONTROL_PANEL)
+  if (number == WRITE_P_TO_PROG) {
+    onWriteByMIDI(value);
+  }
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
   g_synth.control_change(number, value);
 }
 
@@ -392,6 +405,18 @@ void __not_in_flash_func(loop1)() {
   }
 }
 
+// Control Changes by USB MIDI and by UART MIDI: Dump Synth (#115) and Dump Panel (#116) on the Panel Channel of PRA32-U2/P
+// are answered by the port that they came from (see PRA32_U2_ControlPanel_on_dump_request())
+static void handleControlChangeUSB(byte channel, byte number, byte value) {
+  if (PRA32_U2_ControlPanel_on_dump_request(channel, number, value, 0x01)) { return; }
+  handleControlChange(channel, number, value);
+}
+
+static void handleControlChangeUART(byte channel, byte number, byte value) {
+  if (PRA32_U2_ControlPanel_on_dump_request(channel, number, value, 0x02)) { return; }
+  handleControlChange(channel, number, value);
+}
+
 void __not_in_flash_func(setup)() {
 #if defined(PRA32_U2_USE_PWM_AUDIO_INSTEAD_OF_I2S)
   g_pwm_output.setSysClk(SAMPLING_RATE);
@@ -424,7 +449,7 @@ void __not_in_flash_func(setup)() {
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
   USB_MIDI.setHandleNoteOn(handleNoteOn);
   USB_MIDI.setHandleNoteOff(handleNoteOff);
-  USB_MIDI.setHandleControlChange(handleControlChange);
+  USB_MIDI.setHandleControlChange(handleControlChangeUSB);
   USB_MIDI.setHandleProgramChange(handleProgramChange);
   USB_MIDI.setHandlePitchBend(handlePitchBend);
   USB_MIDI.setHandleAfterTouchPoly(handleAfterTouchPoly);
@@ -443,7 +468,7 @@ void __not_in_flash_func(setup)() {
   PRA32_U2_UART_MIDI_SERIAL.setFIFOSize(256);  // To absorb bursts (default: 32 bytes)
   UART_MIDI.setHandleNoteOn(handleNoteOn);
   UART_MIDI.setHandleNoteOff(handleNoteOff);
-  UART_MIDI.setHandleControlChange(handleControlChange);
+  UART_MIDI.setHandleControlChange(handleControlChangeUART);
   UART_MIDI.setHandleProgramChange(handleProgramChange);
   UART_MIDI.setHandlePitchBend(handlePitchBend);
   UART_MIDI.setHandleAfterTouchPoly(handleAfterTouchPoly);
@@ -488,21 +513,27 @@ void __not_in_flash_func(loop)() {
   mutex_enter_blocking(&__usb_mutex);
 #endif  // defined(PRA32_U2_USE_USB_MIDI)
 
+  // The MIDI Library parses 1 byte per read(): 5 bytes per 64 frames in all, more than about 4.2 bytes that arrive
+  // per 64 frames at 31250 bps, UART MIDI first (so that the receive FIFO does not overflow), and then USB MIDI in
+  // the rest (all 5 without UART MIDI, to be at least as fast as UART MIDI), as its sender waits while it is not read
+  // (the flow control of USB), so that both together cost a loop about as much as UART MIDI alone
+  const uint32_t midi_bytes_max = ((PRA32_U2_I2S_BUFFER_WORDS + 15) / 16) + 1;
+  uint32_t midi_bytes = 0;
+  static_cast<void>(midi_bytes_max);
+  static_cast<void>(midi_bytes);
+
+#if defined(PRA32_U2_USE_UART_MIDI)
+  while ((midi_bytes < midi_bytes_max) && (PRA32_U2_UART_MIDI_SERIAL.available() > 0)) {
+    UART_MIDI.read();
+    ++midi_bytes;
+  }
+#endif  // defined(PRA32_U2_USE_UART_MIDI)
+
 #if defined(PRA32_U2_USE_USB_MIDI)
-  // The MIDI Library parses 1 byte per read(), so read 5 bytes per 64 frames, more than about 4.2
-  // bytes that arrive per 64 frames at 31250 bps, to be at least as fast as UART MIDI
-  for (uint32_t i = 0; i < ((PRA32_U2_I2S_BUFFER_WORDS + 15) / 16) + 1; i++) {
+  for (; midi_bytes < midi_bytes_max; ++midi_bytes) {
     USB_MIDI.read();
   }
 #endif  // defined(PRA32_U2_USE_USB_MIDI)
-
-#if defined(PRA32_U2_USE_UART_MIDI)
-  // The MIDI Library parses 1 byte per read(), and up to about 4.2 bytes arrive per 64 frames
-  // at 31250 bps, so read 8 bytes per 64 frames not to overflow the receive FIFO
-  for (uint32_t i = 0; i < (PRA32_U2_I2S_BUFFER_WORDS + 7) / 8; i++) {
-    UART_MIDI.read();
-  }
-#endif  // defined(PRA32_U2_USE_UART_MIDI)
 
   processPendingProgramChange();
 

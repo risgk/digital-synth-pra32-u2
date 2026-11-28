@@ -139,6 +139,7 @@ const uint8_t   GEN_PURPOSE_1   = 16;
 const uint8_t   GEN_PURPOSE_2   = 17;
 const uint8_t   GEN_PURPOSE_3   = 18;
 const uint8_t   GEN_PURPOSE_4   = 19;
+const uint8_t   ASSIGN_RANGE    = 41;
 const uint8_t   ASSIGN_MODE     = 42;
 const uint8_t   ASSIGN_16       = 48;
 const uint8_t   ASSIGN_17       = 49;
@@ -353,6 +354,8 @@ const uint8_t   UNDO_READ       = 128 + 114;
 const uint8_t   UNDO_WRITE      = 128 + 115;
 
 const uint8_t   WR_PANEL_PRMS   = 128 + 116;
+const uint8_t   DUMP_SYNTH_OP   = 128 + 117;
+const uint8_t   DUMP_PANEL_OP   = 128 + 118;
 
 const uint8_t   SEQ_RAND_PITCH  = 128 + 120;
 const uint8_t   SEQ_RAND_VELO   = 128 + 121;

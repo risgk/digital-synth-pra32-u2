@@ -1,6 +1,6 @@
 ```
-  [Polyphonic Synthesizer]                                        Date: 2026-11-22                       
-  Model: Digital Synth PRA32-U2   MIDI Implementation Chart       Version: 3.23.0                        
+  [Polyphonic Synthesizer]                                        Date: 2026-11-29                       
+  Model: Digital Synth PRA32-U2   MIDI Implementation Chart       Version: 3.24.0                        
 +-------------------------------+---------------+---------------+---------------------------------------+
 | Function...                   | Transmitted   | Recognized    | Remarks                               |
 +-------------------------------+---------------+---------------+---------------------------------------+
@@ -23,7 +23,7 @@
 | Pitch Bend                    | x             | o             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
 | Control                     1 | x             | o             | Modulation Wheel                      |
-| Change                      2 | x             | o             | Breath Controller                     |
+| Change $13                  2 | x             | o             | Breath Controller                     |
 |                            11 | x             | o             | Expression                            |
 |                            64 | x             | o             | Sustain Pedal [Off|On]                |
 |                            65 | x             | o             | Portamento Switch [Off|On] $7         |
@@ -99,12 +99,13 @@
 |                            83 | x             | o             | Osc Saw Wave Mode [Str|Cur]           |
 |                            22 | x             | o             | Stretch Tune [- to +]                 |
 |                            10 | x             | o             | Pan                                   |
-|                            42 | x             | o             | Assign Mode [Jmp|Cat|Rel] $12         |
 |                               |               |               |                                       |
 |                            48 | x             | o             | Assign #16 $12                        |
 |                            49 | x             | o             | Assign #17 $12                        |
 |                            50 | x             | o             | Assign #18 $12                        |
 |                            51 | x             | o             | Assign #19 $12                        |
+|                            42 | x             | o             | Assign Mode [Jmp|Cat|Rl2|Rl1] $12     |
+|                            41 | x             | o             | Assign Range $12                      |
 |                               |               |               |                                       |
 |                            95 | x             | o             | Distortion Drive                      |
 |                            77 | x             | o             | FX Routing [Dst|Cho|Dly|Dly|Cmp|Dry]  |
@@ -173,7 +174,13 @@
 |                               |   the number that Assign #16-#19 set (Off: 0, 16-19, 48-51, 64,       |
 |                               |   80, 106, and 111-127), by Assign Mode: at once (Jmp), after the     |
 |                               |   value comes to that of the parameter (Cat), or as relative values   |
-|                               |   (Rel, 64 + n: +n)                                                   |
+|                               |   (Rl2, two's complement: n or 128 - n: +n or -n; Rl1, 64 + n: +n)    |
+|                               |   In the range of Assign Range for each (GP1 + 3 x GP2 + 9 x GP3      |
+|                               |   + 27 x GP4; 0: Full 0-127, 1: Low 0-64, 2: High 64-127)             |
+|                               | $13: Transmitted in PRA32-U2/P by Dump Synth: the values now of the   |
+|                               |   synth parameters (all but #1, 2, 11, 64, 65, 16-19, 87, 106, and    |
+|                               |   111-119), e.g. for Get Current of PRA32-U2 Editor (see              |
+|                               |   README-PRA32-U2-P.md)                                               |
 +-------------------------------+-----------------------------------------------------------------------+
   Mode 1: Omni On,  Poly          Mode 2: Omni On,  Mono          o: Yes                                 
   Mode 3: Omni Off, Poly          Mode 4: Omni Off, Mono          x: No                                  

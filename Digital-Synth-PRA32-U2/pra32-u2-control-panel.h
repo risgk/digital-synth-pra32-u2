@@ -35,8 +35,9 @@ static          uint32_t s_prog_minus_key_current_value;
 static          uint32_t s_prog_plus_key_current_value;
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL_KEY_INPUT)
 
-// Panel Play Mode [Key|K+S|Seq] (index 0-2): s_play_mode 0: Key (Key Mode), 1: Seq (Seq Mode), 2: K+S (Key + Seq Mode:
-// the Step Sequencer, and the Play key that plays as in Key Mode)
+// Panel Play Mode [Key|Key|K+S|K+S|Drn|Seq] (index 0-5): s_play_mode 0: Key (Key Mode), 1: Seq (Seq Mode), 2: K+S (Key + Seq
+// Mode: the Step Sequencer, and the Play key that plays as in Key Mode), 3: Drn (Drone Mode: Key Mode with the note always
+// on, which Panel Play Pitch Off stops, and the Play key retriggers)
 static          uint8_t  s_play_mode                = 0;
 static          boolean  s_key_held                 = false;  // the Play key (or Panel Play) playing, in Key and K+S
 static          int8_t   s_panel_transpose          = 0;
@@ -284,6 +285,20 @@ static void PRA32_U2_ControlPanel_keep_for_undo_write(byte channel, byte program
   s_undo_write.valid          = PRA32_U2_ControlPanel_get_program_values(channel, program_number, s_undo_write.values);
 }
 
+// A Write by MIDI (Write Parameters to Program, #106, on the channel of a synth; e.g. by PRA32-U2 Editor), before the
+// synth writes the program (255: none): kept for Undo Write too, as a Write of the panel (with the Layering, the last synth);
+// in the flash, out of line (rare)
+static __attribute__((noinline, unused)) void PRA32_U2_ControlPanel_on_write_by_midi(byte channel, uint8_t program_number) {
+#if defined(PRA32_U2_USE_CONTROL_PANEL)
+  if (program_number != 255) {
+    PRA32_U2_ControlPanel_keep_for_undo_write(channel, program_number);
+  }
+#else
+  (void) channel;
+  (void) program_number;
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
+}
+
 static void PRA32_U2_ControlPanel_undo_read() {
   if (s_undo_read.valid == false) {
     return;
@@ -435,8 +450,9 @@ static INLINE uint32_t PRA32_U2_ControlPanel_calc_bpm(uint8_t tempo_control_valu
 }
 
 
-static INLINE boolean PRA32_U2_ControlPanel_mode_has_seq() { return s_play_mode != 0; }  // Seq and K+S
-static INLINE boolean PRA32_U2_ControlPanel_mode_has_key() { return s_play_mode != 1; }  // Key and K+S
+static INLINE boolean PRA32_U2_ControlPanel_mode_has_seq() { return (s_play_mode == 1) || (s_play_mode == 2); }  // Seq and K+S
+static INLINE boolean PRA32_U2_ControlPanel_mode_has_key() { return s_play_mode != 1; }  // Key, K+S, and Drn
+static INLINE boolean PRA32_U2_ControlPanel_mode_is_key()  { return (s_play_mode == 0) || (s_play_mode == 3); }  // Key and Drn
 
 // The channel of the Step Sequencer: the channel that the panel selects + Seq Ch Ofst [+0-+F] (mod 16)
 static INLINE uint8_t PRA32_U2_ControlPanel_seq_ch() {
@@ -756,7 +772,7 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   int8_t   panel_pit_ofst    = g_synth.current_controller_value(PANEL_PIT_OFST ) - 64;
   int8_t   panel_transpose   = g_synth.current_controller_value(PANEL_TRANSPOSE) - 64;
 
-  if (s_play_mode == 0) {  // Key Mode
+  if (PRA32_U2_ControlPanel_mode_is_key()) {  // Key and Drn
     s_index_scale     = index_scale;
     s_panel_pit_ofst  = panel_pit_ofst;
     s_panel_transpose = panel_transpose;
@@ -994,10 +1010,15 @@ static INLINE void PRA32_U2_ControlPanel_seq_start_stop() {
   }
 }
 
-// The Play key (or Panel Play) in Key and K+S: the note on while pressed
+// The Play key (or Panel Play) in Key and K+S: the note on while pressed; in Drn, always on (retriggered when pressed)
 static INLINE void PRA32_U2_ControlPanel_key_play(boolean on) {
+  if (s_play_mode == 3) {  // Drn
+    if (!on) {
+      return;
+    }
+  }
   s_key_held = on;
-  if (s_play_mode == 0) {  // Key Mode
+  if (PRA32_U2_ControlPanel_mode_is_key()) {  // Key and Drn
     s_playing_status = on ? PlayingStatus_Playing : PlayingStatus_Stop;
   }
   PRA32_U2_ControlPanel_update_play_display();
@@ -1015,6 +1036,105 @@ static INLINE void PRA32_U2_ControlPanel_update_control_seq() {
       PRA32_U2_ControlPanel_seq_clock();
     }
   }
+}
+
+// Dump Synth and Dump Panel: the values now of the parameters of a synth (those of the programs, on the channel of the
+// synth), or of the panel parameters (on the Panel Channel, by the numbers of the Panel Channel, MIDI Basic Ch #57 too,
+// which is only kept there), as Control Changes, one per loop (e.g. for PRA32-U2 Editor to get them),
+// by USB MIDI and UART MIDI (whatever Panel MIDI Tx is); a dump asked while one is sent is ignored
+#if defined(PRA32_U2_USE_CONTROL_PANEL)
+static          uint8_t  s_dump_kind    = 0;  // 0: none, 1: Synth, 2: Panel
+static          uint8_t  s_dump_ports   = 0;  // bit 0: USB MIDI, bit 1: UART MIDI
+static          uint8_t  s_dump_channel = 1;
+static          uint8_t  s_dump_index   = 0;
+
+static const uint8_t s_dump_panel_numbers[] = {  // in the order that PRA32-U2 Editor sends them (Send Panel)
+  57, 58, 51, 52, 53, 54, 55, 56, 59, 60, 61, 62, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95,
+  16, 17, 18, 19, 20, 21, 22, 23, 70, 71, 72, 73, 74, 75, 76, 77,
+};
+
+static uint8_t PRA32_U2_ControlPanel_panel_ch_target(uint8_t number);
+
+// synth: 0-3 (the Main Synth and the Sub Synths 1-3, the Basic Channel + 0 to + 3), only one that a channel goes to now
+// (e.g. only 0 while Voice Group Mode is Off); not the groups nor the Layering
+static void PRA32_U2_ControlPanel_start_dump(uint8_t kind, uint32_t synth, uint8_t ports) {
+  if (s_dump_kind != 0) {
+    return;
+  }
+  if (kind == 1) {
+    if ((synth >= 4) || (synth >= PRA32_U2_NUMBER_OF_SYNTHS) || !PRA32_U2_ControlPanel_target_usable(synth)) {
+      return;
+    }
+    s_dump_channel = getTargetMIDICh(synth);
+  } else {
+    s_dump_channel = ((g_midi_ch + 14) & 0x0F) + 1;
+  }
+  s_dump_ports = ports;
+  s_dump_index = 0;
+  s_dump_kind  = kind;
+}
+
+static INLINE void PRA32_U2_ControlPanel_process_dump() {
+  if (s_dump_kind == 0) {
+    return;
+  }
+
+  uint8_t number;
+  uint8_t value;
+  if (s_dump_kind == 1) {
+    if (s_dump_index >= sizeof(s_program_table_parameters)) {
+      s_dump_kind = 0;
+      return;
+    }
+    number = s_program_table_parameters[s_dump_index];
+    value  = getCurrentControllerValue(s_dump_channel, number);
+  } else {
+    if (s_dump_index >= sizeof(s_dump_panel_numbers)) {
+      s_dump_kind = 0;
+      return;
+    }
+    number = s_dump_panel_numbers[s_dump_index];
+    if        (number == 57) {  // MIDI Basic Ch (0-15)
+      value = g_midi_ch;
+    } else if (number == 58) {  // Panel Target Ch
+      value = g_synth.current_controller_value(PANEL_TARGET_CH);
+    } else {
+      value = g_synth.current_controller_value(PRA32_U2_ControlPanel_panel_ch_target(number));
+    }
+  }
+  ++s_dump_index;
+
+#if defined(PRA32_U2_USE_USB_MIDI) && !defined(PRA32_U2_DISABLE_USB_MIDI_TRANSMITTION)
+  if (s_dump_ports & 0x01) {
+    USB_MIDI.sendControlChange(number, value, s_dump_channel);
+  }
+#endif  // defined(PRA32_U2_USE_USB_MIDI) && !defined(PRA32_U2_DISABLE_USB_MIDI_TRANSMITTION)
+
+#if defined(PRA32_U2_USE_UART_MIDI)
+  if (s_dump_ports & 0x02) {
+    UART_MIDI.sendControlChange(number, value, s_dump_channel);
+  }
+#endif  // defined(PRA32_U2_USE_UART_MIDI)
+}
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
+
+// Dump Synth (#115, the value: the synth, 0-3) and Dump Panel (#116) on the Panel Channel, asked by MIDI: answered by the
+// port that it came from (port: 0x01 USB MIDI, 0x02 UART MIDI), at once (not waiting, as the other messages may); true if
+// it is one of them
+
+boolean PRA32_U2_ControlPanel_on_dump_request(uint8_t channel, uint8_t number, uint8_t value, uint8_t port) {
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  if (((channel - 1) == ((g_midi_ch + 14) & 0x0F)) && ((number == 115) || (number == 116))) {
+    PRA32_U2_ControlPanel_start_dump((number == 115) ? 1 : 2, value, port);
+    return true;
+  }
+#else  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  static_cast<void>(channel);
+  static_cast<void>(number);
+  static_cast<void>(value);
+  static_cast<void>(port);
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  return false;
 }
 
 // Does an operation (128 + 64 and on: Read, Write, Undo, etc.), from the panel or from the Panel Channel
@@ -1064,20 +1184,38 @@ static __attribute__((noinline, unused)) void PRA32_U2_ControlPanel_execute_oper
     }
   } else if (control_target == RAND_SYNTH_OP) {
     handleProgramChange(getTargetMIDICh(s_current_synth), 127);
+#if defined(PRA32_U2_USE_CONTROL_PANEL)
+  } else if (control_target == DUMP_SYNTH_OP) {  // the synth that the panel selects, by USB MIDI and UART MIDI
+    PRA32_U2_ControlPanel_start_dump(1, s_current_synth, 0x03);
+  } else if (control_target == DUMP_PANEL_OP) {
+    PRA32_U2_ControlPanel_start_dump(2, 0, 0x03);
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
   }
 }
 
-// The knobs of General Purpose Controller 1-4 (Pages B-24 and B-25), with Assign Mode Rel: the parameter of Assign #16-#19
+// The knobs of General Purpose Controller 1-4 (Pages B-24 and B-25), with Assign Mode Rl2 or Rl1: the parameter of Assign #16-#19
 // at once (the knob as an absolute value, not as a relative one); the others: the control target itself
 static uint8_t PRA32_U2_ControlPanel_absolute_target(uint8_t control_target) {
   if ((control_target >= GEN_PURPOSE_1) && (control_target <= GEN_PURPOSE_4)) {
     uint8_t channel = getTargetMIDICh(s_current_synth);
     uint8_t dst     = getCurrentControllerValue(channel, ASSIGN_16  + (control_target - GEN_PURPOSE_1));
-    if ((PRA32_U2_assign_mode(getCurrentControllerValue(channel, ASSIGN_MODE)) == 2) && !PRA32_U2_assign_dst_off(dst)) {
+    if ((PRA32_U2_assign_mode(getCurrentControllerValue(channel, ASSIGN_MODE)) >= 2) && !PRA32_U2_assign_dst_off(dst)) {
       return dst;
     }
   }
   return control_target;
+}
+
+// The value of the knob that PRA32_U2_ControlPanel_absolute_target() sends: with Assign Mode Rl2 or Rl1, the value in the range
+// of Assign Range, as Jmp would take it; the others: the value itself (General Purpose Controller 1-4 take it in the range)
+static uint8_t PRA32_U2_ControlPanel_absolute_value(uint8_t control_target, uint8_t value) {
+  if ((control_target >= GEN_PURPOSE_1) && (control_target <= GEN_PURPOSE_4) &&
+      (PRA32_U2_ControlPanel_absolute_target(control_target) != control_target)) {
+    uint8_t channel = getTargetMIDICh(s_current_synth);
+    return PRA32_U2_assign_range_value(PRA32_U2_assign_range(getCurrentControllerValue(channel, ASSIGN_RANGE),
+                                                             control_target - GEN_PURPOSE_1), value);
+  }
+  return value;
 }
 
 static INLINE boolean PRA32_U2_ControlPanel_update_control_adc(uint32_t adc_number) {
@@ -1131,7 +1269,7 @@ static INLINE boolean PRA32_U2_ControlPanel_update_control_adc(uint32_t adc_numb
     if (s_adc_control_target[adc_number] < 128) {
       if (s_adc_control_catched[adc_number]) {
         handleControlChange(getTargetMIDICh(s_current_synth), PRA32_U2_ControlPanel_absolute_target(s_adc_control_target[adc_number]),
-                            adc_control_value_new);
+                            PRA32_U2_ControlPanel_absolute_value(s_adc_control_target[adc_number], adc_control_value_new));
       }
     } else if (s_adc_control_target[adc_number] < 128 + 64) {
       if (s_adc_control_catched[adc_number]) {
@@ -1639,6 +1777,8 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
   case  SEQ_RAND_VELO  :
   case  PANIC_OP       :
   case  RAND_SYNTH_OP  :
+  case  DUMP_SYNTH_OP  :
+  case  DUMP_PANEL_OP  :
     {
       if        (controller_value <= 31) {
         value_display_text[0] = 'R';
@@ -1706,8 +1846,8 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
     break;
   case PANEL_PLAY_MODE:
     {
-      static const char ary[3][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Key","K+S","Seq"};
-      uint32_t index = ((controller_value * 4) + 128) >> 8;
+      static const char ary[6][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Key","Key","K+S","K+S","Drn","Seq"};
+      uint32_t index = ((controller_value * 10) + 128) >> 8;
       PRA32_U2_ControlPanel_copy_text(value_display_text, ary[index]);
       result = true;
     }
@@ -1970,6 +2110,8 @@ INLINE void PRA32_U2_ControlPanel_update_control() {
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL_ANALOG_INPUT)
     return;
   }
+
+  PRA32_U2_ControlPanel_process_dump();
 
   if (s_program_display_requested) {
     s_program_display_requested = false;
@@ -2359,13 +2501,18 @@ static __attribute__((noinline, unused)) uint8_t __not_in_flash_func(PRA32_U2_Co
   return value;
 }
 
-// The value that the knob is compared with ("<", ">", or "="): with Assign Mode Jmp or Rel, General Purpose Controller 1-4
-// control the parameters at once (as absolute values, see PRA32_U2_ControlPanel_absolute_target()), so the knob is always "="
+// The value that the knob is compared with ("<", ">", or "="): with Assign Mode Jmp, Rl2, or Rl1, General Purpose Controller 1-4
+// control the parameters at once (as absolute values, see PRA32_U2_ControlPanel_absolute_target()), so the knob is always "=";
+// with Cat, the knob's value that Assign Range takes to the parameter's (see PRA32_U2_assign_range_inverse())
 static __attribute__((noinline, unused)) uint8_t __not_in_flash_func(PRA32_U2_ControlPanel_compared_value_of_target)(uint8_t control_target, uint8_t adc_control_value,
                                                                                                                    uint8_t current_controller_value) {
-  if ((control_target >= GEN_PURPOSE_1) && (control_target <= GEN_PURPOSE_4) &&
-      (PRA32_U2_assign_mode(getCurrentControllerValue(getTargetMIDICh(s_current_synth), ASSIGN_MODE)) != 1)) {
-    return adc_control_value;
+  if ((control_target >= GEN_PURPOSE_1) && (control_target <= GEN_PURPOSE_4)) {
+    uint8_t channel = getTargetMIDICh(s_current_synth);
+    if (PRA32_U2_assign_mode(getCurrentControllerValue(channel, ASSIGN_MODE)) != 1) {
+      return adc_control_value;
+    }
+    uint32_t range = PRA32_U2_assign_range(getCurrentControllerValue(channel, ASSIGN_RANGE), control_target - GEN_PURPOSE_1);
+    return PRA32_U2_assign_range_inverse(range, current_controller_value);
   }
   return current_controller_value;
 }
@@ -2612,8 +2759,8 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
     PRA32_U2_ControlPanel_update_pitch(false);
   } else if (control_number == PANEL_PLAY_MODE) {
     uint8_t controller_value = g_synth.current_controller_value(PANEL_PLAY_MODE);
-    static const uint8_t modes[3] = { 0, 2, 1 };  // Key, K+S, and Seq
-    uint8_t mode = modes[((controller_value * 4) + 128) >> 8];
+    static const uint8_t modes[6] = { 0, 0, 2, 2, 3, 1 };  // Key, Key, K+S, K+S, Drn, and Seq
+    uint8_t mode = modes[((controller_value * 10) + 128) >> 8];
 
     if (s_play_mode != mode) {
       s_play_mode = mode;
@@ -2626,6 +2773,10 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
 
       PRA32_U2_ControlPanel_update_pitch(false);
       PRA32_U2_ControlPanel_update_page();
+
+      if (s_play_mode == 3) {  // Drn: the note on now
+        PRA32_U2_ControlPanel_key_play(true);
+      }
     }
   } else if (control_number == SEQ_TEMPO      ) {
     uint8_t tempo = g_synth.current_controller_value(SEQ_TEMPO      );
@@ -2700,9 +2851,9 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
 // - Operations (#102-106, #112, and #113, ready at 0-31, and done at 96-127, as by the panel [Rdy] and [Exe]); not the
 //   Read and Write of the programs, which the editor does
 // - Panel Key (#110): 64-127 as the Play key pressed, and 0-63 as released, in Key Mode and K+S (Key + Seq Mode);
-//   nothing in Seq Mode
+//   in Drn (Drone Mode), 64-127 retriggers the note (always on); nothing in Seq Mode
 // - Panel Play (#111): 64-127 as the Play key pressed (Key Mode) or the Step Sequencer started (Seq and K+S),
-//   and 0-63 as released or stopped
+//   and 0-63 as released or stopped; in Drn, 64-127 retriggers the note
 #if defined(PRA32_U2_USE_CONTROL_PANEL)
 static uint8_t s_panel_ch_basic_ch = 0xFF;  // MIDI Basic Ch (#57) to set by Set Basic Ch (#114), none at first
 
@@ -2769,7 +2920,7 @@ void PRA32_U2_ControlPanel_on_panel_ch_control_change(uint8_t number, uint8_t va
 
   if (number == 110) {  // Panel Key: compared with the state now, so that a value repeated does nothing
     boolean on = (value >= 64);
-    if (PRA32_U2_ControlPanel_mode_has_key() && (on != s_key_held)) {  // Key and K+S
+    if (PRA32_U2_ControlPanel_mode_has_key() && ((on != s_key_held) || (s_play_mode == 3))) {  // Key, K+S, and Drn (retriggered)
       PRA32_U2_ControlPanel_key_play(on);
     }
     return;
@@ -2778,9 +2929,12 @@ void PRA32_U2_ControlPanel_on_panel_ch_control_change(uint8_t number, uint8_t va
   if (number == 111) {  // Panel Play: compared with the state now (which the Play key, Panel Play Mode, or
                         // MIDI Start/Stop may have changed), so that a value repeated does nothing
     boolean on = (value >= 64);
-    boolean playing = (s_play_mode == 0) ? s_key_held : (s_playing_status != PlayingStatus_Stop);
+    boolean playing = PRA32_U2_ControlPanel_mode_is_key() ? s_key_held : (s_playing_status != PlayingStatus_Stop);
+    if (s_play_mode == 3) {  // Drn: retriggered by 64-127
+      playing = !on;
+    }
     if (on != playing) {
-      if (s_play_mode == 0) {  // Key Mode
+      if (PRA32_U2_ControlPanel_mode_is_key()) {  // Key and Drn
         PRA32_U2_ControlPanel_key_play(on);
       } else {  // Seq and K+S: the Step Sequencer
         if (on) {

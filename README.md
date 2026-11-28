@@ -1,6 +1,6 @@
-# Digital Synth PRA32-U2 v3.23.0
+# Digital Synth PRA32-U2 v3.24.0
 
-- 2026-11-22 ISGK Instruments
+- 2026-11-29 ISGK Instruments
 - <https://github.com/risgk/digital-synth-pra32-u2>
 - [日本語版 README (抄訳)](./README.ja.md)
 
@@ -134,6 +134,7 @@ graph LR
         - The Main Synth starts with the program #0 and the Sub Synths 1-3 with #1-3, as PRA32-U2/M does;
           the Sub Synths sound only while the Main Synth is not in Poly
     - Nothing is sent when an output is selected (PRA32-U2 Web too): "Send Current" (on the heading of "MIDI") sends the parameters of PRA32-U2 Editor (one set) to the synth of "MIDI Ch"
+    - "Get Current" gets the parameters now of the synth of "MIDI Ch" from PRA32-U2/P and PRA32-U2/M/P by MIDI In (see Dump Synth in [README-PRA32-U2-P.md](./README-PRA32-U2-P.md))
 
 
 ### Programs and Presets
@@ -152,7 +153,8 @@ graph LR
 - Sounds made with PRA32-U2 Editor can be written to PRA32-U2, and recalled later without PRA32-U2 Editor
     1. Write: press a Write button (#0-15, in "Write & Program Change") of PRA32-U2 Editor, to write the current parameters
        to the program of PRA32-U2 (also to the flash, so that they are kept after the power is turned off);
-       the parameters shown in PRA32-U2 Editor are sent again before writing
+       the parameters shown in PRA32-U2 Editor are sent again before writing; "Undo Write" (next to "Write (to Device)") brings
+       back what the last Write replaced, on PRA32-U2 with the panel parameters (PRA32-U2/P, PRA32-U2/M/P, and the Headless)
     2. Send Program Change #0-15 to PRA32-U2 directly (not via PRA32-U2 Editor) to recall the program
 - The Program Change buttons (in "Write & Program Change") of PRA32-U2 Editor also send Program Changes to PRA32-U2 directly
   (NOTE: The parameters shown in PRA32-U2 Editor are not updated)
@@ -168,6 +170,7 @@ graph LR
 - General Purpose Controller 1-4 (CC #16-19), e.g. the knobs of a MIDI keyboard, control the parameters that Assign #16-#19 (CC #48-51) set,
   a program each (Filter Cutoff, Filter Resonance, Osc 1 Shape, and Osc 1 Morph in the Presets), at once, or by Assign Mode (CC #42),
   from when each comes to the value of the parameter, so that it does not jump (e.g. live), or as relative values for endless encoders (see [Performance Controllers](./docs/parameter-guide.md#performance-controllers) in the Parameter Guide)
+    - Assign Range (CC #41) sets each of them to the whole range of the parameter, or to its lower (0-64) or upper (64-127) half
     - Since v3.22.0, EG Att/Dec Key Track, LFO Depth, Voice Mode, and Osc 1 Shape are CC #44-47 (CC #16-19 before), and EG Att/Dec Velo Sens is CC #43 (#51 before)
 - Programs #0-31 can be modified by editing "pra32-u2-program-table.h"
 
@@ -310,11 +313,11 @@ graph LR
 
 ![CC0](http://i.creativecommons.org/p/zero/1.0/88x31.png)
 
-**Digital Synth PRA32-U2 v3.23.0 by ISGK Instruments (Ryo Ishigaki)**
+**Digital Synth PRA32-U2 v3.24.0 by ISGK Instruments (Ryo Ishigaki)**
 
 To the extent possible under law, ISGK Instruments (Ryo Ishigaki)
 has waived all copyright and related or neighboring rights
-to Digital Synth PRA32-U2 v3.23.0.
+to Digital Synth PRA32-U2 v3.24.0.
 
 You should have received a copy of the CC0 legalcode along with this
 work.  If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.

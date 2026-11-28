@@ -24,9 +24,9 @@
 +-------------------------------+---------------+---------------+---------------------------------------+
 | Control                 16-23 | x             | o             | Seq Pitch 0-7                         |
 |                               |               |               |                                       |
-| Change                     51 | x             | o             | Panel Scale [Maj|Min|Mel|MaP|MiP|Chr] |
+| Change $9                  51 | x             | o             | Panel Scale [Maj|Min|Mel|MaP|MiP|Chr] |
 |                            52 | x             | o             | Panel Transpose [- to +]              |
-|                            53 | x             | o             | Panel Play Mode [Key|K+S|Seq]         |
+|                            53 | x             | o             | Panel Play Mode [Key|K+S|Drn|Seq] $8  |
 |                            54 | x             | o             | Panel Play Pitch                      |
 |                            55 | x             | o             | Panel Play Velo                       |
 |                            56 | x             | o             | Panel Pitch Ofst [- to +]             |
@@ -62,6 +62,8 @@
 |                           112 | x             | o             | Seq Rand Pitch $3                     |
 |                           113 | x             | o             | Seq Rand Velo $3                      |
 |                           114 | x             | o             | Set Basic Ch $3 $5                    |
+|                           115 | x             | o             | Dump Synth $10                        |
+|                           116 | x             | o             | Dump Panel $10                        |
 +-------------------------------+---------------+---------------+---------------------------------------+
 | Program                       | x             | x             |                                       |
 | Change       : True #         | ************* | x             |                                       |
@@ -94,14 +96,25 @@
 |                               |   Mode Off, only + 0 (the Basic Channel)                              |
 |                               | $3 : Done when changed from 0-31 to 96-127 (as by the panel)          |
 |                               | $4 : 64-127: as the Play key pressed (Key Mode) or the Step Sequencer |
-|                               |   started (K+S and Seq Mode); 0-63: as released or stopped            |
+|                               |   started (K+S and Seq Mode), or the note retriggered (Drn); 0-63: as |
+|                               |   released or stopped                                                 |
 |                               | $5 : MIDI Basic Ch is only kept, and set (as 1-16) by Set Basic Ch;   |
 |                               |   the Panel Channel moves with it; Write Panel Prms keeps it          |
 |                               | $6 : [Off|Clk|All|Nte|C+N|A+N]: MIDI Clock (Clk, C+N, and A+N), Start |
 |                               |   and Stop (All and A+N), and the notes that the panel plays (Nte,    |
 |                               |   C+N, and A+N); see README-PRA32-U2-P.md                             |
-|                               | $7 : 64-127: as the Play key pressed (Key Mode and K+S); 0-63: as     |
-|                               |   released; nothing in Seq Mode                                       |
+|                               | $7 : 64-127: as the Play key pressed (Key Mode and K+S), or the note  |
+|                               |   retriggered (Drn); 0-63: as released; nothing in Seq Mode           |
+|                               | $8 : [Key|Key|K+S|K+S|Drn|Seq]: Key 0-38, K+S 39-89, Drn 90-115, and  |
+|                               |   Seq 116-127; Drn (Drone Mode): Key Mode with the note always on     |
+|                               |   (Panel Play Pitch Off stops it; the Play key retriggers it)         |
+|                               | $9 : Transmitted by Dump Panel: the values now of the Panel and Step  |
+|                               |   Sequencer Parameters (all but the operations, #102-106 and #110-116)|
+|                               | $10: The values now as Control Changes, by the port that it came from |
+|                               |   (USB MIDI or UART MIDI), at once: Dump Synth: those of the synth of |
+|                               |   the Basic Channel + the value (0-3, a synth that the channel goes   |
+|                               |   to), on the channel; Dump Panel: those of the Panel and Step        |
+|                               |   Sequencer Parameters, on the Panel Channel                          |
 +-------------------------------+-----------------------------------------------------------------------+
   Mode 1: Omni On,  Poly          Mode 2: Omni On,  Mono          o: Yes                                 
   Mode 3: Omni Off, Poly          Mode 4: Omni Off, Mono          x: No                                  
