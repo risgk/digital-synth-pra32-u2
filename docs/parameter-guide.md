@@ -365,7 +365,8 @@
     - Full: 0-127 as it is
     - Low: 0-64, (the value + 1) / 2 (0 at 0, 64 at 127, a step every other value)
     - High: 64-127, 64 + (the value + 1) / 2 (64 at 0, 127 at 126 and 127)
-    - With Assign Mode Jmp and Cat, the value is taken in the range (Cat: from when it comes to that of the parameter, in the range); with Rl2 and Rl1,
+    - With Assign Mode Jmp and Cat, the value is taken in the range (Cat: from when it comes to that of the parameter, in the range; not while the parameter
+      is out of the range, e.g. after a Program Change: Jmp, Rl2, or Rl1 brings it into the range); with Rl2 and Rl1,
       the parameter is kept in the range (the first step brings it into the range if it is out of it)
     - e.g. 0: all Full (the Presets), 1: GP1 Low, 2: GP1 High, 7 (1 + 3 x 2): GP1 Low and GP2 High, 80: all High
     - Shown: the value (0-80); PRA32-U2 Editor tells the range of each in the tooltip of the value

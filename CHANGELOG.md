@@ -4,6 +4,8 @@
     - PRA32-U2/P: Seq Pattern 4x4: Seq On Steps works on the steps as Std (current step mod 8), so that Step 4-7 (the pattern again,
       with Seq Num Steps 5 or more) can be Off (Step 1-3 alone, of the pattern, before)
         - **Not compatible**: with Seq Pattern 4x4, Seq On Steps 4-7 Off silence Step 4-7 (and 12-15, ...); 127 (all On, the default) is the same
+    - Fixes: PRA32-U2/P: General Purpose Controller 1-4 (Pages B-24 and B-25) with Assign Mode Cat showed "=" at the end of the knob for
+      a parameter out of Assign Range (Low or High), which the knob does not catch ("<" or ">" now)
     - Tested with Arduino-Pico version 6.4.0
 - v3.24.0 (2026-11-29):
     - PRA32-U2/P: **Dump Synth and Dump Panel** (Page C-9, and CC #115 and #116 on the Panel Channel): the values now of the synth
