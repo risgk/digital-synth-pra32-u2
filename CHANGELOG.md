@@ -6,7 +6,8 @@
         - **Not compatible**: with Seq Pattern 4x4, Seq On Steps 4-7 Off silence Step 4-7 (and 12-15, ...); 127 (all On, the default) is the same
     - Fixes: PRA32-U2/P: General Purpose Controller 1-4 (Pages B-24 and B-25) with Assign Mode Cat and Assign Range Low or High showed
       ">" for every other value of the knob that the parameter followed (two values of the knob for one of the parameter), and "=" at
-      the end of the knob for a parameter out of the range, which the knob does not catch ("<" or ">" now)
+      the end of the knob for a parameter out of the range, which the knob does not catch ("<" or ">" now); with Assign #16-#19 Off,
+      "<" or ">" for their own values, which the knob sets at once ("=" now)
     - Tested with Arduino-Pico version 6.4.0
 - v3.24.0 (2026-11-29):
     - PRA32-U2/P: **Dump Synth and Dump Panel** (Page C-9, and CC #115 and #116 on the Panel Channel): the values now of the synth

@@ -2507,12 +2507,14 @@ static __attribute__((noinline, unused)) uint8_t __not_in_flash_func(PRA32_U2_Co
 // control the parameters at once (as absolute values, see PRA32_U2_ControlPanel_absolute_target()), so the knob is always "=";
 // with Cat, the knob's value in Assign Range (see PRA32_U2_assign_range_value(), two knob's values to one in Low and High)
 // compared with the parameter's: the knob's value itself if the same ("="), or 128 or -1 if below or above it ("<" or ">";
-// always, if the parameter is out of the range, which the knob does not come to)
+// always, if the parameter is out of the range, which the knob does not come to); with Assign #16-#19 Off, their own values,
+// which the knob sets at once, so always "=" too
 static __attribute__((noinline, unused)) int32_t __not_in_flash_func(PRA32_U2_ControlPanel_compared_value_of_target)(uint8_t control_target, uint8_t adc_control_value,
                                                                                                                    uint8_t current_controller_value) {
   if ((control_target >= GEN_PURPOSE_1) && (control_target <= GEN_PURPOSE_4)) {
     uint8_t channel = getTargetMIDICh(s_current_synth);
-    if (PRA32_U2_assign_mode(getCurrentControllerValue(channel, ASSIGN_MODE)) != 1) {
+    if ((PRA32_U2_assign_mode(getCurrentControllerValue(channel, ASSIGN_MODE)) != 1) ||
+        PRA32_U2_assign_dst_off(getCurrentControllerValue(channel, ASSIGN_16  + (control_target - GEN_PURPOSE_1)))) {
       return adc_control_value;
     }
     uint32_t range = PRA32_U2_assign_range(getCurrentControllerValue(channel, ASSIGN_RANGE), control_target - GEN_PURPOSE_1);
