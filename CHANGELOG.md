@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.24.1 (2026-??-??):
+- v3.25.0 (2026-??-??):
     - PRA32-U2/P: Seq Pattern 4x4: Seq On Steps works on the steps as Std (current step mod 8), so that Step 4-7 (the pattern again,
       with Seq Num Steps 5 or more) can be Off (Step 1-3 alone, of the pattern, before)
         - **Not compatible**: with Seq Pattern 4x4, Seq On Steps 4-7 Off silence Step 4-7 (and 12-15, ...); 127 (all On, the default) is the same
