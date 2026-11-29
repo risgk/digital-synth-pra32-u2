@@ -2505,8 +2505,9 @@ static __attribute__((noinline, unused)) uint8_t __not_in_flash_func(PRA32_U2_Co
 
 // The value that the knob is compared with ("<", ">", or "="): with Assign Mode Jmp, Rl2, or Rl1, General Purpose Controller 1-4
 // control the parameters at once (as absolute values, see PRA32_U2_ControlPanel_absolute_target()), so the knob is always "=";
-// with Cat, the knob's value that Assign Range takes to the parameter's (see PRA32_U2_assign_range_inverse()), or -1 or 128
-// if the parameter is out of the range (below or above it), which the knob does not come to (not caught: never "=")
+// with Cat, the knob's value in Assign Range (see PRA32_U2_assign_range_value(), two knob's values to one in Low and High)
+// compared with the parameter's: the knob's value itself if the same ("="), or 128 or -1 if below or above it ("<" or ">";
+// always, if the parameter is out of the range, which the knob does not come to)
 static __attribute__((noinline, unused)) int32_t __not_in_flash_func(PRA32_U2_ControlPanel_compared_value_of_target)(uint8_t control_target, uint8_t adc_control_value,
                                                                                                                    uint8_t current_controller_value) {
   if ((control_target >= GEN_PURPOSE_1) && (control_target <= GEN_PURPOSE_4)) {
@@ -2515,13 +2516,11 @@ static __attribute__((noinline, unused)) int32_t __not_in_flash_func(PRA32_U2_Co
       return adc_control_value;
     }
     uint32_t range = PRA32_U2_assign_range(getCurrentControllerValue(channel, ASSIGN_RANGE), control_target - GEN_PURPOSE_1);
-    if (current_controller_value < PRA32_U2_assign_range_low(range)) {
-      return -1;
+    uint8_t value_in_range = PRA32_U2_assign_range_value(range, adc_control_value);
+    if (value_in_range == current_controller_value) {
+      return adc_control_value;
     }
-    if (current_controller_value > PRA32_U2_assign_range_high(range)) {
-      return 128;
-    }
-    return PRA32_U2_assign_range_inverse(range, current_controller_value);
+    return (value_in_range < current_controller_value) ? 128 : -1;
   }
   return current_controller_value;
 }

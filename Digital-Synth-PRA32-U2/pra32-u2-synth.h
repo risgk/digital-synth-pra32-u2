@@ -381,16 +381,6 @@ static INLINE uint8_t PRA32_U2_assign_range_value(uint32_t range, uint8_t contro
   return static_cast<uint8_t>((value < 127) ? value : 127);
 }
 
-// The value (0-127) that PRA32_U2_assign_range_value() takes to the value of the parameter (the nearest one if out of
-// the range), e.g. for the knob compared with the parameter
-static INLINE uint8_t PRA32_U2_assign_range_inverse(uint32_t range, uint8_t parameter_value) {
-  if (range == 0) {
-    return parameter_value;
-  }
-  int32_t value = (static_cast<int32_t>(parameter_value) - PRA32_U2_assign_range_low(range)) * 2 - 1;
-  return static_cast<uint8_t>((value < 0) ? 0 : ((value > 127) ? 127 : value));
-}
-
 // Assign Mode Rl2 and Rl1 (2 and 3): the step that the value adds to the parameter, for an endless encoder.
 // Rl2, two's complement: 1-63 for +1 to +63, and 64-127 for -64 to -1 (127 for -1); Rl1, the value - 64 (65 for +1, 63 for -1)
 static INLINE int32_t PRA32_U2_assign_relative_step(uint32_t mode, uint8_t controller_value) {
