@@ -1,6 +1,9 @@
 ## Digital Synth PRA32-U2 Changelog
 
 - v3.24.1 (2026-??-??):
+    - PRA32-U2/P: Seq Pattern 4x4: Seq On Steps works on the steps as Std (current step mod 8), so that Step 4-7 (the pattern again,
+      with Seq Num Steps 5 or more) can be Off (Step 1-3 alone, of the pattern, before)
+        - **Not compatible**: with Seq Pattern 4x4, Seq On Steps 4-7 Off silence Step 4-7 (and 12-15, ...); 127 (all On, the default) is the same
     - Tested with Arduino-Pico version 6.4.0
 - v3.24.0 (2026-11-29):
     - PRA32-U2/P: **Dump Synth and Dump Panel** (Page C-9, and CC #115 and #116 on the Panel Channel): the values now of the synth

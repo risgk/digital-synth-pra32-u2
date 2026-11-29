@@ -805,7 +805,9 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   uint32_t index = s_seq_step & (s_seq_pattern_4x4 ? 0x03 : 0x07);
   uint8_t new_pitch    = g_synth.current_controller_value(SEQ_PITCH_0      + index);
   int32_t new_velocity = g_synth.current_controller_value(SEQ_VELO_0       + index);
-  if ((index != 0) && ((1 << (index - 1)) & s_seq_on_steps) == 0) {
+  // Seq On Steps by the step 0-7 (Step 0 always On), also with Seq Pattern 4x4 (Step 4-7: the pattern again in a shift)
+  uint32_t on_index = s_seq_step & 0x07;
+  if ((on_index != 0) && ((1 << (on_index - 1)) & s_seq_on_steps) == 0) {
     new_velocity = 0;
   }
 
