@@ -90,7 +90,7 @@
 
 ## Aliasing Measurement
 
-- [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md) measures the aliasing of the Filter (with the Osc before it) and of the Distortion FX
+- [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md) measures the aliasing of the Osc, the Filter, and the Distortion FX
   with PRA32-U2 Native on PC, at the Filter Cutoff, Resonance, Drive, and Mode, and the Distortion Drive of a few values, with Saw, Pls (Morph 127), and Sin,
   and keeps the latest measurement (v3.25.0); in short, the aliasing is low enough in almost all cases (-55 dB or lower below 5 kHz),
   the higher values being above 12 kHz at extreme settings, the Osc's own, or against a very low output:
@@ -104,6 +104,7 @@
     - A note far above a low cutoff is very low, so that the values against it look high: as it is, the inharmonic part stays at about -110 dBFS or lower;
       HP at a high cutoff leaves the Osc's own aliasing near 24 kHz as it is
     - The Distortion FX (ADAA): Sin -85 dB or lower below 5 kHz with any Distortion Drive; Saw -52 dB at the most (127)
+    - The Osc alone: -67 dB or lower below 5 kHz; Tri folded -76 dB or lower, with a little more above 12 kHz at a high note with a high Fold Gain (C7: -47 dB)
 
 
 ## Writing to the Flash

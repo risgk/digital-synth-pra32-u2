@@ -1,6 +1,6 @@
 # PRA32-U2 Aliasing Measurement
 
-- Measures the aliasing of the Filter (with the Osc before it) and of the Distortion FX with PRA32-U2 Native on PC, and keeps the measurement
+- Measures the aliasing of the Osc, the Filter, and the Distortion FX with PRA32-U2 Native on PC, and keeps the measurement
   of the latest change below (replaced when the Osc, the Filter, or the Distortion FX changes the sound; the earlier ones are in the history of this file)
 - "pra32-u2-render-note.cc" renders a single note (from Program #0: Osc 1 alone, no modulation, the Amp at full Sustain, FX Routing Dry,
   or Dst for the Distortion FX with Chorus Mix 0 and Delay Level 0; 1 s after the note on, 65536 samples), and "pra32-u2-aliasing-measurement.py"
@@ -11,6 +11,8 @@
       and Sin at C4 to C7, which has next to no aliasing of its own, so that it shows what the Filter adds
     - Filter Cutoff 16, 64, 100, 120, and 127 (about 33 Hz, 520 Hz, 4.2 kHz, 13.3 kHz, and 19.9 kHz), Filter Resonance 0 and 120 (below the self-oscillation),
       and Filter Drive 0, 48, 96, and 120 (x 1, x 4, x 16, and x 32); Filter Mode LP, and HP and BP (Saw, Cutoff 100 and 127)
+    - The Osc alone (the Filter open: Cutoff 127, Resonance 0, Drive 0), C3 to C7: Saw, Pls, Sin, and Tri,
+      with Osc 1 Shape (Fold Gain) 0, 56, 64, 120, and 127 (x1, x4.5, x5, x8.5, and x9) and Osc 1 Morph 127 (the folded wave alone)
     - Distortion Drive 0, 48, 96, 120, and 127 (x 1, x 4, x 16, x 32, and x 39.2), with the Filter open (Cutoff 127, Resonance 0, Drive 0)
     - Left out: a note an octave or more above the cutoff with Resonance 120 (e.g. at Cutoff 16), which leaves the resonance ringing at the cutoff
       (not the aliasing)
@@ -30,6 +32,10 @@
 - v3.25.0 (v3.24.0 in parentheses)
 - In short, the aliasing is low enough in almost all cases: -55 dB or lower below 5 kHz (heard the most); the higher values are above 12 kHz
   at a high Cutoff with a high Resonance and Drive (hard to hear, and among the harmonics), the Osc's own (raised by the resonance), or against a very low output
+- The Osc alone: -67 dB or lower below 5 kHz at C3 to C7 (Saw and Pls; Sin and Tri, the folded too, -76 dB or lower)
+    - Tri folded: -76 dB or lower below 5 kHz with any Fold Gain; above 12 kHz, -79 dB or lower up to C4, and with the odd gains up to C6
+      (a Triangle of the gain times the pitch), and more at a high note with a high Fold Gain, where the folded wave goes up to near 24 kHz
+      (x8.5: C5 -63 dB, C6 -58 dB, and C7 -47 dB; x4.5: C6 -59 dB and C7 -53 dB; x9: C7 -47 dB)
 - Filter Mode LP, below 5 kHz: -55 dB or lower almost everywhere, and -73 dB or lower at Cutoff 64
     - The Filter adds next to nothing by itself: Sin stays at -67 dB or lower with any Drive from Cutoff 64 up (a high Drive even lowers it a little)
     - About -57 dB near the cutoff (Cutoff 100, Resonance 120) at Drive 0 is the Osc's own aliasing, raised by the resonance
@@ -51,6 +57,33 @@
   Resonance 120, and Drive 96 come back to -42 dB (12-24 kHz) and BP to -66 dB (below 5 kHz), but Drive 120 at Cutoff 100 goes up a lot below 5 kHz
   (Saw -32 dB, Sin -59 dB, and HP and BP -26 and -25 dB, against -61, -81, -48, and -53 dB with 8.0): the Drive up to x 32 keeps the aliasing low with 8.0
 
+
+
+### Osc 1 alone (Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), 0-5 kHz
+
+| Wave | C3 | C4 | C5 | C6 | C7 |
+| :-- | --: | --: | --: | --: | --: |
+| Saw | -67 / -90 (-67) | -74 / -97 (-74) | -71 / -94 (-71) | -67 / -90 (-67) | -77 / -101 (-77) |
+| Pls (Morph 127) | -67 / -84 (-67) | -73 / -91 (-73) | -70 / -88 (-70) | -67 / -84 (-67) | -77 / -95 (-77) |
+| Sin | -89 / -111 (-89) | -90 / -112 (-90) | -91 / -113 (-91) | -89 / -111 (-89) | -88 / -110 (-88) |
+| Tri | -86 / -110 (-86) | -81 / -105 (-81) | -86 / -110 (-86) | -87 / -111 (-87) | -86 / -110 (-86) |
+| Tri (Fold Gain x4.5, Morph 127) | -84 / -107 (-84) | -86 / -110 (-86) | -84 / -108 (-84) | -82 / -106 (-82) | -80 / -104 (-80) |
+| Tri (Fold Gain x5, Morph 127) | -87 / -111 (-87) | -85 / -109 (-85) | -86 / -110 (-86) | -87 / -110 (-87) | -87 / -111 (-87) |
+| Tri (Fold Gain x8.5, Morph 127) | -86 / -109 (-86) | -85 / -109 (-85) | -84 / -107 (-84) | -84 / -108 (-84) | -76 / -98 (-76) |
+| Tri (Fold Gain x9, Morph 127) | -85 / -109 (-85) | -87 / -111 (-87) | -87 / -111 (-87) | -88 / -112 (-88) | -76 / -98 (-76) |
+
+### Osc 1 alone (Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), 12-24 kHz
+
+| Wave | C3 | C4 | C5 | C6 | C7 |
+| :-- | --: | --: | --: | --: | --: |
+| Saw | -65 / -88 (-65) | -73 / -96 (-73) | -70 / -93 (-70) | -67 / -90 (-67) | -74 / -97 (-74) |
+| Pls (Morph 127) | -65 / -82 (-65) | -73 / -90 (-73) | -70 / -87 (-70) | -67 / -84 (-67) | -73 / -91 (-73) |
+| Sin | -91 / -112 (-91) | -90 / -111 (-90) | -89 / -111 (-89) | -88 / -110 (-88) | -89 / -111 (-89) |
+| Tri | -80 / -104 (-80) | -81 / -105 (-81) | -84 / -107 (-84) | -84 / -108 (-84) | -86 / -109 (-86) |
+| Tri (Fold Gain x4.5, Morph 127) | -84 / -108 (-84) | -84 / -108 (-84) | -79 / -103 (-79) | -59 / -83 (-59) | -53 / -77 (-53) |
+| Tri (Fold Gain x5, Morph 127) | -83 / -106 (-83) | -86 / -109 (-86) | -86 / -109 (-86) | -86 / -110 (-86) | -86 / -110 (-86) |
+| Tri (Fold Gain x8.5, Morph 127) | -84 / -108 (-84) | -82 / -106 (-82) | -63 / -87 (-63) | -58 / -81 (-58) | -47 / -70 (-47) |
+| Tri (Fold Gain x9, Morph 127) | -85 / -108 (-85) | -86 / -109 (-86) | -87 / -110 (-87) | -87 / -110 (-87) | -47 / -70 (-47) |
 
 ### Filter Mode LP, 0-5 kHz
 

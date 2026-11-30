@@ -20,6 +20,20 @@ BANDS = [(0, 5000), (12000, 24000)]
 DRY = -1
 
 # Sections: title, waves, Filter Modes, Cutoffs, Resonances, Filter Drives (columns), Distortion Drives (columns, if any)
+# The Osc alone (Filter Cutoff 127, Resonance 0, Drive 0), a column a note: name, Osc 1 Wave, Shape, Morph
+OSC_WAVES = [
+    ("Saw", 0, 0, 0),
+    ("Pls (Morph 127)", 127, 0, 127),
+    ("Sin", 77, 0, 0),
+    ("Tri", 51, 0, 0),
+    ("Tri (Fold Gain x4.5, Morph 127)", 51, 56, 127),
+    ("Tri (Fold Gain x5, Morph 127)", 51, 64, 127),
+    ("Tri (Fold Gain x8.5, Morph 127)", 51, 120, 127),
+    ("Tri (Fold Gain x9, Morph 127)", 51, 127, 127),
+]
+OSC_NOTES = [48, 60, 72, 84, 96]
+NOTE_NAMES = {48: "C3", 60: "C4", 72: "C5", 84: "C6", 96: "C7"}
+
 SECTIONS = [
     ("Filter Mode LP", [SAW, PLS, SIN], [("LP", 0)], [16, 64, 100, 120, 127], [0, 120], DRIVES, None),
     ("Filter Mode HP and BP", [SAW], [("HP", 64), ("BP", 96)], [100, 127], [0, 120], DRIVES, None),
@@ -84,6 +98,7 @@ def jobs_of(render, section):
 
 def run(render):
     keyed = [kj for section in SECTIONS for kj in jobs_of(render, section)]
+    keyed += [(("Osc", name, n), (render, w, s, m, n, 127, 0, 0, 0, DRY)) for (name, w, s, m) in OSC_WAVES for n in OSC_NOTES]
     with ProcessPoolExecutor() as ex:
         results = list(ex.map(measure, [job for _, job in keyed], chunksize=4))
     table = {}
@@ -102,6 +117,12 @@ def cell(table, other, key, band):
 def main():
     table = run(sys.argv[1])
     other = run(sys.argv[2]) if len(sys.argv) > 2 else None
+    for band, (lo, hi) in enumerate(BANDS):
+        print("\n### Osc 1 alone (Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), %g-%g kHz\n" % (lo / 1000, hi / 1000))
+        print("| Wave | " + " | ".join(NOTE_NAMES[n] for n in OSC_NOTES) + " |")
+        print("| :-- | " + " | ".join("--:" for _ in OSC_NOTES) + " |")
+        for (name, *_) in OSC_WAVES:
+            print("| %s | " % name + " | ".join(cell(table, other, ("Osc", name, n), band) for n in OSC_NOTES) + " |")
     for section in SECTIONS:
         title, waves, modes, cutoffs, resonances, drives, distortions = section
         for band, (lo, hi) in enumerate(BANDS):
