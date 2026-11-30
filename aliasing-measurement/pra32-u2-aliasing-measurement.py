@@ -55,15 +55,16 @@ def note_freq(note):
     return 440.0 * 2.0 ** ((note - 69) / 12)
 
 def measure(job):
-    render, wave, shape, morph, note, cutoff, resonance, drive, mode, distortion = job
-    raw = subprocess.run([render] + [str(v) for v in (wave, shape, morph, note, cutoff, resonance, drive, mode, distortion)],
+    render, wave, shape, morph, note, cutoff, resonance, drive, mode, distortion = job[:10]
+    noise_sub = job[10] if len(job) > 10 else 64  # Mixer Noise/Sub Osc: 64 none, above it the Sub Osc (an octave down)
+    raw = subprocess.run([render] + [str(v) for v in (wave, shape, morph, note, cutoff, resonance, drive, mode, distortion, noise_sub)],
                          capture_output=True, check=True).stdout
     x = np.frombuffer(raw, dtype=np.float32).astype(np.float64)
     n = np.arange(len(x)); t = 2 * np.pi * n / len(x)
     window = 0.35875 - 0.48829 * np.cos(t) + 0.14128 * np.cos(2 * t) - 0.01168 * np.cos(3 * t)
     power = np.abs(np.fft.rfft((x - x.mean()) * window)) ** 2
     df = 48000 / len(x)
-    f0_note = note_freq(note)
+    f0_note = note_freq(note - 12) if noise_sub > 64 else note_freq(note)
     best = (-1.0, f0_note)
     for f0 in np.linspace(f0_note * 0.995, f0_note * 1.005, 2001):
         k = np.arange(1, int(24000 // f0) + 1)
@@ -123,11 +124,11 @@ def measure_self_osc(job):
     return result
 
 # Loud notes with a high Resonance near their harmonics, into the output clip of the Filter (Drive 0), against the Lite versions
-# (PRA32_U2_DISABLE_FILTER_DRIVE: the hard clip on the output), a column each: name, Osc 1 Wave, Shape, Morph
-LOUD_WAVES = [("Saw", 0, 0, 0), ("Pls (Morph 127)", 127, 0, 127)]
-LOUD_NOTES = [24, 36, 48]
-LOUD_CUTOFFS = [64, 88, 100]
-LOUD_RESONANCES = [100, 120]
+# (PRA32_U2_DISABLE_FILTER_DRIVE: the hard clip on the output), a column each: name, Osc 1 Wave, Shape, Morph, Mixer Noise/Sub Osc
+LOUD_WAVES = [("Saw", 0, 0, 0, 64), ("Pls (Morph 127)", 127, 0, 127, 64), ("Pls (Morph 127) and Sub Osc 100%", 127, 0, 127, 127)]
+LOUD_NOTES = [24, 36, 48, 60]
+LOUD_CUTOFFS = [64, 76, 88, 100]
+LOUD_RESONANCES = [100, 116, 120]
 
 def measure_any(job):
     return measure_self_osc(job[1]) if job[0] else measure(job[1])
@@ -166,8 +167,8 @@ def cell(table, other, key, band):
     return text
 
 def run_loud(render):
-    keyed = [((name, c, r), (False, (render, w, s, m, n, c, r, 0, 0, DRY)))
-             for (name, w, s, m), c, r, n in itertools.product(LOUD_WAVES, LOUD_CUTOFFS, LOUD_RESONANCES, LOUD_NOTES)
+    keyed = [((name, c, r), (False, (render, w, s, m, n, c, r, 0, 0, DRY, sub)))
+             for (name, w, s, m, sub), c, r, n in itertools.product(LOUD_WAVES, LOUD_CUTOFFS, LOUD_RESONANCES, LOUD_NOTES)
              if not skipped(n, c, r)]
     with ProcessPoolExecutor() as ex:
         results = list(ex.map(measure_any, [job for _, job in keyed], chunksize=4))
@@ -187,7 +188,7 @@ def main():
     if lite is not None:
         loud, loud_other, loud_lite = run_loud(args[0]), (run_loud(args[1]) if len(args) > 1 else None), run_loud(lite)
         for band, (lo, hi) in enumerate(BANDS):
-            print("\n### Loud notes into the output clip of the Filter (Filter Mode LP, Drive 0; C1 to C3), %g-%g kHz\n" % (lo / 1000, hi / 1000))
+            print("\n### Loud notes into the output clip of the Filter (Filter Mode LP, Drive 0; C1 to C4), %g-%g kHz\n" % (lo / 1000, hi / 1000))
             print("| Wave, Cutoff, Resonance | This version | The Lite versions |")
             print("| :-- | --: | --: |")
             for (name, *_), c, r in itertools.product(LOUD_WAVES, LOUD_CUTOFFS, LOUD_RESONANCES):

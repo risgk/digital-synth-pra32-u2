@@ -19,8 +19,9 @@
     - The self-oscillation (Resonance 124 and 127, Drive 0) at Cutoff 96 to 127, with no input to speak of (Sin at note 0, 8.2 Hz):
       against the self-oscillation, out of its harmonics (+-24 bins) and above 50 Hz (a Drive would bring the input up to beat with it)
     - Distortion Drive 0, 48, 96, 120, and 127 (x 1, x 4, x 16, x 32, and x 39.2), after the Filter at Cutoff 127 and 100, Resonance 0 and 120 (Drive 0)
-    - Loud notes (Saw, and Pls Morph 127, about 6 dB louder) at C1 to C3 with a high Resonance (100 and 120) at Cutoff 64, 88, and 100 (Drive 0),
-      into the output clip of the Filter, against the Lite versions (built with `PRA32_U2_DISABLE_FILTER_DRIVE`: the hard clip on the output)
+    - Loud notes (Saw; Pls Morph 127, about 6 dB louder; and that with Sub Osc 100%, Mixer Noise/Sub Osc 127) at C1 to C4 with a high Resonance
+      (100, 116, and 120) at Cutoff 64, 76, 88, and 100 (Drive 0), into the output clip of the Filter, against the Lite versions
+      (built with `PRA32_U2_DISABLE_FILTER_DRIVE`: the hard clip on the output at 1.0)
     - Left out: a note an octave or more above the cutoff with Resonance 120 (e.g. at Cutoff 16), which leaves the resonance ringing at the cutoff
       (not the aliasing)
 - "pra32-u2-aliasing-measurement.sh" builds them into "build" here, and measures; with the directory of another version
@@ -63,8 +64,11 @@
 - Filter Mode HP and BP: about the same as LP, and as v3.24.0 or lower (a little higher in places), except at Cutoff 127 with Resonance 120 and Drive 96 (BP below 5 kHz: -56 dB, v3.24.0 -66 dB);
   the most below 5 kHz, BP at Cutoff 127 with Resonance 120 and Drive 120: -41 dB (-74 dBFS; v3.24.0 -42 dB)
     - HP leaves the Osc's own aliasing near 24 kHz as it is (Saw at Cutoff 127: -12 dB in 12-24 kHz, -70 dBFS, the same with any Drive and in v3.24.0)
-- Loud notes into the output clip: about the same as the Lite versions (within 1 dB below 5 kHz): a single note at Drive 0 does not go far
-  into the output clip, which is for a loud input with many partials near the cutoff (e.g. a chord of M Saw Pad at a high Resonance)
+- Loud notes into the output clip: below 5 kHz, within 3 dB of the Lite versions (the most -55 dB, the Osc's own); above 12 kHz, Pls (Morph 127),
+  the loudest, differs both ways, all at -77 dBFS or lower: where it goes past 1.0, the soft clip folds back much less than the hard clip
+  (e.g. at Cutoff 88 and Resonance 116: -82 dB against -57 dB; with the Sub Osc at Cutoff 76: -98 dB against -64 dB), and where its peaks are
+  between 0.75 and 1.0, the soft clip rounds them where the hard clip does nothing, and folds back a little more (e.g. at Cutoff 100 and
+  Resonance 116: -64 dB against -94 dB at C4). Saw, and Sin with the Sub Osc (measured once), do not reach the clips (the same either way)
 - Distortion FX (ADAA, the same as v3.24.0): Sin -85 dB or lower below 5 kHz with any Distortion Drive (-59 dB in 12-24 kHz at 127);
   Saw -67 dB up to 96, and -52 dB at 127 (-71 dBFS)
     - After a high Resonance: at Cutoff 100 (4.2 kHz) about as without the Distortion below 5 kHz (-56 dB at the most), and up to -35 dB
@@ -78,39 +82,88 @@
 
 
 
-### Loud notes into the output clip of the Filter (Filter Mode LP, Drive 0; C1 to C3), 0-5 kHz
+
+### Loud notes into the output clip of the Filter (Filter Mode LP, Drive 0; C1 to C4), 0-5 kHz
 
 | Wave, Cutoff, Resonance | This version | The Lite versions |
 | :-- | --: | --: |
 | Saw, 64, 100 | -73 / -92 (-73) | -73 / -92 |
+| Saw, 64, 116 | -77 / -94 (-76) | -78 / -93 |
 | Saw, 64, 120 | -78 / -96 (-77) | -79 / -95 |
+| Saw, 76, 100 | -66 / -87 (-66) | -66 / -87 |
+| Saw, 76, 116 | -69 / -86 (-69) | -70 / -86 |
+| Saw, 76, 120 | -71 / -88 (-70) | -72 / -88 |
 | Saw, 88, 100 | -62 / -84 (-62) | -62 / -84 |
+| Saw, 88, 116 | -61 / -81 (-61) | -61 / -80 |
 | Saw, 88, 120 | -63 / -82 (-63) | -64 / -82 |
 | Saw, 100, 100 | -59 / -81 (-59) | -59 / -81 |
+| Saw, 100, 116 | -55 / -76 (-55) | -54 / -76 |
 | Saw, 100, 120 | -55 / -77 (-55) | -55 / -76 |
 | Pls (Morph 127), 64, 100 | -72 / -86 (-72) | -73 / -86 |
+| Pls (Morph 127), 64, 116 | -76 / -88 (-75) | -76 / -88 |
 | Pls (Morph 127), 64, 120 | -76 / -90 (-75) | -77 / -90 |
+| Pls (Morph 127), 76, 100 | -66 / -82 (-66) | -66 / -81 |
+| Pls (Morph 127), 76, 116 | -68 / -81 (-68) | -69 / -81 |
+| Pls (Morph 127), 76, 120 | -69 / -83 (-69) | -70 / -83 |
 | Pls (Morph 127), 88, 100 | -62 / -78 (-62) | -62 / -78 |
+| Pls (Morph 127), 88, 116 | -61 / -76 (-61) | -61 / -75 |
 | Pls (Morph 127), 88, 120 | -62 / -78 (-62) | -63 / -77 |
 | Pls (Morph 127), 100, 100 | -59 / -76 (-59) | -59 / -76 |
+| Pls (Morph 127), 100, 116 | -55 / -71 (-55) | -54 / -70 |
 | Pls (Morph 127), 100, 120 | -55 / -72 (-55) | -55 / -72 |
+| Pls (Morph 127) and Sub Osc 100%, 64, 100 | -74 / -88 (-75) | -74 / -88 |
+| Pls (Morph 127) and Sub Osc 100%, 64, 116 | -76 / -89 (-75) | -76 / -88 |
+| Pls (Morph 127) and Sub Osc 100%, 64, 120 | -76 / -91 (-75) | -77 / -91 |
+| Pls (Morph 127) and Sub Osc 100%, 76, 100 | -70 / -85 (-70) | -70 / -85 |
+| Pls (Morph 127) and Sub Osc 100%, 76, 116 | -69 / -83 (-69) | -69 / -82 |
+| Pls (Morph 127) and Sub Osc 100%, 76, 120 | -70 / -85 (-69) | -71 / -85 |
+| Pls (Morph 127) and Sub Osc 100%, 88, 100 | -66 / -82 (-66) | -66 / -82 |
+| Pls (Morph 127) and Sub Osc 100%, 88, 116 | -62 / -78 (-62) | -62 / -75 |
+| Pls (Morph 127) and Sub Osc 100%, 88, 120 | -62 / -79 (-63) | -63 / -79 |
+| Pls (Morph 127) and Sub Osc 100%, 100, 100 | -63 / -79 (-63) | -63 / -79 |
+| Pls (Morph 127) and Sub Osc 100%, 100, 116 | -56 / -73 (-56) | -55 / -72 |
+| Pls (Morph 127) and Sub Osc 100%, 100, 120 | -55 / -73 (-56) | -55 / -72 |
 
-### Loud notes into the output clip of the Filter (Filter Mode LP, Drive 0; C1 to C3), 12-24 kHz
+### Loud notes into the output clip of the Filter (Filter Mode LP, Drive 0; C1 to C4), 12-24 kHz
 
 | Wave, Cutoff, Resonance | This version | The Lite versions |
 | :-- | --: | --: |
 | Saw, 64, 100 | -125 / -144 (-125) | -125 / -144 |
+| Saw, 64, 116 | -126 / -142 (-125) | -126 / -141 |
 | Saw, 64, 120 | -125 / -143 (-125) | -126 / -142 |
+| Saw, 76, 100 | -118 / -141 (-118) | -118 / -141 |
+| Saw, 76, 116 | -121 / -143 (-121) | -121 / -143 |
+| Saw, 76, 120 | -123 / -144 (-122) | -124 / -144 |
 | Saw, 88, 100 | -106 / -129 (-106) | -106 / -129 |
+| Saw, 88, 116 | -108 / -132 (-108) | -109 / -132 |
 | Saw, 88, 120 | -110 / -134 (-110) | -111 / -134 |
 | Saw, 100, 100 | -94 / -117 (-93) | -94 / -117 |
+| Saw, 100, 116 | -95 / -119 (-95) | -95 / -119 |
 | Saw, 100, 120 | -96 / -121 (-96) | -96 / -121 |
-| Pls (Morph 127), 64, 100 | -126 / -140 (-126) | -127 / -140 |
+| Pls (Morph 127), 64, 100 | -125 / -135 (-126) | -127 / -140 |
+| Pls (Morph 127), 64, 116 | -120 / -129 (-127) | -77 / -85 |
 | Pls (Morph 127), 64, 120 | -126 / -141 (-127) | -126 / -140 |
+| Pls (Morph 127), 76, 100 | -110 / -124 (-118) | -118 / -136 |
+| Pls (Morph 127), 76, 116 | -99 / -109 (-120) | -64 / -73 |
+| Pls (Morph 127), 76, 120 | -112 / -123 (-121) | -123 / -140 |
 | Pls (Morph 127), 88, 100 | -92 / -109 (-106) | -106 / -124 |
-| Pls (Morph 127), 88, 120 | -109 / -128 (-109) | -110 / -128 |
+| Pls (Morph 127), 88, 116 | -82 / -94 (-108) | -57 / -67 |
+| Pls (Morph 127), 88, 120 | -96 / -108 (-109) | -110 / -128 |
 | Pls (Morph 127), 100, 100 | -72 / -89 (-93) | -93 / -111 |
-| Pls (Morph 127), 100, 120 | -95 / -116 (-95) | -96 / -116 |
+| Pls (Morph 127), 100, 116 | -64 / -77 (-94) | -94 / -114 |
+| Pls (Morph 127), 100, 120 | -76 / -89 (-95) | -96 / -116 |
+| Pls (Morph 127) and Sub Osc 100%, 64, 100 | -122 / -132 (-130) | -78 / -87 |
+| Pls (Morph 127) and Sub Osc 100%, 64, 116 | -119 / -128 (-131) | -75 / -83 |
+| Pls (Morph 127) and Sub Osc 100%, 64, 120 | -130 / -140 (-131) | -129 / -142 |
+| Pls (Morph 127) and Sub Osc 100%, 76, 100 | -108 / -121 (-127) | -127 / -140 |
+| Pls (Morph 127) and Sub Osc 100%, 76, 116 | -98 / -108 (-129) | -64 / -73 |
+| Pls (Morph 127) and Sub Osc 100%, 76, 120 | -110 / -122 (-130) | -131 / -141 |
+| Pls (Morph 127) and Sub Osc 100%, 88, 100 | -92 / -106 (-115) | -92 / -108 |
+| Pls (Morph 127) and Sub Osc 100%, 88, 116 | -82 / -93 (-119) | -57 / -67 |
+| Pls (Morph 127) and Sub Osc 100%, 88, 120 | -94 / -106 (-75) | -70 / -81 |
+| Pls (Morph 127) and Sub Osc 100%, 100, 100 | -73 / -88 (-102) | -97 / -113 |
+| Pls (Morph 127) and Sub Osc 100%, 100, 116 | -65 / -77 (-105) | -82 / -94 |
+| Pls (Morph 127) and Sub Osc 100%, 100, 120 | -76 / -89 (-62) | -109 / -121 |
 
 ### Osc 1 alone (Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), 0-5 kHz
 
