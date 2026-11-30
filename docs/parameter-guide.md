@@ -232,7 +232,7 @@
     - 96: Band Pass
     - 97-126 (B-L): Band Pass to Low Pass (crossfaded; no notch in between)
     - 127: Low Pass (max, the same as 0)
-- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop harder: the low pass saturates (since v3.25.0; mostly the 3rd harmonic, more and more from about 48, and next to nothing at 0), and the leak of the band pass holds the resonant peak down (at a high Resonance or near the cutoff); what leaves the loop is lowered by the same ahead of the output clip, so that the level stays about the same (lower as it saturates) and the Drive changes the tone (the self-oscillation comes out lower by it)
+- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop harder: the low pass saturates (since v3.25.0; the 3rd harmonic, and the 2nd as much from about 72, more and more from about 48, and next to nothing at 0), and the leak of the band pass holds the resonant peak down (at a high Resonance or near the cutoff); what leaves the loop is lowered by the same ahead of the output clip, so that the level stays about the same (lower as it saturates) and the Drive changes the tone (the self-oscillation comes out lower by it)
     - The saturation of the low pass is about the same at any cutoff (its leak in proportion to the cutoff, as the OTA of an analog filter), and fades out as the cutoff rises from the Cutoff 111 (7.9 kHz) to 116 (10.5 kHz), as the self-oscillation, so that its 3rd harmonic does not fold back
     - Not in the Lite versions (always 0)
     - 0: x 1.00 (0 dB, min: the Filter without the Drive)

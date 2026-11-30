@@ -73,11 +73,12 @@ loop equation, leak included, is solved every sample by the one-step simplified 
 (the chord method, with the slope held at the linear part) from the linear solution,
 which needs no division and lands close to the root. The leak's rate is fixed in time, so the sound
 does not change with the sampling rate. The low pass integrator leaks too (since v3.25.0), by the
-same curve without the bias, at a step in proportion to the cutoff (g, 0.5 at most, as what the
+same curve with a bias that grows with the level the Drive brings into the loop ((gain - 1) / 16,
+0 at the Drive 0, 2.0 at most: the 2nd harmonic as much as the 3rd from about 72), at a step in proportion to the cutoff (g, 0.5 at most, as what the
 integrator takes in, so that it saturates about the same at any cutoff, as the OTA of an analog
 filter does: at a fixed step it would be far stronger at a low cutoff), so that it saturates as
 Filter Drive goes up (next to nothing at 0): within the integrator, what the leak adds
-(mostly the 3rd harmonic of the low pass, already rounded off by the cutoff) comes out integrated,
+(mostly the 2nd and 3rd harmonics of the low pass, already rounded off by the cutoff) comes out integrated,
 rolled off by the cutoff again, which keeps the aliasing low, and it fades out at a high cutoff as
 the self-oscillation does (kappa raised to make up for what it takes out of the self-oscillation).
 Both states have a clamp at 16 as a guard that ordinary use never reaches. The curve is biased by 1/4, so that the leak adds even
@@ -111,7 +112,7 @@ flowchart LR
     DIV --> OC["Output clip<br/>at ±1.0 (hard)"]
     OC --> OUT([Output])
     SC["Nonlinear leak<br/>biased 1/4, ceiling 8.0, one-step simplified Newton"] -.- I1
-    L2["Nonlinear leak (since v3.25.0)<br/>unbiased, step g (0.5 at most), for the Drive"] -.- I2
+    L2["Nonlinear leak (since v3.25.0)<br/>biased by the Drive, step g (0.5 at most)"] -.- I2
     I1 -->|"−k·BP"| SUM
     I2 -->|"−LP"| SUM
     classDef nl fill:#FAECE7,stroke:#D85A30,color:#712B13

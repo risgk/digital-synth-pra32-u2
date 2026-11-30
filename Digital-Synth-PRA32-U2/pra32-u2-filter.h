@@ -22,6 +22,9 @@ static const uint8_t LOW_PASS_STATE_CEILING_BITS  = 4;  // Ceiling = 16.0
 // f_s / 4.8), where its 3rd harmonic would fold back (see update_coefs())
 static const int32_t LOW_PASS_LEAK_STEP_MAX = 1 << (FILTER_G_FRACTION_BITS - 1);
 
+// The bias of the leak of the low pass at most (see low_pass_leak()): a quarter of the ceiling, 2.0
+static const int32_t LOW_PASS_BIAS_MAX = FILTER_ONE << 1;
+
 // Clamp to -(2^CEILING_BITS) .. +(2^CEILING_BITS); a single instruction on the RP2350
 template <uint8_t CEILING_BITS>
 static INLINE int32_t saturate_to_ceiling(int32_t value) {
@@ -107,11 +110,14 @@ static INLINE int32_t band_pass_leak(int32_t value) {
   return value - soft_clip_biased(value);
 }
 
-// The leak of the low pass integrator (see PRA32_U2_Filter::process()), without the bias (symmetric: the band
-// pass gives the even harmonics), so that it adds only odd harmonics, mostly the 3rd, and next to nothing at the
-// Drive 0:  leak(y) = y - soft_clip(y)
-static INLINE int32_t low_pass_leak(int32_t value) {
-  return value - soft_clip(value);
+// The leak of the low pass integrator (see PRA32_U2_Filter::process()), with a bias by the Filter Drive: 0 at the
+// Drive 0 (symmetric: only odd harmonics, mostly the 3rd, and next to nothing), growing with the level that the
+// Drive brings into the loop (see update_drive_gain()), so that a higher Drive adds the even harmonics too (the DC
+// that comes with it is removed by the DC blocker on the output); bias_output is soft_clip(bias), and
+// bias_gain_comp is 1 / (1 - bias^2 / 64), so that the small-signal gain stays about 1
+//   leak(y) = y - (soft_clip(y + bias) - soft_clip(bias)) / (1 - bias^2 / 64)
+static INLINE int32_t low_pass_leak(int32_t value, int32_t bias, int32_t bias_output, int32_t bias_gain_comp) {
+  return value - multiply_shift_right(soft_clip(value + bias) - bias_output, bias_gain_comp, FILTER_TABLE_FRACTION_BITS);
 }
 
 // The band pass integrator leaks at LEAK_RATE * leak(y) on top of what it
@@ -232,6 +238,9 @@ class PRA32_U2_Filter {
   int32_t m_drive_current;             // Q16 controller value, smoothed
   int32_t m_drive_gain;                // Q16, 2^(Drive / 24)
   int32_t m_drive_comp;                // Q16, 1 / m_drive_gain, at most 1.0
+  int32_t m_low_pass_bias;             // The bias of the leak of the low pass by the Drive (see low_pass_leak()), FILTER_ONE units
+  int32_t m_low_pass_bias_output;      // soft_clip(m_low_pass_bias)
+  int32_t m_low_pass_bias_gain_comp;   // 1 + m_low_pass_bias^2 / 64, Q30
   int32_t m_output_gain;               // Q16, m_drive_comp times the output level by the Resonance
 
 public:
@@ -288,6 +297,9 @@ public:
   , m_drive_current()
   , m_drive_gain(DRIVE_UNITY_Q16)
   , m_drive_comp(DRIVE_UNITY_Q16)
+  , m_low_pass_bias()
+  , m_low_pass_bias_output()
+  , m_low_pass_bias_gain_comp(1 << FILTER_TABLE_FRACTION_BITS)
   , m_output_gain(DRIVE_UNITY_Q16)
   {
     set_cutoff(127);
@@ -475,6 +487,14 @@ public:
     m_drive_gain = interpolate_filter_table(g_filter_drive_gain_table, m_drive_current);
     uint32_t reciprocal = (0xFFFFFFFFu / static_cast<uint32_t>(m_drive_gain)) + 1;
     m_drive_comp = (reciprocal < static_cast<uint32_t>(DRIVE_UNITY_Q16)) ? static_cast<int32_t>(reciprocal) : DRIVE_UNITY_Q16;
+
+    // The bias of the leak of the low pass, with the level that the Drive's gain brings into the loop: (gain - 1) / 16
+    // (0 at the Drive 0, 0.19 at 48, 0.94 at 96, and 2.0 at most, from about 120), and 1 + x + x^2 for 1 / (1 - x)
+    m_low_pass_bias = minimum(multiply_shift_right(m_drive_gain - DRIVE_UNITY_Q16, FILTER_ONE >> 4, 16), LOW_PASS_BIAS_MAX);
+    m_low_pass_bias_output = soft_clip(m_low_pass_bias);
+    int32_t bias_squared = multiply_shift_right(m_low_pass_bias, m_low_pass_bias, SOFT_CLIP_SQUARED_SHIFT);  // bias^2 / 64, Q30
+    m_low_pass_bias_gain_comp = (1 << FILTER_TABLE_FRACTION_BITS) + bias_squared +
+                                multiply_shift_right(bias_squared, bias_squared, FILTER_TABLE_FRACTION_BITS);
   }
 
   // (m_breath_controller_current * (m_cutoff_breath_amt_current >> 8)) >> 6 is
@@ -570,7 +590,8 @@ public:
     // aliasing low (see the Block Diagrams). Not in the Lite versions (PRA32_U2_DISABLE_FILTER_DRIVE), for the load
     int32_t low_pass = s_2 + multiply_shift_right(m_g, band_pass, FILTER_G_FRACTION_BITS);
 #if !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
-    low_pass -= multiply_shift_right(low_pass_leak(low_pass), m_low_pass_leak_step, FILTER_G_FRACTION_BITS);
+    low_pass -= multiply_shift_right(low_pass_leak(low_pass, m_low_pass_bias, m_low_pass_bias_output, m_low_pass_bias_gain_comp),
+                                     m_low_pass_leak_step, FILTER_G_FRACTION_BITS);
 #endif  // !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
 
     // Two trapezoidal integrators in series: each new state is twice the
@@ -616,6 +637,9 @@ private:
     // so that the smoothing is not lost by rounding them to integers
     const int32_t resonance_current = smoothed.m_resonance_current;
     m_drive_gain = smoothed.m_drive_gain;
+    m_low_pass_bias           = smoothed.m_low_pass_bias;
+    m_low_pass_bias_output    = smoothed.m_low_pass_bias_output;
+    m_low_pass_bias_gain_comp = smoothed.m_low_pass_bias_gain_comp;
     m_mode_lp_gain = smoothed.m_mode_lp_current;
     m_mode_hp_gain = smoothed.m_mode_hp_current;
     m_mode_bp_gain = smoothed.m_mode_bp_current;

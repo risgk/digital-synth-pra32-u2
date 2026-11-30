@@ -11,10 +11,10 @@
           about 6 dB lower against it, and stops it at about twice the level
         - The sound changes: the Presets (the Resonance 64 at most) about the same (within 0.1 dB);
           e.g. #6 Synth Bass at a Resonance of 96-122 about 0.3 to 1.3 dB louder (the resonance standing out more on the Sub Osc)
-    - **Filter Drive saturates the low pass**: the low pass integrator leaks too, by the same soft clip without the bias, so that
-      a higher Drive adds more and more of the 3rd harmonic (next to nothing at 0, e.g. the Presets: within 0.01 dB), as the Drive
-      of an analog filter (and the nonlinear biquad of v2); the leak of the band pass holds the resonant peak down as before (with
-      half the effect, as it is twice as wide)
+    - **Filter Drive saturates the low pass**: the low pass integrator leaks too, by the same soft clip with a bias that grows with
+      the Drive, so that a higher Drive adds more and more of the 3rd harmonic, and of the 2nd from about 48 (about as much as the
+      3rd from 72; next to nothing at 0, e.g. the Presets: within 0.01 dB), as the Drive of an analog filter (and the nonlinear
+      biquad of v2); the leak of the band pass holds the resonant peak down as before (with half the effect, as it is twice as wide)
         - Its step in proportion to the cutoff (g, 0.5 at most), as what the integrator takes in, so that it saturates about the
           same at any cutoff (as the OTA of an analog filter does); at a fixed step it would be far stronger at a low cutoff
           (e.g. the 2nd and 3rd harmonics at -37 dB at the Drive 0)
