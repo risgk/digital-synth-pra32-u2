@@ -198,6 +198,9 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
       return true;
     }
   } else if ((control_target == FILTER_DRIVE) || (control_target == DISTORTION)) {
+    if ((control_target == FILTER_DRIVE) && (v > 120)) {
+      v = 120;  // Filter Drive up to 120 (x 32, +30 dB)
+    }
     uint32_t db = maximum(((v * 16441) + 32768) >> 16, (v == 0) ? 0 : 1);  // 20 * log10(2) / 24 = 16441 / 65536 (0.2508583);
                                                                           // 1 at least but at 0 (not shown as 0)
     if (db == 0) {

@@ -12,10 +12,12 @@
         - The sound changes: the Presets (the Resonance 64 at most) about the same (within 0.1 dB);
           e.g. #6 Synth Bass at a Resonance of 96-122 about 0.3 to 1.3 dB louder (the resonance standing out more on the Sub Osc)
     - **Filter Drive saturates the low pass**: the low pass integrator leaks too, by the same soft clip with a bias that grows with
-      the Drive, so that a higher Drive adds more and more of the 3rd harmonic, and of the 2nd from about 48 (about as much as the
-      3rd from 72; next to nothing at 0, e.g. the Presets: within 0.01 dB), as the Drive of an analog filter (and the nonlinear
-      biquad of v2); the leak of the band pass holds the resonant peak down as before (with half the effect, as it is twice as wide)
-        - Its step in proportion to the cutoff (g, 0.5 at most), as what the integrator takes in, so that it saturates about the
+      the Drive, so that a higher Drive adds more and more of the 3rd harmonic from about 24, and of the 2nd (about as much as the
+      3rd from 48; next to nothing at 0, e.g. the Presets: within 0.02 dB), as the Drive of an analog filter (and the nonlinear
+      biquad of v2); the leak of the band pass holds the resonant peak down as before (with half the effect, as it is twice as
+      wide), and its bias grows a little with the Drive too (the 2nd harmonic of the resonance)
+        - Filter Drive up to 120 (x 32, +30 dB; 121-127 as 120, x 39.2 at 127 before)
+        - Its step in proportion to the cutoff (4 * g, 0.5 at most), as what the integrator takes in, so that it saturates about the
           same at any cutoff (as the OTA of an analog filter does); at a fixed step it would be far stronger at a low cutoff
           (e.g. the 2nd and 3rd harmonics at -37 dB at the Drive 0)
         - The aliasing kept low: what the leak adds comes out of the integrator, rolled off by the cutoff, and the leak fades out

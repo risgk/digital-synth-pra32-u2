@@ -232,14 +232,13 @@
     - 96: Band Pass
     - 97-126 (B-L): Band Pass to Low Pass (crossfaded; no notch in between)
     - 127: Low Pass (max, the same as 0)
-- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop harder: the low pass saturates (since v3.25.0; the 3rd harmonic, and the 2nd as much from about 72, more and more from about 48, and next to nothing at 0), and the leak of the band pass holds the resonant peak down (at a high Resonance or near the cutoff); what leaves the loop is lowered by the same ahead of the output clip, so that the level stays about the same (lower as it saturates) and the Drive changes the tone (the self-oscillation comes out lower by it)
+- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop harder: the low pass saturates (since v3.25.0; the 3rd harmonic, and the 2nd as much from about 48, more and more from about 24, and next to nothing at 0), and the leak of the band pass holds the resonant peak down (at a high Resonance or near the cutoff); what leaves the loop is lowered by the same ahead of the output clip, so that the level stays about the same (lower as it saturates) and the Drive changes the tone (the self-oscillation comes out lower by it)
     - The saturation of the low pass is about the same at any cutoff (its leak in proportion to the cutoff, as the OTA of an analog filter), and fades out as the cutoff rises from the Cutoff 111 (7.9 kHz) to 116 (10.5 kHz), as the self-oscillation, so that its 3rd harmonic does not fold back
     - Not in the Lite versions (always 0)
     - 0: x 1.00 (0 dB, min: the Filter without the Drive)
     - 48: x 4.00 (+12 dB)
-    - 120: x 32.0 (+30 dB)
-    - 127: x 39.2 (+31.9 dB, max)
-    - Shown: the dB (e.g. "+6", and "+32")
+    - 120-127: x 32.0 (+30 dB, max; 39.2 at 127 before v3.25.0)
+    - Shown: the dB (e.g. "+6", and "+30")
 - EG Amp Mod [Off|On]
     - 0 (0-63): Off, the Amp EG (Amp Attack/Decay/Sustain/Release, in the More Synth Parameters of PRA32-U2 Editor) changes the level (e.g. as a gate: Amp Attack 0, Amp Decay 0, Amp Sustain 127, and Amp Release 0)
     - 127 (64-127): On, the EG also works as the Amp EG (the Amp Attack/Decay/Sustain/Release are not used)

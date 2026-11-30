@@ -2462,6 +2462,7 @@ function filterTuneDispValue(number, value) {
   if (number == FILTER_RESO) {
     return (v > 122) ? "Osc" : frequencyDispValue(Math.floor(4194304000 / (FILTER_K_TABLE[v] >> 8)));
   } else if ((number == FILTER_DRIVE) || (number == DISTORTION)) {
+    if ((number == FILTER_DRIVE) && (v > 120)) { v = 120; }  // Filter Drive up to 120 (x 32, +30 dB), as PRA32-U2
     var db = Math.max((v * 16441 + 32768) >> 16, (v == 0) ? 0 : 1);  // 20 * log10(2) / 24 = 16441 / 65536; 1 at least but at 0
     return (db == 0) ? "0" : ("+" + String(db));
   } else if ((number == FILTER_EG_AMT) || (number == LFO_FILTER_AMT) || (number == BTH_FILTER_AMT)) {
