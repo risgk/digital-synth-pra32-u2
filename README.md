@@ -1,6 +1,6 @@
-# Digital Synth PRA32-U2 v3.24.0
+# Digital Synth PRA32-U2 v3.25.0
 
-- 2026-11-29 ISGK Instruments
+- 2026-11-30 ISGK Instruments
 - <https://github.com/risgk/digital-synth-pra32-u2>
 - [日本語版 README (抄訳)](./README.ja.md)
 
@@ -275,7 +275,7 @@ graph LR
 ## Customization Examples
 
 - Files in the "customization-examples" folder: each is a sketch, to be used in place of "Digital-Synth-PRA32-U2.ino" (or "Digital-Synth-PRA32-U2-M.ino" for PRA32-U2/M)
-- **Digital Synth PRA32-U2 (Lite)** and **Digital Synth PRA32-U2/M (Lite)**: Osc 1 Shape and Morph are disabled in Saw, Sqr, Tri, and WT, the Distortion FX passes its input through (Dst as Cho), Delay Mode Rev is the Stereo Delay (Ste), and the synth is processed on a single core (core 0)
+- **Digital Synth PRA32-U2 (Lite)** and **Digital Synth PRA32-U2/M (Lite)**: Osc 1 Shape and Morph are disabled in Saw, Sqr, Tri, and WT, the Distortion FX passes its input through (Dst as Cho), Delay Mode Rev is the Stereo Delay (Ste), Filter Drive is 0 (x 1.0) always and the Filter output is hard-clipped (a loud chord with many partials near the cutoff, e.g. of M Saw Pad, breaks up at a Resonance of about 80 and up), and the synth is processed on a single core (core 0)
     - "Digital-Synth-PRA32-U2.ino.Lite-Core-0-Only.txt" and "Digital-Synth-PRA32-U2-M.ino.Lite-Core-0-Only.txt":
       with MIDI (USB MIDI and UART MIDI), the panel, and Debug Print, as the sketch; core 1 only updates the panel and prints the debug print
     - "Digital-Synth-PRA32-U2.ino.Lite-Core-1-Only.txt" and "Digital-Synth-PRA32-U2-M.ino.Lite-Core-1-Only.txt":
@@ -313,11 +313,11 @@ graph LR
 
 ![CC0](http://i.creativecommons.org/p/zero/1.0/88x31.png)
 
-**Digital Synth PRA32-U2 v3.24.0 by ISGK Instruments (Ryo Ishigaki)**
+**Digital Synth PRA32-U2 v3.25.0 by ISGK Instruments (Ryo Ishigaki)**
 
 To the extent possible under law, ISGK Instruments (Ryo Ishigaki)
 has waived all copyright and related or neighboring rights
-to Digital Synth PRA32-U2 v3.24.0.
+to Digital Synth PRA32-U2 v3.25.0.
 
 You should have received a copy of the CC0 legalcode along with this
 work.  If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.

@@ -805,7 +805,9 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   uint32_t index = s_seq_step & (s_seq_pattern_4x4 ? 0x03 : 0x07);
   uint8_t new_pitch    = g_synth.current_controller_value(SEQ_PITCH_0      + index);
   int32_t new_velocity = g_synth.current_controller_value(SEQ_VELO_0       + index);
-  if ((index != 0) && ((1 << (index - 1)) & s_seq_on_steps) == 0) {
+  // Seq On Steps by the step 0-7 (Step 0 always On), also with Seq Pattern 4x4 (Step 4-7: the pattern again in a shift)
+  uint32_t on_index = s_seq_step & 0x07;
+  if ((on_index != 0) && ((1 << (on_index - 1)) & s_seq_on_steps) == 0) {
     new_velocity = 0;
   }
 
@@ -2503,16 +2505,24 @@ static __attribute__((noinline, unused)) uint8_t __not_in_flash_func(PRA32_U2_Co
 
 // The value that the knob is compared with ("<", ">", or "="): with Assign Mode Jmp, Rl2, or Rl1, General Purpose Controller 1-4
 // control the parameters at once (as absolute values, see PRA32_U2_ControlPanel_absolute_target()), so the knob is always "=";
-// with Cat, the knob's value that Assign Range takes to the parameter's (see PRA32_U2_assign_range_inverse())
-static __attribute__((noinline, unused)) uint8_t __not_in_flash_func(PRA32_U2_ControlPanel_compared_value_of_target)(uint8_t control_target, uint8_t adc_control_value,
+// with Cat, the knob's value in Assign Range (see PRA32_U2_assign_range_value(), two knob's values to one in Low and High)
+// compared with the parameter's: the knob's value itself if the same ("="), or 128 or -1 if below or above it ("<" or ">";
+// always, if the parameter is out of the range, which the knob does not come to); with Assign #16-#19 Off, their own values,
+// which the knob sets at once, so always "=" too
+static __attribute__((noinline, unused)) int32_t __not_in_flash_func(PRA32_U2_ControlPanel_compared_value_of_target)(uint8_t control_target, uint8_t adc_control_value,
                                                                                                                    uint8_t current_controller_value) {
   if ((control_target >= GEN_PURPOSE_1) && (control_target <= GEN_PURPOSE_4)) {
     uint8_t channel = getTargetMIDICh(s_current_synth);
-    if (PRA32_U2_assign_mode(getCurrentControllerValue(channel, ASSIGN_MODE)) != 1) {
+    if ((PRA32_U2_assign_mode(getCurrentControllerValue(channel, ASSIGN_MODE)) != 1) ||
+        PRA32_U2_assign_dst_off(getCurrentControllerValue(channel, ASSIGN_16  + (control_target - GEN_PURPOSE_1)))) {
       return adc_control_value;
     }
     uint32_t range = PRA32_U2_assign_range(getCurrentControllerValue(channel, ASSIGN_RANGE), control_target - GEN_PURPOSE_1);
-    return PRA32_U2_assign_range_inverse(range, current_controller_value);
+    uint8_t value_in_range = PRA32_U2_assign_range_value(range, adc_control_value);
+    if (value_in_range == current_controller_value) {
+      return adc_control_value;
+    }
+    return (value_in_range < current_controller_value) ? 128 : -1;
   }
   return current_controller_value;
 }
@@ -2546,7 +2556,7 @@ INLINE void PRA32_U2_ControlPanel_update_display_buffer(uint32_t loop_counter) {
       }
 
       s_display_buffer[7][ 0] = 'A';
-      uint8_t compared_value = PRA32_U2_ControlPanel_compared_value_of_target(adc_control_target_0, adc_control_value, current_controller_value);
+      int32_t compared_value = PRA32_U2_ControlPanel_compared_value_of_target(adc_control_target_0, adc_control_value, current_controller_value);
       if        (adc_control_value < compared_value) {
         s_display_buffer[7][ 1] = '<';
       } else if (adc_control_value > compared_value) {
@@ -2586,7 +2596,7 @@ INLINE void PRA32_U2_ControlPanel_update_display_buffer(uint32_t loop_counter) {
       }
 
       s_display_buffer[7][11] = 'B';
-      uint8_t compared_value = PRA32_U2_ControlPanel_compared_value_of_target(adc_control_target_1, adc_control_value, current_controller_value);
+      int32_t compared_value = PRA32_U2_ControlPanel_compared_value_of_target(adc_control_target_1, adc_control_value, current_controller_value);
       if        (adc_control_value < compared_value) {
         s_display_buffer[7][12] = '<';
       } else if (adc_control_value > compared_value) {
@@ -2626,7 +2636,7 @@ INLINE void PRA32_U2_ControlPanel_update_display_buffer(uint32_t loop_counter) {
       }
 
       s_display_buffer[3][11] = 'C';
-      uint8_t compared_value = PRA32_U2_ControlPanel_compared_value_of_target(adc_control_target_2, adc_control_value, current_controller_value);
+      int32_t compared_value = PRA32_U2_ControlPanel_compared_value_of_target(adc_control_target_2, adc_control_value, current_controller_value);
       if        (adc_control_value < compared_value) {
         s_display_buffer[3][12] = '<';
       } else if (adc_control_value > compared_value) {

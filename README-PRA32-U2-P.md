@@ -142,7 +142,8 @@
         - 4x4: Seq Pitch 0-7 and Seq Velo 0-7 as the pattern (0-3) and the shifts (4-7): the pattern is played again and again,
           shifted by Seq Pitch 4, 5, 6, and 7 in turn (each added to the offsets, as Seq Pitch Ofst, -60 to +60), and Seq Velo 4-7 (each added to
           the velocity, 64 as 0, -63 to +63; 1-127); Seq Num Steps is the length of each shift (e.g. 8 for the pattern twice)
-        - 4x4: Seq On Steps and Seq Act Steps (Step 1-3) work on the pattern; Seq Act Steps (Step 5-7) on the shifts (the shift by Seq Pitch 4 is always Active);
+        - 4x4: Seq On Steps works on the steps as Std (current step mod 8: Step 4-7 are the pattern again, with Seq Num Steps 5 or more);
+          Seq Act Steps (Step 1-3) works on the pattern, and (Step 5-7) on the shifts (the shift by Seq Pitch 4 is always Active);
           Seq Direction works on the pattern; Panel Scale, Panel Pitch Ofst, Panel Transpose, Seq Pitch Ofst, and Seq Transpose take effect at each shift;
           Seq Rand Pitch randomizes Seq Pitch 0-3 (the pattern) alone
         - NOTE: The shifts move the pitches of the pattern in the steps of the pitch values (as Panel Pitch Ofst), not by the degrees of the scale:
@@ -166,8 +167,9 @@
     - Portamento Switch
     - Channel Pressure
     - General Purpose Controller 1-4 (Pages B-24 and B-25): the knobs control them at once (without the catch of the knobs), and the display shows
-      the parameter that they control (Assign #16-#19): its value, "<" or ">" until the knob comes to it with Assign Mode Cat (from then,
-      it follows the knob; always "=" with Jmp, Rl2, and Rl1, as the knobs work as Jmp with Rl2 and Rl1 too), and its number (e.g. "A>112[ 74]", "A=112[ 74]"); with "[Off]", their own values
+      the parameter that they control (Assign #16-#19): its value, "<" or ">" until the knob comes to it with Assign Mode Cat (always, if the value is
+      out of Assign Range, which the knob does not come to; from then,
+      it follows the knob; always "=" with Jmp, Rl2, and Rl1, as the knobs work as Jmp with Rl2 and Rl1 too), and its number (e.g. "A>112[ 74]", "A=112[ 74]"); with "[Off]", their own values (always "=")
 - Control Operations
     - Panic: Change the value from 0-31 [Rdy] to 96-127 [Exe]
     - Randomize Synth (Randomize Synth Parameters, as Program Change #127): Change the value from 0-31 [Rdy] to 96-127 [Exe]
@@ -264,7 +266,7 @@
 
 | Page           | Parameter A          | Parameter B          |
 | :------------- | :------------------- | :------------------- |
-| A-0 Info       | PRA32-U2/P           | v3.24.0              |
+| A-0 Info       | PRA32-U2/P           | v3.25.0              |
 | A-1 Voice a    | Voice Mode           | Voice Asgn Mode      |
 | A-2 Voice b    | Voice Group Mode     |                      |
 | A-3 Pitch a    | Portamento Time      | Portamento Mode      |

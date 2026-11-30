@@ -1,5 +1,41 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.25.0 (2026-11-30):
+    - **Filter: the resonance of a loud input stands out more** (e.g. a bass at a high Resonance, less squashed): the leak of
+      the band pass integrator (the soft clip that holds the resonance down) twice as wide, the ceiling 8.0 and the bias 1/4
+      (4.0 and 1/8 before), the same shape
+        - The output level by the Resonance from 96: a simple curve, -0.85 dB an octave of Q, so that the Saws are about as loud as
+          before (within 0.3 dB up to 116), with 2 dB more taken from 116 to 122 (-6.7 dB at 122, -2.8 dB before), so that the input
+          steps down less at 123
+        - The self-oscillation (123-127): the same pitch, tone, and level (twice as high in the loop), so that an input comes out
+          about 6 dB lower against it, and stops it at about twice the level
+        - The sound changes: the Presets (the Resonance 64 at most) about the same (within 0.1 dB); e.g. #6 Synth Bass at a
+          Resonance of 96-119 about 0.3 to 1.1 dB louder (the resonance standing out more on the Sub Osc), and from 120 a little
+          quieter (-0.7 dB at 120 and -2.7 dB at 122), as the 2 dB more taken there
+        - The output soft-clipped (linear up to 0.75, a knee to 1.0 at 1.25; a hard clip at 1.0 before), as the resonance of a
+          loud input with many partials near the cutoff reaches past 1.0 (e.g. a chord of #17 M Saw Pad, or of #19 Plain Poly
+          with Osc 1 Shape and Morph up, at the Resonance 108-118), which the hard clip broke up; the Presets the same; the Lite
+          versions keep the hard clip (`PRA32_U2_DISABLE_FILTER_DRIVE`, for the load)
+    - **Filter Drive saturates the low pass**: the low pass integrator leaks too, by the same soft clip with a bias that grows with
+      the Drive, so that a higher Drive adds more and more of the 3rd harmonic from about 24, and of the 2nd (about as much as the
+      3rd from 48; next to nothing at 0, e.g. the Presets: within 0.02 dB), as the Drive of an analog filter (and the nonlinear
+      biquad of v2); the leak of the band pass holds the resonant peak down as before (with half the effect, as it is twice as
+      wide), and its bias grows a little with the Drive too (the 2nd harmonic of the resonance)
+        - Filter Drive up to 120 (x 32, +30 dB; 121-127 as 120, x 39.2 at 127 before)
+        - Its step in proportion to the cutoff (4 * g, 0.5 at most), as what the integrator takes in, so that it saturates about the
+          same at any cutoff (as the OTA of an analog filter does); at a fixed step it would be far stronger at a low cutoff
+          (e.g. the 2nd and 3rd harmonics at -37 dB at the Drive 0)
+        - The aliasing kept low: what the leak adds comes out of the integrator, rolled off by the cutoff, and the leak fades out
+          from the Cutoff 111 to 116, as the self-oscillation; the self-oscillation as before (kappa raised to make up for the leak)
+        - The Lite versions: Filter Drive is 0 (x 1.0) always (`PRA32_U2_DISABLE_FILTER_DRIVE`, for the load)
+    - PRA32-U2/P: Seq Pattern 4x4: Seq On Steps works on the steps as Std (current step mod 8), so that Step 4-7 (the pattern again,
+      with Seq Num Steps 5 or more) can be Off (Step 1-3 alone, of the pattern, before)
+        - **Not compatible**: with Seq Pattern 4x4, Seq On Steps 4-7 Off silence Step 4-7 (and 12-15, ...); 127 (all On, the default) is the same
+    - Fixes: PRA32-U2/P: General Purpose Controller 1-4 (Pages B-24 and B-25) with Assign Mode Cat and Assign Range Low or High showed
+      ">" for every other value of the knob that the parameter followed (two values of the knob for one of the parameter), and "=" at
+      the end of the knob for a parameter out of the range, which the knob does not catch ("<" or ">" now); with Assign #16-#19 Off,
+      "<" or ">" for their own values, which the knob sets at once ("=" now)
+    - Tested with Arduino-Pico version 6.4.0
 - v3.24.0 (2026-11-29):
     - PRA32-U2/P: **Dump Synth and Dump Panel** (Page C-9, and CC #115 and #116 on the Panel Channel): the values now of the synth
       parameters (of a synth, on its channel) or of the panel parameters (on the Panel Channel) as Control Changes,

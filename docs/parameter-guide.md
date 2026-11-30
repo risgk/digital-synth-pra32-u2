@@ -115,8 +115,9 @@
     - 16-96: Q = 1.00 to 5.66, doubling every 32 values
     - 108: Q = 14.7
     - 122: Q = 256
-    - 123-127: Self-oscillation (peak level 0.15 to 0.30 out of the Filter, 0.22 to 0.50 in the loop; the full scale is 1.0, and the Osc 1 Saw Wave is 0.25)
-    - Above 96, the output of the Filter is lowered with the Resonance (-1.3 dB at 108, -2.8 dB at 122, and -4.4 dB at 127), so that a high Resonance is about as loud as 96
+    - 123-127: Self-oscillation (peak level 0.15 to 0.30 out of the Filter, 0.45 to 1.0 in the loop; the full scale is 1.0, and the Osc 1 Saw Wave is 0.25)
+    - Above 96, the output of the Filter is lowered with the Resonance (-0.85 dB an octave of Q, and 2 dB more from 116 to 122: -1.2 dB at 108, -6.7 dB at 122, and -10.4 dB at 127), so that a high Resonance is about as loud as 96;
+      from 123, the input comes out about 6 dB lower, while the self-oscillation is as loud as at 96
     - The self-oscillation fades out as the cutoff (including the modulation) rises from the Cutoff 111 (7.9 kHz) to 116 (10.5 kHz), and above that the Resonance 123-127 acts as 122
     - A loud input near the cutoff (e.g. the Square or the Multi Saw) weakens or stops the self-oscillation, and an input harmonic near it pulls it to the pitch of that harmonic
     - Shown: the Q (e.g. ".71", "5.7", and "256"), and "Osc" for 123-127
@@ -231,12 +232,13 @@
     - 96: Band Pass
     - 97-126 (B-L): Band Pass to Low Pass (crossfaded; no notch in between)
     - 127: Low Pass (max, the same as 0)
-- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop (the leak, at a high Resonance or near the cutoff) harder; what leaves the loop is lowered by the same ahead of the output clip, so that the level stays and the Drive changes the tone alone (the self-oscillation comes out lower by it, and a high Drive holds the resonant peak down; at a low Resonance it does little)
+- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop harder: the low pass saturates (since v3.25.0; the 3rd harmonic, and the 2nd as much from about 48, more and more from about 24, and next to nothing at 0), and the leak of the band pass holds the resonant peak down (at a high Resonance or near the cutoff); what leaves the loop is lowered by the same ahead of the output clip, so that the level stays about the same (lower as it saturates) and the Drive changes the tone (the self-oscillation comes out lower by it)
+    - The saturation of the low pass is about the same at any cutoff (its leak in proportion to the cutoff, as the OTA of an analog filter), and fades out as the cutoff rises from the Cutoff 111 (7.9 kHz) to 116 (10.5 kHz), as the self-oscillation, so that its 3rd harmonic does not fold back
+    - Not in the Lite versions (always 0)
     - 0: x 1.00 (0 dB, min: the Filter without the Drive)
     - 48: x 4.00 (+12 dB)
-    - 120: x 32.0 (+30 dB)
-    - 127: x 39.2 (+31.9 dB, max)
-    - Shown: the dB (e.g. "+6", and "+32")
+    - 120-127: x 32.0 (+30 dB, max; 39.2 at 127 before v3.25.0)
+    - Shown: the dB (e.g. "+6", and "+30")
 - EG Amp Mod [Off|On]
     - 0 (0-63): Off, the Amp EG (Amp Attack/Decay/Sustain/Release, in the More Synth Parameters of PRA32-U2 Editor) changes the level (e.g. as a gate: Amp Attack 0, Amp Decay 0, Amp Sustain 127, and Amp Release 0)
     - 127 (64-127): On, the EG also works as the Amp EG (the Amp Attack/Decay/Sustain/Release are not used)
@@ -365,7 +367,8 @@
     - Full: 0-127 as it is
     - Low: 0-64, (the value + 1) / 2 (0 at 0, 64 at 127, a step every other value)
     - High: 64-127, 64 + (the value + 1) / 2 (64 at 0, 127 at 126 and 127)
-    - With Assign Mode Jmp and Cat, the value is taken in the range (Cat: from when it comes to that of the parameter, in the range); with Rl2 and Rl1,
+    - With Assign Mode Jmp and Cat, the value is taken in the range (Cat: from when it comes to that of the parameter, in the range; not while the parameter
+      is out of the range, e.g. after a Program Change: Jmp, Rl2, or Rl1 brings it into the range); with Rl2 and Rl1,
       the parameter is kept in the range (the first step brings it into the range if it is out of it)
     - e.g. 0: all Full (the Presets), 1: GP1 Low, 2: GP1 High, 7 (1 + 3 x 2): GP1 Low and GP2 High, 80: all High
     - Shown: the value (0-80); PRA32-U2 Editor tells the range of each in the tooltip of the value

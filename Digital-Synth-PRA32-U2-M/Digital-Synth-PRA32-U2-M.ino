@@ -2,7 +2,7 @@
  * Digital Synth PRA32-U2/M
  */
 
-#define PRA32_U2_VERSION                       "v3.24.0   "
+#define PRA32_U2_VERSION                       "v3.25.0   "
 
 //#define PRA32_U2_USE_DEBUG_PRINT
 
@@ -56,6 +56,7 @@
 
 //#define PRA32_U2_DISABLE_DISTORTION_FX         // The Distortion FX passes its input through (Dst as Cho), for the load
 //#define PRA32_U2_DISABLE_REVERB                // Delay Mode Rev is the Stereo Delay (Ste), for the load
+//#define PRA32_U2_DISABLE_FILTER_DRIVE          // Filter Drive at 0 (x 1.0) always, and the hard clip on the Filter output, for the load
 
 #define PRA32_U2_ENABLE_LAYERING                 // The Layering and the Round Robin (the Basic Channel + 4, + 5, and + 15; see README.md)
 

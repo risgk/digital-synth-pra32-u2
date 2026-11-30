@@ -918,7 +918,7 @@ span.cc {
 }
 </style>
 <script>
-const APP_NAME_VERSION = "PRA32-U2 Editor v3.24.0";
+const APP_NAME_VERSION = "PRA32-U2 Editor v3.25.0";
 
 // localStorage that throws (e.g. disabled by the Web browser) is replaced by one in memory, as the start of the page
 // reads it without try / catch. The settings are then kept only until the page is closed
@@ -2462,6 +2462,7 @@ function filterTuneDispValue(number, value) {
   if (number == FILTER_RESO) {
     return (v > 122) ? "Osc" : frequencyDispValue(Math.floor(4194304000 / (FILTER_K_TABLE[v] >> 8)));
   } else if ((number == FILTER_DRIVE) || (number == DISTORTION)) {
+    if ((number == FILTER_DRIVE) && (v > 120)) { v = 120; }  // Filter Drive up to 120 (x 32, +30 dB), as PRA32-U2
     var db = Math.max((v * 16441 + 32768) >> 16, (v == 0) ? 0 : 1);  // 20 * log10(2) / 24 = 16441 / 65536; 1 at least but at 0
     return (db == 0) ? "0" : ("+" + String(db));
   } else if ((number == FILTER_EG_AMT) || (number == LFO_FILTER_AMT) || (number == BTH_FILTER_AMT)) {
@@ -5103,7 +5104,7 @@ const PANEL_NAME_TOOLTIPS = {
   62: "Std: Standard, 4x4: Seq Pitch/Velo 0-3 as the pattern, and 4-7 as the shifts",
   95: "Added to Seq Pitch 0-7 (-60 to +60), and to Panel Pitch Ofst",
   61: "Semitones, added to Panel Transpose",
-  93: "Bit 0: Step 1 On, ..., bit 6: Step 7 On (Step 0 always On)",
+  93: "Bit 0: Step 1 On, ..., bit 6: Step 7 On (Step 0 always On); with Seq Pattern 4x4 too (Step 4-7: the pattern again)",
   90: "Bit 0: Step 1 Active, ..., bit 6: Step 7 Active (Step 0 always Active)",
 };
 [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {

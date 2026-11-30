@@ -13,8 +13,25 @@
 static const uint8_t FILTER_CALC_SCALING_BITS = 3;
 static const int32_t FILTER_ONE               = (1 << 23) << FILTER_CALC_SCALING_BITS;
 
-static const uint8_t SOFT_CLIP_CEILING_BITS       = 2;  // Ceiling = 4.0
+static const uint8_t SOFT_CLIP_CEILING_BITS       = 3;  // Ceiling = 8.0 (4.0 before v3.25.0)
 static const uint8_t LOW_PASS_STATE_CEILING_BITS  = 4;  // Ceiling = 16.0
+
+// The step of the leak of the low pass integrator: 4 * g (see LOW_PASS_LEAK_STEP_SHIFT), in proportion to the cutoff as what the integrator takes in
+// (g * band_pass), so that the saturation does not change with the cutoff; at most LOW_PASS_LEAK_STEP_MAX (0.5, as
+// the band pass at 48 kHz), and faded out by the weight of the self-oscillation at a high cutoff (from f_s / 6 to
+// f_s / 4.8), where its 3rd harmonic would fold back (see update_coefs())
+static const int32_t LOW_PASS_LEAK_STEP_MAX = 1 << (FILTER_G_FRACTION_BITS - 1);
+
+// The step of the leak of the low pass is 4 * g (up to LOW_PASS_LEAK_STEP_MAX), so that the Drive takes effect from
+// about 24 (as from about 48 with g: the same as a ceiling of 4.0 for small levels, while the kappa that makes up for
+// it stays right, as it follows the step)
+static const uint8_t LOW_PASS_LEAK_STEP_SHIFT = 2;
+
+// The bias of the leak of the low pass at most (see low_pass_leak()): a quarter of the ceiling, 2.0
+static const int32_t LOW_PASS_BIAS_MAX = FILTER_ONE << 1;
+
+// The bias of the leak of the band pass at most (see update_drive_gain())
+static const int32_t BAND_PASS_BIAS_MAX = FILTER_ONE >> 1;
 
 // Clamp to -(2^CEILING_BITS) .. +(2^CEILING_BITS); a single instruction on the RP2350
 template <uint8_t CEILING_BITS>
@@ -30,11 +47,13 @@ static INLINE int32_t saturate_to_ceiling(int32_t value) {
 #endif
 }
 
-// Shift of the product c * c to c^2 / 16 in Q30, where c is in FILTER_ONE units
+// Shift of the product c * c to c^2 / 64 in Q30, where c is in FILTER_ONE units
 static const uint8_t SOFT_CLIP_SQUARED_SHIFT = ((23 + FILTER_CALC_SCALING_BITS) * 2) - FILTER_TABLE_FRACTION_BITS
                                              + (2 * SOFT_CLIP_CEILING_BITS);
 
-// Clamp to +-1.0 (1 << 23) of the output; a single instruction on the RP2350
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+// Clamp to +-1.0 (1 << 23) of the output (the Lite versions, see PRA32_U2_Filter::process()); a single instruction
+// on the RP2350
 static INLINE int32_t saturate_output(int32_t value) {
 #if defined(__ARM_FEATURE_SAT)
   int32_t result;
@@ -44,16 +63,17 @@ static INLINE int32_t saturate_output(int32_t value) {
   return clamp(value, -(1 << 23), (1 << 23) - 1);
 #endif
 }
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
 
-// Cubic soft clipping with the ceiling at 4.0, written as a gain applied by a
+// Cubic soft clipping with the ceiling at 8.0, written as a gain applied by a
 // single multiplication (not the "gain prediction" of the KVR thread, which
 // puts a predicted gain into the zero-delay feedback equation)
-//   soft_clip(x) = gain(x) * c,  c = clamp(x, -4, +4),  gain(x) = 1 - c^2 / 48
+//   soft_clip(x) = gain(x) * c,  c = clamp(x, -8, +8),  gain(x) = 1 - c^2 / 192
 static INLINE int32_t soft_clip(int32_t value) {
   // Note: Without anti-aliasing (oversampling)
 
   int32_t clamped = saturate_to_ceiling<SOFT_CLIP_CEILING_BITS>(value);
-  // c^2 / 16 in Q30, at most 1.0
+  // c^2 / 64 in Q30, at most 1.0
   int32_t squared = multiply_shift_right(clamped, clamped, SOFT_CLIP_SQUARED_SHIFT);
   int32_t gain = (1 << FILTER_TABLE_FRACTION_BITS) - (squared / 3);
 
@@ -62,16 +82,20 @@ static INLINE int32_t soft_clip(int32_t value) {
 
 // Asymmetric soft clipping by a DC bias B: the clipper is shifted by B, its
 // output at no signal is subtracted, so that it still passes 0 through 0, and
-// its small-signal gain 1 - B^2 / 16 is made up for, so that the resonance and
-// the self-oscillation are kept (without it, B = 1/8 weakens and B = 1/4 stops
+// its small-signal gain 1 - B^2 / 64 is made up for, so that the resonance and
+// the self-oscillation are kept (without it, B = 1/4 weakens and B = 1/2 stops
 // the self-oscillation)
-//   soft_clip_biased(x) = (soft_clip(x + B) - soft_clip(B)) / (1 - B^2 / 16)
+//   soft_clip_biased(x) = (soft_clip(x + B) - soft_clip(B)) / (1 - B^2 / 64)
 // The 2nd order term adds even harmonics as the band pass state is driven,
 // i.e. at a high Resonance or near the cutoff, and also a DC that follows the
 // level, which the DC blocker on the output removes
-static const int32_t SOFT_CLIP_BIAS = FILTER_ONE >> 3;  // B = 1/8
+// The ceiling 8.0 and B = 1/4 (4.0 and 1/8 before v3.25.0): the clipper twice as wide, its shape the same,
+// so that the band pass state goes twice as high before the leak holds it down (the resonance of a loud
+// input, e.g. a bass, stands out more), and the self-oscillation, the same k, is twice as high in the loop,
+// with the same pitch and tone (taken back down on the output, see pra32-u2-generate-filter-table.rb)
+static const int32_t SOFT_CLIP_BIAS = FILTER_ONE >> 2;  // B = 1/4
 
-// B^2 / 16 in Q30, as in soft_clip()
+// B^2 / 64 in Q30, as in soft_clip()
 static const int32_t SOFT_CLIP_BIAS_SQUARED = (static_cast<int64_t>(SOFT_CLIP_BIAS) * SOFT_CLIP_BIAS) >> SOFT_CLIP_SQUARED_SHIFT;
 
 // soft_clip(B), with the same rounding as soft_clip()
@@ -79,7 +103,7 @@ static const int32_t SOFT_CLIP_BIAS_OUTPUT =
   (static_cast<int64_t>(SOFT_CLIP_BIAS) * ((1 << FILTER_TABLE_FRACTION_BITS) - (SOFT_CLIP_BIAS_SQUARED / 3)))
   >> FILTER_TABLE_FRACTION_BITS;
 
-// 1 / (1 - B^2 / 16), Q30
+// 1 / (1 - B^2 / 64), Q30
 static const int32_t SOFT_CLIP_BIAS_GAIN_COMP =
   (1LL << (FILTER_TABLE_FRACTION_BITS * 2)) / ((1 << FILTER_TABLE_FRACTION_BITS) - SOFT_CLIP_BIAS_SQUARED);
 
@@ -91,10 +115,20 @@ static INLINE int32_t soft_clip_biased(int32_t value) {
 // The leak of the band pass integrator (see PRA32_U2_Filter::process()):
 //   leak(y) = y - soft_clip_biased(y)
 // 0 with the slope 0 at y = 0, so that the leak is nothing at small levels;
-// its slope leak'(y) = 1 - (1 - c^2 / 16) / (1 - B^2 / 16), c being the
+// its slope leak'(y) = 1 - (1 - c^2 / 64) / (1 - B^2 / 64), c being the
 // clamped y + B, grows to 1 at the ceiling and stays there
 static INLINE int32_t band_pass_leak(int32_t value) {
   return value - soft_clip_biased(value);
+}
+
+// The leak of the low pass integrator (see PRA32_U2_Filter::process()), with a bias by the Filter Drive: 0 at the
+// Drive 0 (symmetric: only odd harmonics, mostly the 3rd, and next to nothing), growing with the level that the
+// Drive brings into the loop (see update_drive_gain()), so that a higher Drive adds the even harmonics too (the DC
+// that comes with it is removed by the DC blocker on the output); bias_output is soft_clip(bias), and
+// bias_gain_comp is 1 / (1 - bias^2 / 64), so that the small-signal gain stays about 1
+//   leak(y) = y - (soft_clip(y + bias) - soft_clip(bias)) / (1 - bias^2 / 64)
+static INLINE int32_t low_pass_leak(int32_t value, int32_t bias, int32_t bias_output, int32_t bias_gain_comp) {
+  return value - multiply_shift_right(soft_clip(value + bias) - bias_output, bias_gain_comp, FILTER_TABLE_FRACTION_BITS);
 }
 
 // The band pass integrator leaks at LEAK_RATE * leak(y) on top of what it
@@ -111,6 +145,9 @@ static INLINE int32_t band_pass_leak(int32_t value) {
 static const int64_t FILTER_LEAK_RATE = 48000;
 static_assert(SAMPLING_RATE >= 24000, "the leak's step must be at most 1.0 (Q30)");
 static const int32_t FILTER_LEAK_STEP = (FILTER_LEAK_RATE << (FILTER_TABLE_FRACTION_BITS - 1)) / SAMPLING_RATE;
+
+// 1 / h in Q16 (2.0 at 48 kHz), for the kappa that makes up for the leak of the low pass (see update_coefs())
+static const int32_t LOW_PASS_LEAK_OVER_H_Q16 = static_cast<int32_t>((1LL << (16 + FILTER_TABLE_FRACTION_BITS)) / FILTER_LEAK_STEP);
 
 // Linear interpolation between the coefficients of two adjacent controller
 // values; controller_value_q16 is the controller value scaled by 65536, and is
@@ -150,7 +187,7 @@ class PRA32_U2_Filter {
   static const uint8_t DC_BLOCKER_SHIFT = 10;
 
   // Filter Drive: the input is multiplied by 2^(v / 24) (1.0 at 0, 4.0 at 48, 32.0 at
-  // 120, 39.2 at 127: 6 dB every 24 values), which drives the loop and its leak harder, and what
+  // 120, held there to 127 since v3.25.0: 6 dB every 24 values), which drives the loop and its leaks harder, and what
   // leaves the loop is divided by the same ahead of the output clip, so that
   // the level stays and the Drive changes the tone alone: in effect the leak's
   // ceiling comes down by the Drive, and the output clip stays where it is.
@@ -159,6 +196,7 @@ class PRA32_U2_Filter {
   // are computed from the smoothed value at the low rate by m_filter[0], a
   // division each time whatever the value, so the load is constant
   static const int32_t DRIVE_UNITY_Q16 = 1 << 16;
+  static const int32_t FILTER_DRIVE_MAX_Q16 = 120 << 16;  // Filter Drive up to 120 (x 32), as 120 from 121 to 127
 
   int32_t m_g;                        // g = tan(pi * f_0 / f_s), Q26
   int32_t m_one_over_a_0;              // 1 / a_0, Q30, where a_0 = 1 + g * (g + k)
@@ -166,6 +204,7 @@ class PRA32_U2_Filter {
   int32_t m_g_slope;                   // Per-sample steps of the coefficients toward the last computed ones
   int32_t m_one_over_a_0_slope;
   int32_t m_g_plus_k_over_a_0_slope;
+  int32_t m_low_pass_leak_step;        // The step of the leak of the low pass integrator, Q26 (see LOW_PASS_LEAK_STEP_MAX)
   int32_t m_g_last;                    // The coefficients computed at the last update
   int32_t m_one_over_a_0_last;
   int32_t m_g_plus_k_over_a_0_last;
@@ -211,6 +250,12 @@ class PRA32_U2_Filter {
   int32_t m_drive_current;             // Q16 controller value, smoothed
   int32_t m_drive_gain;                // Q16, 2^(Drive / 24)
   int32_t m_drive_comp;                // Q16, 1 / m_drive_gain, at most 1.0
+  int32_t m_low_pass_bias;             // The bias of the leak of the low pass by the Drive (see low_pass_leak()), FILTER_ONE units
+  int32_t m_low_pass_bias_output;      // soft_clip(m_low_pass_bias)
+  int32_t m_low_pass_bias_gain_comp;   // 1 + m_low_pass_bias^2 / 64, Q30
+  int32_t m_band_pass_bias;            // The bias of the leak of the band pass: SOFT_CLIP_BIAS, and more by the Drive
+  int32_t m_band_pass_bias_output;
+  int32_t m_band_pass_bias_gain_comp;
   int32_t m_output_gain;               // Q16, m_drive_comp times the output level by the Resonance
 
 public:
@@ -221,6 +266,7 @@ public:
   , m_g_slope()
   , m_one_over_a_0_slope()
   , m_g_plus_k_over_a_0_slope()
+  , m_low_pass_leak_step()
   , m_g_last()
   , m_one_over_a_0_last()
   , m_g_plus_k_over_a_0_last()
@@ -266,6 +312,12 @@ public:
   , m_drive_current()
   , m_drive_gain(DRIVE_UNITY_Q16)
   , m_drive_comp(DRIVE_UNITY_Q16)
+  , m_low_pass_bias()
+  , m_low_pass_bias_output()
+  , m_low_pass_bias_gain_comp(1 << FILTER_TABLE_FRACTION_BITS)
+  , m_band_pass_bias(SOFT_CLIP_BIAS)
+  , m_band_pass_bias_output(SOFT_CLIP_BIAS_OUTPUT)
+  , m_band_pass_bias_gain_comp(SOFT_CLIP_BIAS_GAIN_COMP)
   , m_output_gain(DRIVE_UNITY_Q16)
   {
     set_cutoff(127);
@@ -308,7 +360,11 @@ public:
   }
 
   INLINE void set_drive(uint8_t controller_value) {
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    static_cast<void>(controller_value);  // The Drive at 0 (x 1.0) always, without the leak of the low pass (see process())
+#else
     m_drive_target = controller_value;
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
   }
 
   INLINE int8_t get_cutoff_mod_amt(uint8_t controller_value) {
@@ -443,12 +499,31 @@ public:
   // smoothed v, and its reciprocal: the 32-bit division is a single
   // instruction, taken every time so that the load does not depend on the
   // value; + 1 lands exactly on 1.0 at a Drive of 0, and is a 1/65536 past it.
-  // At the top, the input, held within +-0.8 (see process()), times 39.2 is 31.4, within the
-  // headroom of 32 of the loop
+  // At the top, the input, held within +-0.8 (see process()), times 32 (see FILTER_DRIVE_MAX_Q16) is 25.6, within
+  // the headroom of 32 of the loop
   INLINE void update_drive_gain() {
-    m_drive_gain = interpolate_filter_table(g_filter_drive_gain_table, m_drive_current);
+    // Up to 120 (x 32, +30 dB; 121-127 as 120, the gain held within the headroom of the loop)
+    m_drive_gain = interpolate_filter_table(g_filter_drive_gain_table, minimum(m_drive_current, FILTER_DRIVE_MAX_Q16));
     uint32_t reciprocal = (0xFFFFFFFFu / static_cast<uint32_t>(m_drive_gain)) + 1;
     m_drive_comp = (reciprocal < static_cast<uint32_t>(DRIVE_UNITY_Q16)) ? static_cast<int32_t>(reciprocal) : DRIVE_UNITY_Q16;
+
+    // The bias of the leak of the low pass, with the level that the Drive's gain brings into the loop: (gain - 1) / 16
+    // (0 at the Drive 0, 0.19 at 48, 0.94 at 96, and 2.0 at most, from about 120), and 1 + x + x^2 for 1 / (1 - x)
+    m_low_pass_bias = minimum(multiply_shift_right(m_drive_gain - DRIVE_UNITY_Q16, FILTER_ONE >> 4, 16), LOW_PASS_BIAS_MAX);
+    m_low_pass_bias_output = soft_clip(m_low_pass_bias);
+    int32_t bias_squared = multiply_shift_right(m_low_pass_bias, m_low_pass_bias, SOFT_CLIP_SQUARED_SHIFT);  // bias^2 / 64, Q30
+    m_low_pass_bias_gain_comp = (1 << FILTER_TABLE_FRACTION_BITS) + bias_squared +
+                                multiply_shift_right(bias_squared, bias_squared, FILTER_TABLE_FRACTION_BITS);
+
+    // The bias of the leak of the band pass: SOFT_CLIP_BIAS (1/4) at the Drive 0, and 1/8 of that of the low pass more
+    // (0.5 at most), so that the resonance gets more of the 2nd harmonic with the Drive too (more of it would pull the
+    // pitch of the self-oscillation down at a low cutoff with a high Drive)
+    m_band_pass_bias = minimum(SOFT_CLIP_BIAS + (m_low_pass_bias >> 3), BAND_PASS_BIAS_MAX);
+    m_band_pass_bias_output = soft_clip(m_band_pass_bias);
+    int32_t bp_bias_squared = multiply_shift_right(m_band_pass_bias, m_band_pass_bias, SOFT_CLIP_SQUARED_SHIFT);
+    m_band_pass_bias_gain_comp = (1 << FILTER_TABLE_FRACTION_BITS) + bp_bias_squared +
+                                 multiply_shift_right(bp_bias_squared, bp_bias_squared, FILTER_TABLE_FRACTION_BITS) +
+                                 multiply_shift_right(bp_bias_squared, multiply_shift_right(bp_bias_squared, bp_bias_squared, FILTER_TABLE_FRACTION_BITS), FILTER_TABLE_FRACTION_BITS);
   }
 
   // (m_breath_controller_current * (m_cutoff_breath_amt_current >> 8)) >> 6 is
@@ -476,12 +551,16 @@ public:
 
   INLINE int32_t process(int32_t audio_input_int24) {
 #if 1
-    // ZDF (Zero-Delay Feedback) / TPT (Topology-Preserving Transform) State Variable Filter (with a nonlinear leak on the band pass integrator, solved by one step of the simplified Newton method)
+    // ZDF (Zero-Delay Feedback) / TPT (Topology-Preserving Transform) State Variable Filter (with a nonlinear leak on the band pass integrator, solved by one step of the simplified Newton method, and one on the low pass integrator for the Drive)
     // The Drive's gain on the input (see DRIVE_UNITY_Q16), with the scaling shift folded in
-    // (the input held within +-0.8 first, far above what an Osc puts out, so that 39.2 times it
+    // (the input held within +-0.8 first, far above what an Osc puts out, so that 32 times it
     // stays within the headroom of 32)
     const int32_t input_held = clamp(audio_input_int24, -6710886, 6710886);  // 0.8 * 2^23
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    int32_t x_0 = input_held << FILTER_CALC_SCALING_BITS;
+#else
     int32_t x_0 = multiply_shift_right(input_held, m_drive_gain, 16 - FILTER_CALC_SCALING_BITS);
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
 
     // Ramp the coefficients toward the ones computed at the last update
     m_g                 += m_g_slope;
@@ -507,7 +586,7 @@ public:
     // (the same as one fixed-point iteration of y = y_lin - h * leak(y) / a_0).
     // Its error shrinks by h * leak'(y) / a_0 per step, against squaring in
     // Newton's method: next to nothing where the curve is nearly straight, as
-    // leak'(y) grows as c^2 / 16, and at most a half past the ceiling, where
+    // leak'(y) grows as c^2 / 64, and at most a half past the ceiling, where
     // the step falls short and the next sample takes up the rest. In the
     // renders it is within -56 dB (RMS) of the exact root at a high Resonance,
     // and -39 dB self-oscillating (mostly as a slight phase difference).
@@ -528,12 +607,34 @@ public:
     } else {
       leak_step_over_a_0 = multiply_shift_right(FILTER_LEAK_STEP, m_one_over_a_0, FILTER_TABLE_FRACTION_BITS);
     }
-    int32_t band_pass = band_pass_lin - multiply_shift_right(band_pass_leak(band_pass_lin), leak_step_over_a_0, FILTER_TABLE_FRACTION_BITS);
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    // The Lite versions: the bias as at the Drive 0, a constant, for the load
+    int32_t band_pass = band_pass_lin - multiply_shift_right(low_pass_leak(band_pass_lin, SOFT_CLIP_BIAS, SOFT_CLIP_BIAS_OUTPUT,
+                                                                           SOFT_CLIP_BIAS_GAIN_COMP),
+                                                             leak_step_over_a_0, FILTER_TABLE_FRACTION_BITS);
+#else
+    int32_t band_pass = band_pass_lin - multiply_shift_right(low_pass_leak(band_pass_lin, m_band_pass_bias, m_band_pass_bias_output,
+                                                                           m_band_pass_bias_gain_comp),
+                                                             leak_step_over_a_0, FILTER_TABLE_FRACTION_BITS);
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+
+    // The low pass integrator leaks as well, by the same curve at the same rate, so that the Filter Drive
+    // (which scales what goes into the loop) drives the low pass into it too: a saturation of the low pass,
+    // more and more of it as the Drive goes up, and next to nothing at the Drive 0 (the leak is 0 with the slope
+    // 0 at 0, and about -60 dB of the 3rd harmonic at the full level of an Osc). As the band pass, one chord step
+    // from the linear output, which is explicit here (s_2 + g * band_pass), taken off before the state is
+    // updated; within the integrator, so that what it adds (mostly the 3rd harmonic of the low pass, which the
+    // cutoff has already rounded off) comes out integrated, i.e. rolled off by the cutoff again, which keeps the
+    // aliasing low (see the Block Diagrams). Not in the Lite versions (PRA32_U2_DISABLE_FILTER_DRIVE), for the load
+    int32_t low_pass = s_2 + multiply_shift_right(m_g, band_pass, FILTER_G_FRACTION_BITS);
+#if !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    low_pass -= multiply_shift_right(low_pass_leak(low_pass, m_low_pass_bias, m_low_pass_bias_output, m_low_pass_bias_gain_comp),
+                                     m_low_pass_leak_step, FILTER_G_FRACTION_BITS);
+#endif  // !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
 
     // Two trapezoidal integrators in series: each new state is twice the
     // output less the old state, s_1 + 2 * (g * high_pass - h * leak) and
-    // s_2 + 2 * g * band_pass, the leak taken as the chord step took it
-    int32_t low_pass = s_2 + multiply_shift_right(m_g, band_pass, FILTER_G_FRACTION_BITS);
+    // s_2 + 2 * (g * band_pass - h * leak), the leaks taken as the chord steps took them
     m_s_1 = band_pass + band_pass - s_1;
     m_s_2 = low_pass  + low_pass  - s_2;
 
@@ -555,10 +656,16 @@ public:
 #endif
 
     // The Drive's gain taken back off ahead of the output clip, with the output level by the Resonance; the output
-    // clipped at +-1.0 (a single instruction), as it rarely reaches 0.75 with the output level (the Oscs stay below it,
-    // but e.g. the Noise at a high Resonance), so that a soft clip (soft_clip_output(), a knee from 0.75) is not
-    // worth its load
+    // soft-clipped (soft_clip_output(): exactly linear up to 0.75, then a knee to 1.0 at 1.25), since v3.25.0
+    // (a hard clip at +-1.0 before): with the leak twice as wide, the resonance of a loud input with many partials
+    // near the cutoff (e.g. a chord of #17 M Saw Pad at the Resonance 108-118) reaches past 1.0, which a hard clip
+    // broke up; the Oscs stay below 0.75 (e.g. the Presets come out exactly as before)
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    // The Lite versions: the hard clip at +-1.0 (a single instruction), for the load
     return saturate_output(multiply_shift_right(y_0, m_output_gain, 16 + FILTER_CALC_SCALING_BITS));
+#else
+    return soft_clip_output(multiply_shift_right(y_0, m_output_gain, 16 + FILTER_CALC_SCALING_BITS));
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
   }
 
 private:
@@ -574,6 +681,12 @@ private:
     // so that the smoothing is not lost by rounding them to integers
     const int32_t resonance_current = smoothed.m_resonance_current;
     m_drive_gain = smoothed.m_drive_gain;
+    m_low_pass_bias           = smoothed.m_low_pass_bias;
+    m_low_pass_bias_output    = smoothed.m_low_pass_bias_output;
+    m_low_pass_bias_gain_comp = smoothed.m_low_pass_bias_gain_comp;
+    m_band_pass_bias           = smoothed.m_band_pass_bias;
+    m_band_pass_bias_output    = smoothed.m_band_pass_bias_output;
+    m_band_pass_bias_gain_comp = smoothed.m_band_pass_bias_gain_comp;
     m_mode_lp_gain = smoothed.m_mode_lp_current;
     m_mode_hp_gain = smoothed.m_mode_hp_current;
     m_mode_bp_gain = smoothed.m_mode_bp_current;
@@ -623,6 +736,15 @@ private:
     int32_t self_osc_t_times_5 = clamp(resonance - SELF_OSC_START_Q16, 0, SELF_OSC_RANGE_Q16);
     int32_t self_osc_k = multiply_shift_right(self_osc_h, self_osc_t_times_5,
                                               16 + FILTER_TABLE_FRACTION_BITS - FILTER_G_FRACTION_BITS);  // Q26
+
+#if !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    // The step of the leak of the low pass integrator (see LOW_PASS_LEAK_STEP_MAX), taken at once (not ramped).
+    // It takes out of the self-oscillation as the leak of the band pass does at h, the two states running at about
+    // the same amplitude, so kappa is raised by 1 + step / h, so that the level holds as without it
+    m_low_pass_leak_step = multiply_shift_right(minimum(g << LOW_PASS_LEAK_STEP_SHIFT, LOW_PASS_LEAK_STEP_MAX), self_osc_weight, FILTER_TABLE_FRACTION_BITS);
+    self_osc_k += multiply_shift_right(self_osc_k, multiply_shift_right(m_low_pass_leak_step, LOW_PASS_LEAK_OVER_H_Q16, 16),
+                                       FILTER_G_FRACTION_BITS);
+#endif  // !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
     k -= minimum(self_osc_k, SELF_OSC_K_FLOOR_Q26) << (FILTER_TABLE_FRACTION_BITS - FILTER_G_FRACTION_BITS);
 
     int32_t g_plus_k = g + (k >> (FILTER_TABLE_FRACTION_BITS - FILTER_G_FRACTION_BITS));
