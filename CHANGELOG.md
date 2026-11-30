@@ -9,8 +9,9 @@
           steps down less at 123
         - The self-oscillation (123-127): the same pitch, tone, and level (twice as high in the loop), so that an input comes out
           about 6 dB lower against it, and stops it at about twice the level
-        - The sound changes: the Presets (the Resonance 64 at most) about the same (within 0.1 dB);
-          e.g. #6 Synth Bass at a Resonance of 96-122 about 0.3 to 1.3 dB louder (the resonance standing out more on the Sub Osc)
+        - The sound changes: the Presets (the Resonance 64 at most) about the same (within 0.1 dB); e.g. #6 Synth Bass at a
+          Resonance of 96-119 about 0.3 to 1.1 dB louder (the resonance standing out more on the Sub Osc), and from 120 a little
+          quieter (-0.7 dB at 120 and -2.7 dB at 122), as the 2 dB more taken there
     - **Filter Drive saturates the low pass**: the low pass integrator leaks too, by the same soft clip with a bias that grows with
       the Drive, so that a higher Drive adds more and more of the 3rd harmonic from about 24, and of the 2nd (about as much as the
       3rd from 48; next to nothing at 0, e.g. the Presets: within 0.02 dB), as the Drive of an analog filter (and the nonlinear

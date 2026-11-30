@@ -81,14 +81,16 @@ Filter Drive goes up (next to nothing at 0): within the integrator, what the lea
 (mostly the 2nd and 3rd harmonics of the low pass, already rounded off by the cutoff) comes out integrated,
 rolled off by the cutoff again, which keeps the aliasing low, and it fades out at a high cutoff as
 the self-oscillation does (kappa raised to make up for what it takes out of the self-oscillation).
-Both states have a clamp at 16 as a guard that ordinary use never reaches. The curve is biased by 1/4, so that the leak adds even
+Both states have a clamp at 16 as a guard that ordinary use never reaches. The curve is biased by 1/4 (and a little more with the
+Drive, an eighth of the low pass's, 0.5 at most, since v3.25.0), so that the leak adds even
 harmonics as the band pass is driven (at a high Resonance or near the cutoff), with its
 small-signal gain made up for, so that the resonance is kept; a DC blocker on the output
 removes the DC that comes with it. The output clip at +-1.0 comes last, a hard clip, as the output
 rarely reaches it (the Oscs stay below 0.75, but e.g. the peaks of the Noise at a high Resonance
 do reach it). Above the Filter
 Resonance 122, k turns negative and the loop oscillates. Filter Drive multiplies the input by
-2^(value / 24), 1.0 at 0, 4.0 at 48, 32.0 at 120, and 39.2 at 127, which drives the loop and its leak harder, and divides
+2^(value / 24), 1.0 at 0, 4.0 at 48, and 32.0 at 120, held there to 127 (since v3.25.0; 39.2 at 127 before),
+which drives the loop and its leaks harder, and divides
 what leaves the loop by the same ahead of the output clip, so that the level stays and the Drive
 changes the tone (the low pass saturating, and the resonant peak held down); the Presets are at 0 (1.0). With it, the output is lowered by the
 Resonance above 96 (-6.7 dB at 122, and -10.4 dB at 127, where the self-oscillation, 1.0 in the

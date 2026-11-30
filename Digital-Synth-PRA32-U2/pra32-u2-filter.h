@@ -184,7 +184,7 @@ class PRA32_U2_Filter {
   static const uint8_t DC_BLOCKER_SHIFT = 10;
 
   // Filter Drive: the input is multiplied by 2^(v / 24) (1.0 at 0, 4.0 at 48, 32.0 at
-  // 120, 39.2 at 127: 6 dB every 24 values), which drives the loop and its leak harder, and what
+  // 120, held there to 127 since v3.25.0: 6 dB every 24 values), which drives the loop and its leaks harder, and what
   // leaves the loop is divided by the same ahead of the output clip, so that
   // the level stays and the Drive changes the tone alone: in effect the leak's
   // ceiling comes down by the Drive, and the output clip stays where it is.
@@ -496,8 +496,8 @@ public:
   // smoothed v, and its reciprocal: the 32-bit division is a single
   // instruction, taken every time so that the load does not depend on the
   // value; + 1 lands exactly on 1.0 at a Drive of 0, and is a 1/65536 past it.
-  // At the top, the input, held within +-0.8 (see process()), times 39.2 is 31.4, within the
-  // headroom of 32 of the loop
+  // At the top, the input, held within +-0.8 (see process()), times 32 (see FILTER_DRIVE_MAX_Q16) is 25.6, within
+  // the headroom of 32 of the loop
   INLINE void update_drive_gain() {
     // Up to 120 (x 32, +30 dB; 121-127 as 120, the gain held within the headroom of the loop)
     m_drive_gain = interpolate_filter_table(g_filter_drive_gain_table, minimum(m_drive_current, FILTER_DRIVE_MAX_Q16));
@@ -548,9 +548,9 @@ public:
 
   INLINE int32_t process(int32_t audio_input_int24) {
 #if 1
-    // ZDF (Zero-Delay Feedback) / TPT (Topology-Preserving Transform) State Variable Filter (with a nonlinear leak on the band pass integrator, solved by one step of the simplified Newton method)
+    // ZDF (Zero-Delay Feedback) / TPT (Topology-Preserving Transform) State Variable Filter (with a nonlinear leak on the band pass integrator, solved by one step of the simplified Newton method, and one on the low pass integrator for the Drive)
     // The Drive's gain on the input (see DRIVE_UNITY_Q16), with the scaling shift folded in
-    // (the input held within +-0.8 first, far above what an Osc puts out, so that 39.2 times it
+    // (the input held within +-0.8 first, far above what an Osc puts out, so that 32 times it
     // stays within the headroom of 32)
     const int32_t input_held = clamp(audio_input_int24, -6710886, 6710886);  // 0.8 * 2^23
 #if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
