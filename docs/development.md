@@ -90,13 +90,18 @@
 
 ## Aliasing Measurement
 
-- [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md) measures the aliasing of the Filter (with the Osc before it) with PRA32-U2 Native on PC,
-  at the Filter Cutoff, Resonance, and Drive of a few values, with Saw, Pls (Morph 127), and Sin, and keeps the latest measurement (v3.25.0):
-    - Below 5 kHz, -55 dB or lower almost everywhere: the Filter adds next to nothing by itself (Sin -67 dB or lower with any Drive),
+- [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md) measures the aliasing of the Filter (with the Osc before it) and of the Distortion FX
+  with PRA32-U2 Native on PC, at the Filter Cutoff, Resonance, Drive, and Mode, and the Distortion Drive of a few values, with Saw, Pls (Morph 127), and Sin,
+  and keeps the latest measurement (v3.25.0):
+    - Filter Mode LP, below 5 kHz, -55 dB or lower almost everywhere: the Filter adds next to nothing by itself (Sin -67 dB or lower with any Drive from Cutoff 64 up),
       and a high Drive is lower than v3.24.0 (the leaks of the integrators rolled off by the integrators);
       about -57 dB near the cutoff with a high Resonance is the Osc's own aliasing, raised by the resonance
-    - 12-24 kHz, the most at a high Cutoff (120, about 13.3 kHz) with a high Resonance and Drive 120 (Saw -42 dB, Pls -23 dB):
-      without oversampling, the cubic soft clip makes up to the 3rd harmonic, which folds back once it is above 24 kHz
+    - 12-24 kHz, the most at a high Cutoff (120-127) with a high Resonance and Drive 96-120 (Saw -25 dB, Pls -23 dB):
+      without oversampling, the cubic soft clip makes up to the 3rd harmonic, which folds back once it is above 24 kHz;
+      at Cutoff 127 with Resonance 120 and Drive 96, about 10 dB higher than v3.24.0 (probably as the band pass state goes twice as high)
+    - A note far above a low cutoff (LP), or far below a high cutoff (HP), is very low, so that the values against it look high:
+      as it is, the inharmonic part stays at about -120 dBFS (LP) or -90 dBFS (HP) or lower
+    - The Distortion FX (ADAA): Sin -85 dB or lower below 5 kHz with any Distortion Drive; Saw -52 dB at the most (127)
 
 
 ## Writing to the Flash
