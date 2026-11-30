@@ -9,15 +9,18 @@
           steps down less at 123
         - The self-oscillation (123-127): the same pitch, tone, and level (twice as high in the loop), so that an input comes out
           about 6 dB lower against it, and stops it at about twice the level
-    - **Filter Drive saturates the low pass**: the low pass integrator leaks too, by the same soft clip without the bias, in
-      proportion to the cutoff, so that a higher Drive adds more and more of the 3rd harmonic (next to nothing at 0, e.g. the
-      Presets: within 0.01 dB), as the Drive of an analog filter (as the nonlinear biquad of v2); the leak of the band pass holds
-      the resonant peak down as before (with half the effect, as it is twice as wide)
+        - The sound changes: the Presets (the Resonance 64 at most) about the same (within 0.1 dB);
+          e.g. #6 Synth Bass at a Resonance of 96-122 about 0.3 to 1.3 dB louder (the resonance standing out more on the Sub Osc)
+    - **Filter Drive saturates the low pass**: the low pass integrator leaks too, by the same soft clip without the bias, so that
+      a higher Drive adds more and more of the 3rd harmonic (next to nothing at 0, e.g. the Presets: within 0.01 dB), as the Drive
+      of an analog filter (and the nonlinear biquad of v2); the leak of the band pass holds the resonant peak down as before (with
+      half the effect, as it is twice as wide)
+        - Its step in proportion to the cutoff (g, 0.5 at most), as what the integrator takes in, so that it saturates about the
+          same at any cutoff (as the OTA of an analog filter does); at a fixed step it would be far stronger at a low cutoff
+          (e.g. the 2nd and 3rd harmonics at -37 dB at the Drive 0)
         - The aliasing kept low: what the leak adds comes out of the integrator, rolled off by the cutoff, and the leak fades out
           from the Cutoff 111 to 116, as the self-oscillation; the self-oscillation as before (kappa raised to make up for the leak)
         - The Lite versions: Filter Drive is 0 (x 1.0) always (`PRA32_U2_DISABLE_FILTER_DRIVE`, for the load)
-        - The sound changes: the Presets (the Resonance 64 at most) about the same (within 0.1 dB);
-          e.g. #6 Synth Bass at a Resonance of 96-122 about 0.3 to 1.3 dB louder (the resonance standing out more on the Sub Osc)
     - PRA32-U2/P: Seq Pattern 4x4: Seq On Steps works on the steps as Std (current step mod 8), so that Step 4-7 (the pattern again,
       with Seq Num Steps 5 or more) can be Off (Step 1-3 alone, of the pattern, before)
         - **Not compatible**: with Seq Pattern 4x4, Seq On Steps 4-7 Off silence Step 4-7 (and 12-15, ...); 127 (all On, the default) is the same

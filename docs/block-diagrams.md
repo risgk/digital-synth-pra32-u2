@@ -73,8 +73,10 @@ loop equation, leak included, is solved every sample by the one-step simplified 
 (the chord method, with the slope held at the linear part) from the linear solution,
 which needs no division and lands close to the root. The leak's rate is fixed in time, so the sound
 does not change with the sampling rate. The low pass integrator leaks too (since v3.25.0), by the
-same curve without the bias, at a step in proportion to the cutoff (g, 0.5 at most), so that it
-saturates as Filter Drive goes up (next to nothing at 0): within the integrator, what the leak adds
+same curve without the bias, at a step in proportion to the cutoff (g, 0.5 at most, as what the
+integrator takes in, so that it saturates about the same at any cutoff, as the OTA of an analog
+filter does: at a fixed step it would be far stronger at a low cutoff), so that it saturates as
+Filter Drive goes up (next to nothing at 0): within the integrator, what the leak adds
 (mostly the 3rd harmonic of the low pass, already rounded off by the cutoff) comes out integrated,
 rolled off by the cutoff again, which keeps the aliasing low, and it fades out at a high cutoff as
 the self-oscillation does (kappa raised to make up for what it takes out of the self-oscillation).
