@@ -88,6 +88,17 @@
   in a few cases (e.g. the heaviest Osc 1 Wave and Delay Mode), and keeps the estimates of each version
 
 
+## Aliasing Measurement
+
+- [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md) measures the aliasing of the Filter (with the Osc before it) with PRA32-U2 Native on PC,
+  at the Filter Cutoff, Resonance, and Drive of a few values, with Saw, Pls (Morph 127), and Sin, and keeps the latest measurement (v3.25.0):
+    - Below 5 kHz, -55 dB or lower almost everywhere: the Filter adds next to nothing by itself (Sin -67 dB or lower with any Drive),
+      and a high Drive is lower than v3.24.0 (the leaks of the integrators rolled off by the integrators);
+      about -57 dB near the cutoff with a high Resonance is the Osc's own aliasing, raised by the resonance
+    - 12-24 kHz, the most at a high Cutoff (120, about 13.3 kHz) with a high Resonance and Drive 120 (Saw -42 dB, Pls -23 dB):
+      without oversampling, the cubic soft clip makes up to the 3rd harmonic, which folds back once it is above 24 kHz
+
+
 ## Writing to the Flash
 
 - Writing the user programs (Write Program) writes the tables in the RAM at once, and defers the writing of the flash (about 50-100 ms, which stops both cores)
