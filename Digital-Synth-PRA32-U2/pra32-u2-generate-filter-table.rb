@@ -130,8 +130,14 @@ end
 # 60), which it follows within about 0.2 dB, so that the level is about as before, while the resonance
 # stands out more (the points [[96, 0.0], [108, -1.3], [116, -2.5], [122, -2.8]] before). The
 # self-oscillation comes out as before, so the input is about 6 dB lower from 123, its level in the loop
-# (and so the output level) being half as high against the self-oscillation as before
+# (and so the output level) being half as high against the self-oscillation as before; 2 dB of the 6 dB
+# is taken from 116 to 122 by a quadratic, -RESONANCE_LEVEL_EASE_DB * ((r - 116) / 6)^2 (-0.2 dB at 118,
+# -0.9 dB at 120, and -2.0 dB at 122: -6.7 dB in all at 122), so that the input steps down by about 4 dB
+# at 123, not 6 dB: the RMS from 122 to 123 goes up by about 1.5 dB with the Saws (1.7 dB before) and
+# down by about 1.2 dB with the Sub Osc of #6 Synth Bass (3.2 dB without this, about 0 dB before)
 RESONANCE_LEVEL_EXPONENT = 0.85 / (20.0 * Math.log10(2.0))  # 0.141
+RESONANCE_LEVEL_EASE_START = 116.0
+RESONANCE_LEVEL_EASE_DB    = 2.0
 SELF_OSC_OUTPUT_LEVELS = { 123 => 0.15, 124 => 0.21, 125 => 0.25, 126 => 0.28, 127 => 0.3 }
 
 def self_osc_output_level(controller_value)
@@ -145,7 +151,9 @@ def resonance_level_db(controller_value)
   if r >= 123
     20.0 * Math.log10(self_osc_output_level(r))
   elsif r > RESONANCE_CURVE_START
-    -20.0 * RESONANCE_LEVEL_EXPONENT * Math.log10(resonance_k(RESONANCE_CURVE_START) / resonance_k(r))  # Q = 1 / k
+    ease = (r > RESONANCE_LEVEL_EASE_START) ? ((r - RESONANCE_LEVEL_EASE_START) / (122.0 - RESONANCE_LEVEL_EASE_START)) ** 2 : 0.0
+    -20.0 * RESONANCE_LEVEL_EXPONENT * Math.log10(resonance_k(RESONANCE_CURVE_START) / resonance_k(r)) -  # Q = 1 / k
+      RESONANCE_LEVEL_EASE_DB * ease
   else
     0.0
   end

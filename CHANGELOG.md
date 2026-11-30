@@ -4,8 +4,9 @@
     - **Filter: the resonance of a loud input stands out more** (e.g. a bass at a high Resonance, less squashed): the leak of
       the band pass integrator (the soft clip that holds the resonance down) twice as wide, the ceiling 8.0 and the bias 1/4
       (4.0 and 1/8 before), the same shape
-        - The output level by the Resonance from 96: a simple curve, -0.85 dB an octave of Q (-4.7 dB at 122, -2.8 dB before),
-          so that the Saws are about as loud as before (within 0.3 dB)
+        - The output level by the Resonance from 96: a simple curve, -0.85 dB an octave of Q, so that the Saws are about as loud as
+          before (within 0.3 dB up to 116), with 2 dB more taken from 116 to 122 (-6.7 dB at 122, -2.8 dB before), so that the input
+          steps down less at 123
         - The self-oscillation (123-127): the same pitch, tone, and level (twice as high in the loop), so that an input comes out
           about 6 dB lower against it, and stops it at about twice the level
         - Filter Drive works half as much, as the leak is twice as wide: the same tone takes 24 values (6 dB) more of it

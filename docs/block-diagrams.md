@@ -83,7 +83,7 @@ Resonance 122, k turns negative and the loop oscillates. Filter Drive multiplies
 2^(value / 24), 1.0 at 0, 4.0 at 48, 32.0 at 120, and 39.2 at 127, which drives the loop and its leak harder, and divides
 what leaves the loop by the same ahead of the output clip, so that the level stays and the Drive
 changes the tone alone (since v3.25.0, 6 dB more of it for the same tone, the leak being twice as wide); the Presets are at 0 (1.0). With it, the output is lowered by the
-Resonance above 96 (-4.7 dB at 122, and -10.4 dB at 127, where the self-oscillation, 1.0 in the
+Resonance above 96 (-6.7 dB at 122, and -10.4 dB at 127, where the self-oscillation, 1.0 in the
 loop, comes out at 0.3), so that a high Resonance is about as loud as 96, while the loop is as
 it was. The ceiling and the bias were 4.0 and 1/8 before v3.25.0: twice as wide now, the same
 shape, so the band pass goes twice as high before the leak holds it down (the resonance of a loud
