@@ -9,7 +9,7 @@
         - The self-oscillation (123-127): the same pitch, tone, and level (twice as high in the loop), so that an input comes out
           about 6 dB lower against it, and stops it at about twice the level
         - Filter Drive works half as much, as the leak is twice as wide: the same tone takes 24 values (6 dB) more of it
-        - The sound changes, meant as an improvement: the Presets (the Resonance 64 at most) about the same (within 0.1 dB);
+        - The sound changes: the Presets (the Resonance 64 at most) about the same (within 0.1 dB);
           e.g. #6 Synth Bass at a Resonance of 96-122 about 0.3 to 1.3 dB louder (the resonance standing out more on the Sub Osc)
     - PRA32-U2/P: Seq Pattern 4x4: Seq On Steps works on the steps as Std (current step mod 8), so that Step 4-7 (the pattern again,
       with Seq Num Steps 5 or more) can be Off (Step 1-3 alone, of the pattern, before)
