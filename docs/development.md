@@ -98,7 +98,8 @@
       about -57 dB near the cutoff with a high Resonance is the Osc's own aliasing, raised by the resonance
     - 12-24 kHz, the most at a high Cutoff (120-127) with a high Resonance and Drive 96-120 (Saw -25 dB, Pls -23 dB):
       without oversampling, the cubic soft clip makes up to the 3rd harmonic, which folds back once it is above 24 kHz;
-      at Cutoff 127 with Resonance 120 and Drive 96, about 10 dB higher than v3.24.0 (probably as the band pass state goes twice as high)
+      at Cutoff 127 with Resonance 120 and Drive 96, about 10 dB higher than v3.24.0 (the ceiling of the leak 8.0;
+      with 4.0, it comes back, but Drive 120 at Cutoff 100 goes up to -25 to -32 dB below 5 kHz)
     - A note far above a low cutoff is very low, so that the values against it look high: as it is, the inharmonic part stays at about -110 dBFS or lower;
       HP at a high cutoff leaves the Osc's own aliasing near 24 kHz as it is
     - The Distortion FX (ADAA): Sin -85 dB or lower below 5 kHz with any Distortion Drive; Saw -52 dB at the most (127)

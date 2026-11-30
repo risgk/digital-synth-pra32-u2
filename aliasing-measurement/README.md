@@ -37,14 +37,17 @@
       as it is, the inharmonic part is about -110 dBFS or lower (the rounding of the fixed point, and the tiny noise that starts the self-oscillation)
 - Filter Mode LP, 12-24 kHz: the most at a high Cutoff (120-127) with a high Resonance and Drive 96-120: Saw -25 dB (-51 dBFS), Pls -23 dB (-45 dBFS)
     - The cubic soft clip makes up to the 3rd harmonic below its ceiling (no oversampling), which folds back once it is above 24 kHz
-    - At Cutoff 120 and below, lower than v3.24.0; at Cutoff 127 with Resonance 120 and Drive 96, higher (Saw -32 dB, v3.24.0 -42 dB),
-      probably as the band pass state goes twice as high (the ceiling 8.0, 4.0 before)
+    - At Cutoff 120 and below, lower than v3.24.0; at Cutoff 127 with Resonance 120 and Drive 96, higher (Saw -32 dB / -56 dBFS, v3.24.0 -42 dB;
+      below 5 kHz, -67 dB as before), as the band pass state goes twice as high (the ceiling of the leak 8.0, 4.0 before)
     - Pls at Drive 0 has a little of its own aliasing near 24 kHz (e.g. -59 dB at C5, Cutoff 100, Resonance 120), which differs a little between the versions
 - Filter Mode HP and BP: about the same as LP, and as v3.24.0 or lower (a little higher in places), except at Cutoff 127 with Resonance 120 and Drive 96 (BP below 5 kHz: -56 dB, v3.24.0 -66 dB);
   the most below 5 kHz, BP at Cutoff 127 with Resonance 120 and Drive 120: -41 dB (-74 dBFS; v3.24.0 -42 dB)
     - HP leaves the Osc's own aliasing near 24 kHz as it is (Saw at Cutoff 127: -12 dB in 12-24 kHz, -70 dBFS, the same with any Drive and in v3.24.0)
 - Distortion FX (ADAA, the same as v3.24.0): Sin -85 dB or lower below 5 kHz with any Distortion Drive (-59 dB in 12-24 kHz at 127);
   Saw -67 dB up to 96, and -52 dB at 127 (-71 dBFS)
+- The ceiling 8.0 against 4.0 (v3.25.0 with the ceiling and the bias of before, the other changes kept, measured once): with 4.0, Cutoff 127,
+  Resonance 120, and Drive 96 come back to -42 dB (12-24 kHz) and BP to -66 dB (below 5 kHz), but Drive 120 at Cutoff 100 goes up a lot below 5 kHz
+  (Saw -32 dB, Sin -59 dB, and HP and BP -26 and -25 dB, against -61, -81, -48, and -53 dB with 8.0): the Drive up to x 32 keeps the aliasing low with 8.0
 
 
 ### Filter Mode LP, 0-5 kHz
