@@ -21,8 +21,8 @@ DRY = -1
 
 # Sections: title, waves, Filter Modes, Cutoffs, Resonances, Filter Drives (columns), Distortion Drives (columns, if any)
 SECTIONS = [
-    ("Filter Mode LP", [SAW, PLS, SIN], [("LP", 0)], [16, 48, 64, 100, 116, 120, 127], [0, 64, 100, 120], DRIVES, None),
-    ("Filter Mode HP and BP", [SAW, SIN], [("HP", 64), ("BP", 96)], [64, 100, 120, 127], [0, 120], DRIVES, None),
+    ("Filter Mode LP", [SAW, PLS, SIN], [("LP", 0)], [16, 64, 100, 120, 127], [0, 120], DRIVES, None),
+    ("Filter Mode HP and BP", [SAW], [("HP", 64), ("BP", 96)], [100, 127], [0, 120], DRIVES, None),
     ("Distortion (FX Routing Dst; Filter Mode LP, Cutoff 127, Resonance 0, Drive 0)", [SAW, SIN], [("LP", 0)], [127], [0], [0],
      [0, 48, 96, 120, 127]),
 ]

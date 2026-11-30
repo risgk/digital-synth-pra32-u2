@@ -99,8 +99,8 @@
     - 12-24 kHz, the most at a high Cutoff (120-127) with a high Resonance and Drive 96-120 (Saw -25 dB, Pls -23 dB):
       without oversampling, the cubic soft clip makes up to the 3rd harmonic, which folds back once it is above 24 kHz;
       at Cutoff 127 with Resonance 120 and Drive 96, about 10 dB higher than v3.24.0 (probably as the band pass state goes twice as high)
-    - A note far above a low cutoff (LP), or far below a high cutoff (HP), is very low, so that the values against it look high:
-      as it is, the inharmonic part stays at about -120 dBFS (LP) or -90 dBFS (HP) or lower
+    - A note far above a low cutoff is very low, so that the values against it look high: as it is, the inharmonic part stays at about -110 dBFS or lower;
+      HP at a high cutoff leaves the Osc's own aliasing near 24 kHz as it is
     - The Distortion FX (ADAA): Sin -85 dB or lower below 5 kHz with any Distortion Drive; Saw -52 dB at the most (127)
 
 
