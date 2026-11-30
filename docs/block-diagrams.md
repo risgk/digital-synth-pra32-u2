@@ -85,9 +85,10 @@ Both states have a clamp at 16 as a guard that ordinary use never reaches. The c
 Drive, an eighth of the low pass's, 0.5 at most, since v3.25.0), so that the leak adds even
 harmonics as the band pass is driven (at a high Resonance or near the cutoff), with its
 small-signal gain made up for, so that the resonance is kept; a DC blocker on the output
-removes the DC that comes with it. The output clip at +-1.0 comes last, a hard clip, as the output
-rarely reaches it (the Oscs stay below 0.75, but e.g. the peaks of the Noise at a high Resonance
-do reach it). Above the Filter
+removes the DC that comes with it. The output clip comes last, a soft clip (linear up to 0.75, a knee
+to 1.0 at 1.25; since v3.25.0, a hard clip at +-1.0 before): the Oscs stay below 0.75, but the
+resonance of a loud input with many partials near the cutoff (e.g. a chord of M Saw Pad at the
+Resonance 108-118) and the peaks of the Noise at a high Resonance do reach it. Above the Filter
 Resonance 122, k turns negative and the loop oscillates. Filter Drive multiplies the input by
 2^(value / 24), 1.0 at 0, 4.0 at 48, and 32.0 at 120, held there to 127 (since v3.25.0; 39.2 at 127 before),
 which drives the loop and its leaks harder, and divides
@@ -111,7 +112,7 @@ flowchart LR
     I2 -->|LP| MS
     MS --> DC["DC blocker<br/>7.5 Hz"]
     DC --> DIV["÷ Drive<br/>× level by the Resonance"]
-    DIV --> OC["Output clip<br/>at ±1.0 (hard)"]
+    DIV --> OC["Output clip<br/>soft, linear up to 0.75"]
     OC --> OUT([Output])
     SC["Nonlinear leak<br/>biased 1/4, ceiling 8.0, one-step simplified Newton"] -.- I1
     L2["Nonlinear leak (since v3.25.0)<br/>biased by the Drive, step 4g (0.5 at most)"] -.- I2
