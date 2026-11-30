@@ -115,8 +115,9 @@
     - 16-96: Q = 1.00 to 5.66, doubling every 32 values
     - 108: Q = 14.7
     - 122: Q = 256
-    - 123-127: Self-oscillation (peak level 0.15 to 0.30 out of the Filter, 0.22 to 0.50 in the loop; the full scale is 1.0, and the Osc 1 Saw Wave is 0.25)
-    - Above 96, the output of the Filter is lowered with the Resonance (-1.3 dB at 108, -2.8 dB at 122, and -4.4 dB at 127), so that a high Resonance is about as loud as 96
+    - 123-127: Self-oscillation (peak level 0.15 to 0.30 out of the Filter, 0.45 to 1.0 in the loop; the full scale is 1.0, and the Osc 1 Saw Wave is 0.25)
+    - Above 96, the output of the Filter is lowered with the Resonance (-0.85 dB an octave of Q up to 122: -1.2 dB at 108 and -4.7 dB at 122; -10.4 dB at 127), so that a high Resonance is about as loud as 96;
+      from 123, the input comes out about 6 dB lower, while the self-oscillation is as loud as at 96
     - The self-oscillation fades out as the cutoff (including the modulation) rises from the Cutoff 111 (7.9 kHz) to 116 (10.5 kHz), and above that the Resonance 123-127 acts as 122
     - A loud input near the cutoff (e.g. the Square or the Multi Saw) weakens or stops the self-oscillation, and an input harmonic near it pulls it to the pitch of that harmonic
     - Shown: the Q (e.g. ".71", "5.7", and "256"), and "Osc" for 123-127
@@ -231,7 +232,7 @@
     - 96: Band Pass
     - 97-126 (B-L): Band Pass to Low Pass (crossfaded; no notch in between)
     - 127: Low Pass (max, the same as 0)
-- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop (the leak, at a high Resonance or near the cutoff) harder; what leaves the loop is lowered by the same ahead of the output clip, so that the level stays and the Drive changes the tone alone (the self-oscillation comes out lower by it, and a high Drive holds the resonant peak down; at a low Resonance it does little)
+- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop (the leak, at a high Resonance or near the cutoff) harder; what leaves the loop is lowered by the same ahead of the output clip, so that the level stays and the Drive changes the tone alone (the self-oscillation comes out lower by it, and a high Drive holds the resonant peak down; at a low Resonance it does little); since v3.25.0, with the leak twice as wide, the same tone takes 24 values (6 dB) more of it than before
     - 0: x 1.00 (0 dB, min: the Filter without the Drive)
     - 48: x 4.00 (+12 dB)
     - 120: x 32.0 (+30 dB)

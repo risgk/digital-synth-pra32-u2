@@ -67,13 +67,13 @@ band-limit the folds, and only the 2 turns a period are corrected (the polyBLAMP
 ## Filter
 
 A zero-delay feedback state variable filter. The band pass integrator leaks, more and more as
-the band pass bends into a soft clip curve (ceiling 4.0), and that is what holds the resonance
+the band pass bends into a soft clip curve (ceiling 8.0), and that is what holds the resonance
 down; at small levels the leak is next to nothing, so the pass band passes nearly clean. The
 loop equation, leak included, is solved every sample by the one-step simplified Newton method
 (the chord method, with the slope held at the linear part) from the linear solution,
 which needs no division and lands close to the root. The leak's rate is fixed in time, so the sound
 does not change with the sampling rate. The low pass state stays linear, with a clamp at 16 as
-a guard that ordinary use never reaches. The curve is biased by 1/8, so that the leak adds even
+a guard that ordinary use never reaches. The curve is biased by 1/4, so that the leak adds even
 harmonics as the band pass is driven (at a high Resonance or near the cutoff), with its
 small-signal gain made up for, so that the resonance is kept; a DC blocker on the output
 removes the DC that comes with it. The output clip at +-1.0 comes last, a hard clip, as the output
@@ -82,10 +82,13 @@ do reach it). Above the Filter
 Resonance 122, k turns negative and the loop oscillates. Filter Drive multiplies the input by
 2^(value / 24), 1.0 at 0, 4.0 at 48, 32.0 at 120, and 39.2 at 127, which drives the loop and its leak harder, and divides
 what leaves the loop by the same ahead of the output clip, so that the level stays and the Drive
-changes the tone alone; the Presets are at 0 (1.0). With it, the output is lowered by the
-Resonance above 96 (-2.8 dB at 122, and -4.4 dB at 127, where the self-oscillation, 0.5 in the
+changes the tone alone (since v3.25.0, 6 dB more of it for the same tone, the leak being twice as wide); the Presets are at 0 (1.0). With it, the output is lowered by the
+Resonance above 96 (-4.7 dB at 122, and -10.4 dB at 127, where the self-oscillation, 1.0 in the
 loop, comes out at 0.3), so that a high Resonance is about as loud as 96, while the loop is as
-it was.
+it was. The ceiling and the bias were 4.0 and 1/8 before v3.25.0: twice as wide now, the same
+shape, so the band pass goes twice as high before the leak holds it down (the resonance of a loud
+input stands out more), and the self-oscillation, by the same k, has the same pitch and tone,
+twice as high in the loop and as loud out of the Filter as before.
 
 ```mermaid
 flowchart LR
@@ -100,7 +103,7 @@ flowchart LR
     DC --> DIV["÷ Drive<br/>× level by the Resonance"]
     DIV --> OC["Output clip<br/>at ±1.0 (hard)"]
     OC --> OUT([Output])
-    SC["Nonlinear leak<br/>biased 1/8, ceiling 4.0, one-step simplified Newton"] -.- I1
+    SC["Nonlinear leak<br/>biased 1/4, ceiling 8.0, one-step simplified Newton"] -.- I1
     L2["s2 is linear<br/>guard clamp at 16"] -.- I2
     I1 -->|"−k·BP"| SUM
     I2 -->|"−LP"| SUM

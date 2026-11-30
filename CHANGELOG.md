@@ -1,6 +1,16 @@
 ## Digital Synth PRA32-U2 Changelog
 
 - v3.25.0 (2026-??-??):
+    - **Filter: the resonance of a loud input stands out more** (e.g. a bass at a high Resonance, less squashed): the leak of
+      the band pass integrator (the soft clip that holds the resonance down) twice as wide, the ceiling 8.0 and the bias 1/4
+      (4.0 and 1/8 before), the same shape
+        - The output level by the Resonance from 96: a simple curve, -0.85 dB an octave of Q (-4.7 dB at 122, -2.8 dB before),
+          so that the Saws are about as loud as before (within 0.3 dB)
+        - The self-oscillation (123-127): the same pitch, tone, and level (twice as high in the loop), so that an input comes out
+          about 6 dB lower against it, and stops it at about twice the level
+        - Filter Drive works half as much, as the leak is twice as wide: the same tone takes 24 values (6 dB) more of it
+        - The sound changes, meant as an improvement: the Presets (the Resonance 64 at most) about the same (within 0.1 dB);
+          e.g. #6 Synth Bass at a Resonance of 96-122 about 0.3 to 1.3 dB louder (the resonance standing out more on the Sub Osc)
     - PRA32-U2/P: Seq Pattern 4x4: Seq On Steps works on the steps as Std (current step mod 8), so that Step 4-7 (the pattern again,
       with Seq Num Steps 5 or more) can be Off (Step 1-3 alone, of the pattern, before)
         - **Not compatible**: with Seq Pattern 4x4, Seq On Steps 4-7 Off silence Step 4-7 (and 12-15, ...); 127 (all On, the default) is the same

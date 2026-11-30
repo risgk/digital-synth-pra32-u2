@@ -44,14 +44,14 @@ end
 
 # The self-oscillation takes k below 0 by t * kappa / g, where
 # t = (controller value - 122) / 5, clamped to 0 .. 1; the level is about
-# 11.4 * sqrt(kappa): the leak of the band pass integrator takes out
-# h * A^2 / 64 for the amplitude A where the negative damping puts in g * |k|,
+# 22.8 * sqrt(kappa) (11.4 with the ceiling 4.0 before v3.25.0): the leak of the band pass
+# integrator takes out h * A^2 / 256 for the amplitude A where the negative damping puts in g * |k|,
 # h being the leak's step (0.5 at 48 kHz), and as both sit in the same
 # implicit equation, 1 / g holds the level across the cutoff. kappa is scaled
 # by 48000 / f_s, as h is
 #
 # A loud input weakens or stops the self-oscillation. The input also passes
-# through the leak of the band pass integrator, which grows as c^2 / 48 and
+# through the leak of the band pass integrator, which grows as c^2 / 192 and
 # damps the oscillation as well: with the oscillation A cos(w t) and an input
 # component B cos(v t) in the state, the cubic gives the oscillation the
 # damping (3 / 4) * A^3 + (3 / 2) * A * B^2, so the level falls to about
@@ -65,15 +65,20 @@ end
 # harmonic instead. As kappa alone sets both the level and the A_0 that the
 # input has to reach, a quieter self-oscillation is also stopped more easily
 #
-# 0.5 balances how much the self-oscillation stands out over the Osc while
+# 0.5 (with the ceiling 4.0; 1.0 now, see below) balances how much the self-oscillation stands out over the Osc while
 # playing against how readily the input stops it (0.4 before v3.8.0, when the
 # Osc output was 1 / 1.25 of the current one: the ratio of the two is kept);
 # of the Presets, Sync Lead, WT Pad, Fifth Lead, and PWM Lead stop it while
 # playing. Below the knee of soft_clip_output() (0.75), so that it leaves the
 # Filter as a clean sine (the Filter Drive, x 1 in the Presets, divides what
 # leaves the loop by its gain, so a Drive above 0 lowers it: see pra32-u2-filter.h)
-SELF_OSC_LEVEL = 0.5
-SELF_OSC_KAPPA = ((SELF_OSC_LEVEL / 11.4) ** 2) * (48000.0 / SAMPLING_RATE)
+#
+# 1.0 since v3.25.0, the ceiling of the leak being 8.0 (4.0 before): the same kappa (as 0.5 with 11.4
+# before), so that the self-oscillation has the same pitch and tone, twice as high in the loop as the
+# whole leak is, and comes out as before (see self_osc_output_level()); an input, the same against a
+# self-oscillation twice as high, stops it at about twice the level it did
+SELF_OSC_LEVEL = 1.0
+SELF_OSC_KAPPA = ((SELF_OSC_LEVEL / 22.8) ** 2) * (48000.0 / SAMPLING_RATE)
 
 # The leak of the band pass integrator gives the self-oscillation a 3rd
 # harmonic, which folds back to f_s - 3 * f_0 once 3 * f_0 is above f_s / 2
@@ -110,15 +115,23 @@ def self_osc_weight(controller_value)
   w.clamp(0.0, 1.0)
 end
 
-# Up to 122 the points (Resonance, dB) were set from the measured RMS of the Saw (Plain Poly,
+# Before v3.25.0, up to 122 the points (Resonance, dB) were set from the measured RMS of the Saw (Plain Poly,
 # Initial, and Saw Lead) against the Resonance: the harmonic near the cutoff that the
 # resonance brings up. From 123 the self-oscillation takes over, SELF_OSC_LEVEL * sqrt(t) in
-# the loop (0.22 at 123, 0.39 at 125, and 0.5 at 127), and the level is set so that it comes
-# out at SELF_OSC_OUTPUT_LEVELS (0.15 at 123, as the output level at 122, -2.8 dB, goes on to
-# -3.5 dB there, 0.25 at 125, and 0.3 at 127, with the output level going down with the
-# Resonance all the way, to -4.4 dB at 127): still louder with the Resonance, but by less, while
+# the loop (0.45 at 123, 0.77 at 125, and 1.0 at 127), and the level is set so that it comes
+# out at SELF_OSC_OUTPUT_LEVELS (0.15 at 123, as the output level at 122, -2.8 dB before v3.25.0, went on
+# to -3.5 dB there, 0.25 at 125, and 0.3 at 127, with the output level going down with the
+# Resonance all the way, to -4.4 dB at 127; -9.5 dB to -10.4 dB now, see above): still louder with the Resonance, but by less, while
 # how readily it holds against the input follows the level in the loop as before
-RESONANCE_LEVEL_POINTS = [[0, 0.0], [96, 0.0], [108, -1.3], [116, -2.5], [122, -2.8]]
+#
+# Since v3.25.0 (the ceiling of the leak 8.0), the level from 96 to 122 is a power of Q,
+#   (Q / Q_96)^-RESONANCE_LEVEL_EXPONENT,  i.e. -0.85 dB an octave of Q (0 dB at 96, -4.7 dB at 122),
+# set from the RMS that the resonance gains over the level of 96 (the same Saws, at the notes 36, 48, and
+# 60), which it follows within about 0.2 dB, so that the level is about as before, while the resonance
+# stands out more (the points [[96, 0.0], [108, -1.3], [116, -2.5], [122, -2.8]] before). The
+# self-oscillation comes out as before, so the input is about 6 dB lower from 123, its level in the loop
+# (and so the output level) being half as high against the self-oscillation as before
+RESONANCE_LEVEL_EXPONENT = 0.85 / (20.0 * Math.log10(2.0))  # 0.141
 SELF_OSC_OUTPUT_LEVELS = { 123 => 0.15, 124 => 0.21, 125 => 0.25, 126 => 0.28, 127 => 0.3 }
 
 def self_osc_output_level(controller_value)
@@ -131,10 +144,10 @@ def resonance_level_db(controller_value)
   r = controller_value.clamp(0, 127)
   if r >= 123
     20.0 * Math.log10(self_osc_output_level(r))
+  elsif r > RESONANCE_CURVE_START
+    -20.0 * RESONANCE_LEVEL_EXPONENT * Math.log10(resonance_k(RESONANCE_CURVE_START) / resonance_k(r))  # Q = 1 / k
   else
-    points = RESONANCE_LEVEL_POINTS
-    i = points.index { |point| point[0] >= r }
-    (i == 0) ? points[0][1] : points[i - 1][1] + ((points[i][1] - points[i - 1][1]) * (r - points[i - 1][0]) / (points[i][0] - points[i - 1][0]).to_f)
+    0.0
   end
 end
 

@@ -13,7 +13,7 @@
 static const uint8_t FILTER_CALC_SCALING_BITS = 3;
 static const int32_t FILTER_ONE               = (1 << 23) << FILTER_CALC_SCALING_BITS;
 
-static const uint8_t SOFT_CLIP_CEILING_BITS       = 2;  // Ceiling = 4.0
+static const uint8_t SOFT_CLIP_CEILING_BITS       = 3;  // Ceiling = 8.0 (4.0 before v3.25.0)
 static const uint8_t LOW_PASS_STATE_CEILING_BITS  = 4;  // Ceiling = 16.0
 
 // Clamp to -(2^CEILING_BITS) .. +(2^CEILING_BITS); a single instruction on the RP2350
@@ -30,7 +30,7 @@ static INLINE int32_t saturate_to_ceiling(int32_t value) {
 #endif
 }
 
-// Shift of the product c * c to c^2 / 16 in Q30, where c is in FILTER_ONE units
+// Shift of the product c * c to c^2 / 64 in Q30, where c is in FILTER_ONE units
 static const uint8_t SOFT_CLIP_SQUARED_SHIFT = ((23 + FILTER_CALC_SCALING_BITS) * 2) - FILTER_TABLE_FRACTION_BITS
                                              + (2 * SOFT_CLIP_CEILING_BITS);
 
@@ -45,15 +45,15 @@ static INLINE int32_t saturate_output(int32_t value) {
 #endif
 }
 
-// Cubic soft clipping with the ceiling at 4.0, written as a gain applied by a
+// Cubic soft clipping with the ceiling at 8.0, written as a gain applied by a
 // single multiplication (not the "gain prediction" of the KVR thread, which
 // puts a predicted gain into the zero-delay feedback equation)
-//   soft_clip(x) = gain(x) * c,  c = clamp(x, -4, +4),  gain(x) = 1 - c^2 / 48
+//   soft_clip(x) = gain(x) * c,  c = clamp(x, -8, +8),  gain(x) = 1 - c^2 / 192
 static INLINE int32_t soft_clip(int32_t value) {
   // Note: Without anti-aliasing (oversampling)
 
   int32_t clamped = saturate_to_ceiling<SOFT_CLIP_CEILING_BITS>(value);
-  // c^2 / 16 in Q30, at most 1.0
+  // c^2 / 64 in Q30, at most 1.0
   int32_t squared = multiply_shift_right(clamped, clamped, SOFT_CLIP_SQUARED_SHIFT);
   int32_t gain = (1 << FILTER_TABLE_FRACTION_BITS) - (squared / 3);
 
@@ -62,16 +62,20 @@ static INLINE int32_t soft_clip(int32_t value) {
 
 // Asymmetric soft clipping by a DC bias B: the clipper is shifted by B, its
 // output at no signal is subtracted, so that it still passes 0 through 0, and
-// its small-signal gain 1 - B^2 / 16 is made up for, so that the resonance and
-// the self-oscillation are kept (without it, B = 1/8 weakens and B = 1/4 stops
+// its small-signal gain 1 - B^2 / 64 is made up for, so that the resonance and
+// the self-oscillation are kept (without it, B = 1/4 weakens and B = 1/2 stops
 // the self-oscillation)
-//   soft_clip_biased(x) = (soft_clip(x + B) - soft_clip(B)) / (1 - B^2 / 16)
+//   soft_clip_biased(x) = (soft_clip(x + B) - soft_clip(B)) / (1 - B^2 / 64)
 // The 2nd order term adds even harmonics as the band pass state is driven,
 // i.e. at a high Resonance or near the cutoff, and also a DC that follows the
 // level, which the DC blocker on the output removes
-static const int32_t SOFT_CLIP_BIAS = FILTER_ONE >> 3;  // B = 1/8
+// The ceiling 8.0 and B = 1/4 (4.0 and 1/8 before v3.25.0): the clipper twice as wide, its shape the same,
+// so that the band pass state goes twice as high before the leak holds it down (the resonance of a loud
+// input, e.g. a bass, stands out more), and the self-oscillation, the same k, is twice as high in the loop,
+// with the same pitch and tone (taken back down on the output, see pra32-u2-generate-filter-table.rb)
+static const int32_t SOFT_CLIP_BIAS = FILTER_ONE >> 2;  // B = 1/4
 
-// B^2 / 16 in Q30, as in soft_clip()
+// B^2 / 64 in Q30, as in soft_clip()
 static const int32_t SOFT_CLIP_BIAS_SQUARED = (static_cast<int64_t>(SOFT_CLIP_BIAS) * SOFT_CLIP_BIAS) >> SOFT_CLIP_SQUARED_SHIFT;
 
 // soft_clip(B), with the same rounding as soft_clip()
@@ -79,7 +83,7 @@ static const int32_t SOFT_CLIP_BIAS_OUTPUT =
   (static_cast<int64_t>(SOFT_CLIP_BIAS) * ((1 << FILTER_TABLE_FRACTION_BITS) - (SOFT_CLIP_BIAS_SQUARED / 3)))
   >> FILTER_TABLE_FRACTION_BITS;
 
-// 1 / (1 - B^2 / 16), Q30
+// 1 / (1 - B^2 / 64), Q30
 static const int32_t SOFT_CLIP_BIAS_GAIN_COMP =
   (1LL << (FILTER_TABLE_FRACTION_BITS * 2)) / ((1 << FILTER_TABLE_FRACTION_BITS) - SOFT_CLIP_BIAS_SQUARED);
 
@@ -91,7 +95,7 @@ static INLINE int32_t soft_clip_biased(int32_t value) {
 // The leak of the band pass integrator (see PRA32_U2_Filter::process()):
 //   leak(y) = y - soft_clip_biased(y)
 // 0 with the slope 0 at y = 0, so that the leak is nothing at small levels;
-// its slope leak'(y) = 1 - (1 - c^2 / 16) / (1 - B^2 / 16), c being the
+// its slope leak'(y) = 1 - (1 - c^2 / 64) / (1 - B^2 / 64), c being the
 // clamped y + B, grows to 1 at the ceiling and stays there
 static INLINE int32_t band_pass_leak(int32_t value) {
   return value - soft_clip_biased(value);
@@ -507,7 +511,7 @@ public:
     // (the same as one fixed-point iteration of y = y_lin - h * leak(y) / a_0).
     // Its error shrinks by h * leak'(y) / a_0 per step, against squaring in
     // Newton's method: next to nothing where the curve is nearly straight, as
-    // leak'(y) grows as c^2 / 16, and at most a half past the ceiling, where
+    // leak'(y) grows as c^2 / 64, and at most a half past the ceiling, where
     // the step falls short and the next sample takes up the rest. In the
     // renders it is within -56 dB (RMS) of the exact root at a high Resonance,
     // and -39 dB self-oscillating (mostly as a slight phase difference).
