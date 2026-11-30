@@ -11,8 +11,13 @@
       and Sin at C4 to C7, which has next to no aliasing of its own, so that it shows what the Filter adds
     - Filter Cutoff 16, 64, 100, 120, and 127 (about 33 Hz, 520 Hz, 4.2 kHz, 13.3 kHz, and 19.9 kHz), Filter Resonance 0 and 120 (below the self-oscillation),
       and Filter Drive 0, 48, 96, and 120 (x 1, x 4, x 16, and x 32); Filter Mode LP, and HP and BP (Saw, Cutoff 100 and 127)
-    - The Osc alone (the Filter open: Cutoff 127, Resonance 0, Drive 0), C3 to C7: Saw, Pls, Sin, and Tri,
-      with Osc 1 Shape (Fold Gain) 0, 56, 64, 120, and 127 (x1, x4.5, x5, x8.5, and x9) and Osc 1 Morph 127 (the folded wave alone)
+    - The Osc alone (the Filter open: Cutoff 127, Resonance 0, Drive 0), C3 to C7: Saw; Sqr, and the Sync Square (Morph 127) at the ratios
+      2.0, 2.8, and 8.0; Pls, the Pulse 50% and 6% (Morph 0), and the 2nd Saw (Morph 127); Sin; Tri, with Osc 1 Shape (Fold Gain) 0, 56, 64, 120,
+      and 127 (x1, x4.5, x5, x8.5, and x9) and Osc 1 Morph 127 (the folded wave alone); and the 6 Wave Tables (Position 64).
+      Left out: the Multi Saw (detuned) and Sin with its modulation (the FM: what it folds back is a part of the sound, as in an FM synth),
+      which are not harmonic, as they are meant
+    - The self-oscillation (Resonance 124 and 127, Drive 0) at Cutoff 96 to 127, with no input to speak of (Sin at note 0, 8.2 Hz):
+      against the self-oscillation, out of its harmonics (+-24 bins) and above 50 Hz (a Drive would bring the input up to beat with it)
     - Distortion Drive 0, 48, 96, 120, and 127 (x 1, x 4, x 16, x 32, and x 39.2), with the Filter open (Cutoff 127, Resonance 0, Drive 0)
     - Left out: a note an octave or more above the cutoff with Resonance 120 (e.g. at Cutoff 16), which leaves the resonance ringing at the cutoff
       (not the aliasing)
@@ -32,10 +37,14 @@
 - v3.25.0 (v3.24.0 in parentheses)
 - In short, the aliasing is low enough in almost all cases: -55 dB or lower below 5 kHz (heard the most); the higher values are above 12 kHz
   at a high Cutoff with a high Resonance and Drive (hard to hear, and among the harmonics), the Osc's own (raised by the resonance), or against a very low output
-- The Osc alone: -67 dB or lower below 5 kHz at C3 to C7 (Saw and Pls; Sin and Tri, the folded too, -76 dB or lower)
+- The Osc alone: -57 dB or lower in both bands at C3 to C7, but Tri folded at a high note above 12 kHz (below)
+    - Below 5 kHz: Saw, Sqr, and Pls -63 dB or lower; the Sync Square -60 dB, and the Wave Tables -58 dB at the most (WT 5);
+      Sin and Tri, the folded too, -76 dB or lower
     - Tri folded: -76 dB or lower below 5 kHz with any Fold Gain; above 12 kHz, -79 dB or lower up to C4, and with the odd gains up to C6
       (a Triangle of the gain times the pitch), and more at a high note with a high Fold Gain, where the folded wave goes up to near 24 kHz
       (x8.5: C5 -63 dB, C6 -58 dB, and C7 -47 dB; x4.5: C6 -59 dB and C7 -53 dB; x9: C7 -47 dB)
+- The self-oscillation (Drive 0): its 3rd harmonic folding back is -88 dB or lower (12-24 kHz, Cutoff 108-113), the fade-out of it
+  from Cutoff 111 to 116 working as meant; from 116 up there is no self-oscillation (about -100 dBFS or lower: the values against it look high)
 - Filter Mode LP, below 5 kHz: -55 dB or lower almost everywhere, and -73 dB or lower at Cutoff 64
     - The Filter adds next to nothing by itself: Sin stays at -67 dB or lower with any Drive from Cutoff 64 up (a high Drive even lowers it a little)
     - About -57 dB near the cutoff (Cutoff 100, Resonance 120) at Drive 0 is the Osc's own aliasing, raised by the resonance
@@ -59,11 +68,18 @@
 
 
 
+
 ### Osc 1 alone (Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), 0-5 kHz
 
 | Wave | C3 | C4 | C5 | C6 | C7 |
 | :-- | --: | --: | --: | --: | --: |
 | Saw | -67 / -90 (-67) | -74 / -97 (-74) | -71 / -94 (-71) | -67 / -90 (-67) | -77 / -101 (-77) |
+| Sqr | -69 / -87 (-69) | -75 / -94 (-75) | -72 / -91 (-72) | -69 / -88 (-69) | -80 / -99 (-80) |
+| Sqr (Sync Square, ratio 2.0, Morph 127) | -66 / -84 (-66) | -72 / -90 (-72) | -71 / -90 (-71) | -67 / -86 (-67) | -73 / -92 (-73) |
+| Sqr (Sync Square, ratio 2.8, Morph 127) | -64 / -83 (-64) | -70 / -89 (-70) | -67 / -86 (-67) | -64 / -83 (-64) | -74 / -93 (-74) |
+| Sqr (Sync Square, ratio 8.0, Morph 127) | -60 / -79 (-60) | -67 / -86 (-67) | -60 / -79 (-60) | -70 / -90 (-70) | -69 / -89 (-69) |
+| Pls (Shape 64: Pulse 50%, Morph 0) | -69 / -87 (-69) | -75 / -94 (-75) | -72 / -91 (-72) | -69 / -88 (-69) | -80 / -99 (-80) |
+| Pls (Shape 8: Pulse 6%, Morph 0) | -63 / -88 (-63) | -69 / -94 (-69) | -66 / -91 (-66) | -65 / -91 (-65) | -70 / -96 (-70) |
 | Pls (Morph 127) | -67 / -84 (-67) | -73 / -91 (-73) | -70 / -88 (-70) | -67 / -84 (-67) | -77 / -95 (-77) |
 | Sin | -89 / -111 (-89) | -90 / -112 (-90) | -91 / -113 (-91) | -89 / -111 (-89) | -88 / -110 (-88) |
 | Tri | -86 / -110 (-86) | -81 / -105 (-81) | -86 / -110 (-86) | -87 / -111 (-87) | -86 / -110 (-86) |
@@ -71,12 +87,24 @@
 | Tri (Fold Gain x5, Morph 127) | -87 / -111 (-87) | -85 / -109 (-85) | -86 / -110 (-86) | -87 / -110 (-87) | -87 / -111 (-87) |
 | Tri (Fold Gain x8.5, Morph 127) | -86 / -109 (-86) | -85 / -109 (-85) | -84 / -107 (-84) | -84 / -108 (-84) | -76 / -98 (-76) |
 | Tri (Fold Gain x9, Morph 127) | -85 / -109 (-85) | -87 / -111 (-87) | -87 / -111 (-87) | -88 / -112 (-88) | -76 / -98 (-76) |
+| WT 0 (Position 64) | -62 / -85 (-62) | -68 / -91 (-68) | -66 / -89 (-66) | -64 / -87 (-64) | -69 / -92 (-69) |
+| WT 1 (Position 64) | -64 / -84 (-64) | -70 / -90 (-70) | -69 / -89 (-69) | -63 / -84 (-63) | -73 / -93 (-73) |
+| WT 2 (Position 64) | -63 / -83 (-63) | -70 / -89 (-70) | -67 / -86 (-67) | -64 / -83 (-64) | -72 / -92 (-72) |
+| WT 3 (Position 64) | -68 / -87 (-68) | -75 / -94 (-75) | -72 / -90 (-72) | -69 / -88 (-69) | -80 / -99 (-80) |
+| WT 4 (Position 64) | -60 / -79 (-60) | -67 / -86 (-67) | -60 / -79 (-60) | -70 / -90 (-70) | -69 / -89 (-69) |
+| WT 5 (Position 64) | -59 / -78 (-59) | -67 / -86 (-67) | -63 / -82 (-63) | -58 / -78 (-58) | -69 / -90 (-69) |
 
 ### Osc 1 alone (Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), 12-24 kHz
 
 | Wave | C3 | C4 | C5 | C6 | C7 |
 | :-- | --: | --: | --: | --: | --: |
 | Saw | -65 / -88 (-65) | -73 / -96 (-73) | -70 / -93 (-70) | -67 / -90 (-67) | -74 / -97 (-74) |
+| Sqr | -67 / -86 (-67) | -75 / -94 (-75) | -72 / -91 (-72) | -68 / -87 (-68) | -79 / -98 (-79) |
+| Sqr (Sync Square, ratio 2.0, Morph 127) | -64 / -83 (-64) | -72 / -90 (-72) | -68 / -87 (-68) | -65 / -84 (-65) | -68 / -87 (-68) |
+| Sqr (Sync Square, ratio 2.8, Morph 127) | -62 / -81 (-62) | -70 / -88 (-70) | -67 / -86 (-67) | -64 / -83 (-64) | -66 / -86 (-66) |
+| Sqr (Sync Square, ratio 8.0, Morph 127) | -59 / -77 (-59) | -65 / -84 (-65) | -61 / -80 (-61) | -62 / -82 (-62) | -69 / -89 (-69) |
+| Pls (Shape 64: Pulse 50%, Morph 0) | -67 / -86 (-67) | -75 / -94 (-75) | -72 / -91 (-72) | -68 / -87 (-68) | -79 / -98 (-79) |
+| Pls (Shape 8: Pulse 6%, Morph 0) | -61 / -86 (-61) | -68 / -93 (-68) | -65 / -90 (-65) | -62 / -88 (-62) | -66 / -92 (-66) |
 | Pls (Morph 127) | -65 / -82 (-65) | -73 / -90 (-73) | -70 / -87 (-70) | -67 / -84 (-67) | -73 / -91 (-73) |
 | Sin | -91 / -112 (-91) | -90 / -111 (-90) | -89 / -111 (-89) | -88 / -110 (-88) | -89 / -111 (-89) |
 | Tri | -80 / -104 (-80) | -81 / -105 (-81) | -84 / -107 (-84) | -84 / -108 (-84) | -86 / -109 (-86) |
@@ -84,6 +112,40 @@
 | Tri (Fold Gain x5, Morph 127) | -83 / -106 (-83) | -86 / -109 (-86) | -86 / -109 (-86) | -86 / -110 (-86) | -86 / -110 (-86) |
 | Tri (Fold Gain x8.5, Morph 127) | -84 / -108 (-84) | -82 / -106 (-82) | -63 / -87 (-63) | -58 / -81 (-58) | -47 / -70 (-47) |
 | Tri (Fold Gain x9, Morph 127) | -85 / -108 (-85) | -86 / -109 (-86) | -87 / -110 (-87) | -87 / -110 (-87) | -47 / -70 (-47) |
+| WT 0 (Position 64) | -60 / -83 (-60) | -67 / -90 (-67) | -64 / -87 (-64) | -62 / -85 (-62) | -64 / -87 (-64) |
+| WT 1 (Position 64) | -62 / -82 (-62) | -70 / -90 (-70) | -67 / -87 (-67) | -63 / -84 (-63) | -69 / -89 (-69) |
+| WT 2 (Position 64) | -62 / -81 (-62) | -70 / -89 (-70) | -66 / -85 (-66) | -63 / -82 (-63) | -72 / -92 (-72) |
+| WT 3 (Position 64) | -67 / -86 (-67) | -75 / -94 (-75) | -72 / -91 (-72) | -68 / -87 (-68) | -79 / -98 (-79) |
+| WT 4 (Position 64) | -59 / -77 (-59) | -65 / -84 (-65) | -61 / -80 (-61) | -62 / -82 (-62) | -69 / -89 (-69) |
+| WT 5 (Position 64) | -57 / -76 (-57) | -65 / -84 (-65) | -62 / -81 (-62) | -58 / -78 (-58) | -66 / -87 (-66) |
+
+### The self-oscillation (Filter Mode LP, no input to speak of, Drive 0), 0-5 kHz
+
+| Cutoff | Resonance 124 | Resonance 127 |
+| :-- | --: | --: |
+| 96 | -62 / -86 (-81) | -68 / -88 (-85) |
+| 104 | -94 / -118 (-88) | -98 / -119 (-92) |
+| 108 | -96 / -120 (-91) | -101 / -121 (-95) |
+| 111 | -97 / -120 (-91) | -101 / -121 (-95) |
+| 113 | -94 / -120 (-89) | -98 / -121 (-92) |
+| 116 | -20 / -118 (-20) | -20 / -118 (-20) |
+| 120 | -22 / -118 (-22) | -22 / -118 (-22) |
+| 124 | -21 / -118 (-21) | -21 / -118 (-21) |
+| 127 | -20 / -118 (-20) | -20 / -118 (-20) |
+
+### The self-oscillation (Filter Mode LP, no input to speak of, Drive 0), 12-24 kHz
+
+| Cutoff | Resonance 124 | Resonance 127 |
+| :-- | --: | --: |
+| 96 | -125 / -149 (-124) | -127 / -147 (-127) |
+| 104 | -120 / -143 (-118) | -121 / -141 (-121) |
+| 108 | -100 / -123 (-113) | -100 / -121 (-116) |
+| 111 | -103 / -126 (-109) | -103 / -124 (-113) |
+| 113 | -97 / -123 (-102) | -88 / -111 (-102) |
+| 116 | -28 / -125 (-28) | -28 / -125 (-28) |
+| 120 | -3 / -99 (-3) | -3 / -99 (-3) |
+| 124 | -5 / -101 (-5) | -5 / -101 (-5) |
+| 127 | -8 / -106 (-8) | -8 / -106 (-8) |
 
 ### Filter Mode LP, 0-5 kHz
 

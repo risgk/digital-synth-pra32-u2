@@ -21,8 +21,15 @@ DRY = -1
 
 # Sections: title, waves, Filter Modes, Cutoffs, Resonances, Filter Drives (columns), Distortion Drives (columns, if any)
 # The Osc alone (Filter Cutoff 127, Resonance 0, Drive 0), a column a note: name, Osc 1 Wave, Shape, Morph
+# (the Multi Saw, detuned, and Sin with its modulation, the FM, are left out: not harmonic, as they are meant)
 OSC_WAVES = [
     ("Saw", 0, 0, 0),
+    ("Sqr", 26, 0, 0),
+    ("Sqr (Sync Square, ratio 2.0, Morph 127)", 26, 64, 127),
+    ("Sqr (Sync Square, ratio 2.8, Morph 127)", 26, 80, 127),
+    ("Sqr (Sync Square, ratio 8.0, Morph 127)", 26, 127, 127),
+    ("Pls (Shape 64: Pulse 50%, Morph 0)", 127, 64, 0),
+    ("Pls (Shape 8: Pulse 6%, Morph 0)", 127, 8, 0),
     ("Pls (Morph 127)", 127, 0, 127),
     ("Sin", 77, 0, 0),
     ("Tri", 51, 0, 0),
@@ -30,7 +37,7 @@ OSC_WAVES = [
     ("Tri (Fold Gain x5, Morph 127)", 51, 64, 127),
     ("Tri (Fold Gain x8.5, Morph 127)", 51, 120, 127),
     ("Tri (Fold Gain x9, Morph 127)", 51, 127, 127),
-]
+] + [("WT %d (Position 64)" % i, 102, 64, m) for i, m in enumerate([0, 26, 51, 77, 102, 127])]
 OSC_NOTES = [48, 60, 72, 84, 96]
 NOTE_NAMES = {48: "C3", 60: "C4", 72: "C5", 84: "C6", 96: "C7"}
 
@@ -84,6 +91,40 @@ def measure(job):
         result.append((relative, relative + level))
     return result
 
+# The self-oscillation (Resonance 124 and 127) at the Cutoffs, with no input to speak of (Sin at note 0, 8.2 Hz, Key Track 0),
+# at Drive 0 (a Drive would bring the input up to beat with it): the inharmonic part against the self-oscillation, out of its
+# harmonics (+-24 bins, as the input beats with it) and above 50 Hz
+SELF_OSC_CUTOFFS = [96, 104, 108, 111, 113, 116, 120, 124, 127]
+SELF_OSC_RESONANCES = [124, 127]
+SELF_OSC_DRIVES = [0]
+
+def measure_self_osc(job):
+    render, wave, shape, morph, note, cutoff, resonance, drive, mode, distortion = job
+    raw = subprocess.run([render] + [str(v) for v in (wave, shape, morph, note, cutoff, resonance, drive, mode, distortion)],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype=np.float32).astype(np.float64)
+    n = np.arange(len(x)); t = 2 * np.pi * n / len(x)
+    window = 0.35875 - 0.48829 * np.cos(t) + 0.14128 * np.cos(2 * t) - 0.01168 * np.cos(3 * t)
+    power = np.abs(np.fft.rfft((x - x.mean()) * window)) ** 2
+    df = 48000 / len(x)
+    f = np.arange(len(power)) * df
+    power[f < 50] = 0.0
+    i = int(np.argmax(power))
+    a, b, g = np.log(power[i - 1] + 1e-300), np.log(power[i]), np.log(power[i + 1] + 1e-300)
+    fs = (i + 0.5 * (a - g) / (a - 2 * b + g)) * df
+    mask = f >= 50
+    for k in range(1, int(24000 // fs) + 1):
+        c = int(round(k * fs / df)); mask[max(0, c - 24):c + 25] = False
+    level = 10 * np.log10(power.sum() / (np.sum(window ** 2) * len(x) * 0.5) + 1e-30)
+    result = []
+    for lo, hi in BANDS:
+        relative = 10 * np.log10(power[mask & (f >= lo) & (f < hi)].sum() / power.sum() + 1e-30)
+        result.append((relative, relative + level))
+    return result
+
+def measure_any(job):
+    return measure_self_osc(job[1]) if job[0] else measure(job[1])
+
 def skipped(note, cutoff, resonance):
     # A note far above the cutoff (about an octave or more) with a high Resonance leaves the resonance ringing at the cutoff
     # (not the aliasing, and not harmonic): left out
@@ -98,9 +139,12 @@ def jobs_of(render, section):
 
 def run(render):
     keyed = [kj for section in SECTIONS for kj in jobs_of(render, section)]
-    keyed += [(("Osc", name, n), (render, w, s, m, n, 127, 0, 0, 0, DRY)) for (name, w, s, m) in OSC_WAVES for n in OSC_NOTES]
+    keyed = [(key, (False, job)) for key, job in keyed]
+    keyed += [(("Osc", name, n), (False, (render, w, s, m, n, 127, 0, 0, 0, DRY))) for (name, w, s, m) in OSC_WAVES for n in OSC_NOTES]
+    keyed += [(("Self-osc", c, r, d), (True, (render, 77, 0, 0, 0, c, r, d, 0, DRY)))
+              for c, r, d in itertools.product(SELF_OSC_CUTOFFS, SELF_OSC_RESONANCES, SELF_OSC_DRIVES)]
     with ProcessPoolExecutor() as ex:
-        results = list(ex.map(measure, [job for _, job in keyed], chunksize=4))
+        results = list(ex.map(measure_any, [job for _, job in keyed], chunksize=4))
     table = {}
     for (key, _), values in zip(keyed, results):
         worst = table.get(key, [(-999.0, -999.0)] * len(BANDS))
@@ -123,6 +167,12 @@ def main():
         print("| :-- | " + " | ".join("--:" for _ in OSC_NOTES) + " |")
         for (name, *_) in OSC_WAVES:
             print("| %s | " % name + " | ".join(cell(table, other, ("Osc", name, n), band) for n in OSC_NOTES) + " |")
+    for band, (lo, hi) in enumerate(BANDS):
+        print("\n### The self-oscillation (Filter Mode LP, no input to speak of, Drive 0), %g-%g kHz\n" % (lo / 1000, hi / 1000))
+        print("| Cutoff | " + " | ".join("Resonance %d" % r for r in SELF_OSC_RESONANCES) + " |")
+        print("| :-- | " + " | ".join("--:" for _ in SELF_OSC_RESONANCES) + " |")
+        for c in SELF_OSC_CUTOFFS:
+            print("| %d | " % c + " | ".join(cell(table, other, ("Self-osc", c, r, 0), band) for r in SELF_OSC_RESONANCES) + " |")
     for section in SECTIONS:
         title, waves, modes, cutoffs, resonances, drives, distortions = section
         for band, (lo, hi) in enumerate(BANDS):
