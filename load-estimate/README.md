@@ -72,33 +72,33 @@ The load of each module is the average of core 0 / core 1 (`--modules`), in "Pol
 "Synth" is the rest of the synth (the voices, the parameters, and the mixing), "Sketch" is `loop()` and `loop1()` (MIDI and the panel),
 and "Other" is the rest (e.g. Debug Print).
 
-#### v3.24.0
+#### v3.25.0
 
 | Case (core 0 / core 1, max) | PRA32-U2 | PRA32-U2/M/P | PRA32-U2 (Lite) | PRA32-U2/M (Lite) |
 | :-- | --: | --: | --: | --: |
-| #0 Synth Pad, 4 notes | 64% / 62% | 68% / 65% | 72% / 1% | 87% / 1% |
-| Poly: #5 Sync Lead (Osc 1 Wave Sqr) in Poly with Delay Mode Rev, 4 notes | 76% / 72% | 80% / 75% | 74% / 1% | 87% / 1% |
-| Poly, with Note On and Off of another note by UART MIDI (Running Status) and USB MIDI | 78% / 72% | 81% / 75% | 75% / 1% | 89% / 1% |
-| Poly, with Program Change #0 (Poly itself) back to back by UART MIDI (Running Status) and USB MIDI | 80% / 72% | 83% / 75% | 78% / 1% | 90% / 1% |
-| Poly, with Program Change by CC #112 (#0) back to back by UART MIDI (Running Status) and USB MIDI | 80% / 72% | 83% / 75% | 77% / 1% | 90% / 1% |
-| Poly, with Program Change #0 and #16 by turns, each with Note On and Off right after it, by UART MIDI and USB MIDI | 83% / 72% | 82% / 76% | 80% / 1% | 90% / 1% |
-| 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes | - | 78% / 75% | - | 86% / 1% |
-| 4 Synths, with Note On and Off of another note by MIDI Channel 16 by UART MIDI (Running Status) and USB MIDI | - | 82% / 76% | - | 90% / 1% |
-| 4 Synths, with Program Change #0 (4 Synths itself) by MIDI Channel 16 back to back by UART MIDI (Running Status) and USB MIDI | - | 82% / 75% | - | 89% / 1% |
-| 4 Synths, with Program Change by CC #112 (#0) by MIDI Channel 16 back to back by UART MIDI (Running Status) and USB MIDI | - | 82% / 75% | - | 89% / 1% |
-| 4 Synths, with Program Change #0 and #16 by MIDI Channel 16 by turns, each with Note On and Off right after it, by UART MIDI and USB MIDI | - | 87% / 76% | - | 91% / 1% |
+| #0 Synth Pad, 4 notes | 68% / 65% | 73% / 69% | 72% / 1% | 87% / 1% |
+| Poly: #5 Sync Lead (Osc 1 Wave Sqr) in Poly with Delay Mode Rev, 4 notes | 79% / 75% | 83% / 78% | 74% / 1% | 88% / 1% |
+| Poly, with Note On and Off of another note by UART MIDI (Running Status) and USB MIDI | 80% / 75% | 85% / 79% | 75% / 1% | 89% / 1% |
+| Poly, with Program Change #0 (Poly itself) back to back by UART MIDI (Running Status) and USB MIDI | 82% / 75% | 87% / 78% | 78% / 1% | 90% / 1% |
+| Poly, with Program Change by CC #112 (#0) back to back by UART MIDI (Running Status) and USB MIDI | 82% / 75% | 86% / 78% | 77% / 1% | 90% / 1% |
+| Poly, with Program Change #0 and #16 by turns, each with Note On and Off right after it, by UART MIDI and USB MIDI | 86% / 75% | 87% / 79% | 80% / 1% | 90% / 1% |
+| 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes | - | 82% / 80% | - | 86% / 1% |
+| 4 Synths, with Note On and Off of another note by MIDI Channel 16 by UART MIDI (Running Status) and USB MIDI | - | 86% / 80% | - | 90% / 1% |
+| 4 Synths, with Program Change #0 (4 Synths itself) by MIDI Channel 16 back to back by UART MIDI (Running Status) and USB MIDI | - | 87% / 80% | - | 89% / 1% |
+| 4 Synths, with Program Change by CC #112 (#0) by MIDI Channel 16 back to back by UART MIDI (Running Status) and USB MIDI | - | 86% / 80% | - | 90% / 1% |
+| 4 Synths, with Program Change #0 and #16 by MIDI Channel 16 by turns, each with Note On and Off right after it, by UART MIDI and USB MIDI | - | 91% / 80% | - | 92% / 1% |
 
 ⚠: over 100% (1333 us), △: over 95%
 
 | Module (core 0 / core 1, avg) | PRA32-U2, Poly | PRA32-U2/M/P, 4 Synths |
 | :-- | --: | --: |
 | Osc | 38.5% / 22.5% | 31.6% / 31.5% |
-| Synth | 10.3% / 17.9% | 5.3% / 13.5% |
-| Filter | 14.5% / 6.9% | 12.1% / 12.1% |
-| Sketch | 3.8% / 5.9% | 9.0% / 6.9% |
+| Filter | 19.0% / 10.2% | 16.2% / 16.2% |
+| Synth | 8.4% / 17.6% | 5.3% / 13.5% |
+| Sketch | 3.8% / 5.7% | 9.0% / 6.9% |
 | DelayFx | 0.0% / 8.5% | 8.5% / 0.0% |
-| OutputCompressor | 0.0% / 4.3% | 4.2% / 0.0% |
 | ChorusFx | 0.0% / 4.3% | 0.0% / 4.3% |
+| OutputCompressor | 0.0% / 4.3% | 4.2% / 0.0% |
 | LFO | 3.4% / 0.0% | 2.1% / 1.8% |
 | Amp | 2.2% / 1.1% | 2.1% / 2.1% |
 | EG | 1.6% / 0.0% | 0.7% / 0.7% |
@@ -109,7 +109,9 @@ and "Other" is the rest (e.g. Debug Print).
 
 | RAM (global variables) | PRA32-U2 | PRA32-U2/M | PRA32-U2/P | PRA32-U2/M/P | PRA32-U2 (Lite) | PRA32-U2/M (Lite) |
 | :-- | --: | --: | --: | --: | --: | --: |
-| | 390376 (74%) | 484672 (92%) | 411396 (78%) | 506588 (96%) | 345432 (65%) | 420260 (80%) |
+| | 391624 (74%) | 487456 (92%) | 412708 (78%) | 509436 (97%) | 345792 (65%) | 421324 (80%) |
+
+On the device on the way to v3.25.0 (d54965ea, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes, 1109 us (83%; `min(loop)` 1071 us; `max(audio)` 1082 us; `underruns` 0), against the estimate (82% / 80%)
 
 On the device on the way to v3.24.0 (4ef73b97, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes, 1034 us (78%; `min(loop)` 1004 us; `max(audio)` 1013 us; `underruns` 0), against the estimate (78% / 75%)
 

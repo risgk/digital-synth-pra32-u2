@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.25.0 (2026-??-??):
+- v3.25.0 (2026-11-30):
     - **Filter: the resonance of a loud input stands out more** (e.g. a bass at a high Resonance, less squashed): the leak of
       the band pass integrator (the soft clip that holds the resonance down) twice as wide, the ceiling 8.0 and the bias 1/4
       (4.0 and 1/8 before), the same shape
