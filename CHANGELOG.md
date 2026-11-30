@@ -14,7 +14,8 @@
           quieter (-0.7 dB at 120 and -2.7 dB at 122), as the 2 dB more taken there
         - The output soft-clipped (linear up to 0.75, a knee to 1.0 at 1.25; a hard clip at 1.0 before), as the resonance of a
           loud input with many partials near the cutoff reaches past 1.0 (e.g. a chord of #17 M Saw Pad, or of #19 Plain Poly
-          with Osc 1 Shape and Morph up, at the Resonance 108-118), which the hard clip broke up; the Presets the same
+          with Osc 1 Shape and Morph up, at the Resonance 108-118), which the hard clip broke up; the Presets the same; the Lite
+          versions keep the hard clip (`PRA32_U2_DISABLE_FILTER_DRIVE`, for the load)
     - **Filter Drive saturates the low pass**: the low pass integrator leaks too, by the same soft clip with a bias that grows with
       the Drive, so that a higher Drive adds more and more of the 3rd harmonic from about 24, and of the 2nd (about as much as the
       3rd from 48; next to nothing at 0, e.g. the Presets: within 0.02 dB), as the Drive of an analog filter (and the nonlinear

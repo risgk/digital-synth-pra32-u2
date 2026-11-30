@@ -51,6 +51,20 @@ static INLINE int32_t saturate_to_ceiling(int32_t value) {
 static const uint8_t SOFT_CLIP_SQUARED_SHIFT = ((23 + FILTER_CALC_SCALING_BITS) * 2) - FILTER_TABLE_FRACTION_BITS
                                              + (2 * SOFT_CLIP_CEILING_BITS);
 
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+// Clamp to +-1.0 (1 << 23) of the output (the Lite versions, see PRA32_U2_Filter::process()); a single instruction
+// on the RP2350
+static INLINE int32_t saturate_output(int32_t value) {
+#if defined(__ARM_FEATURE_SAT)
+  int32_t result;
+  __asm ("ssat %0, %1, %2" : "=r" (result) : "I" (24), "r" (value));
+  return result;
+#else
+  return clamp(value, -(1 << 23), (1 << 23) - 1);
+#endif
+}
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+
 // Cubic soft clipping with the ceiling at 8.0, written as a gain applied by a
 // single multiplication (not the "gain prediction" of the KVR thread, which
 // puts a predicted gain into the zero-delay feedback equation)
@@ -593,9 +607,16 @@ public:
     } else {
       leak_step_over_a_0 = multiply_shift_right(FILTER_LEAK_STEP, m_one_over_a_0, FILTER_TABLE_FRACTION_BITS);
     }
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    // The Lite versions: the bias as at the Drive 0, a constant, for the load
+    int32_t band_pass = band_pass_lin - multiply_shift_right(low_pass_leak(band_pass_lin, SOFT_CLIP_BIAS, SOFT_CLIP_BIAS_OUTPUT,
+                                                                           SOFT_CLIP_BIAS_GAIN_COMP),
+                                                             leak_step_over_a_0, FILTER_TABLE_FRACTION_BITS);
+#else
     int32_t band_pass = band_pass_lin - multiply_shift_right(low_pass_leak(band_pass_lin, m_band_pass_bias, m_band_pass_bias_output,
                                                                            m_band_pass_bias_gain_comp),
                                                              leak_step_over_a_0, FILTER_TABLE_FRACTION_BITS);
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
 
     // The low pass integrator leaks as well, by the same curve at the same rate, so that the Filter Drive
     // (which scales what goes into the loop) drives the low pass into it too: a saturation of the low pass,
@@ -639,7 +660,12 @@ public:
     // (a hard clip at +-1.0 before): with the leak twice as wide, the resonance of a loud input with many partials
     // near the cutoff (e.g. a chord of #17 M Saw Pad at the Resonance 108-118) reaches past 1.0, which a hard clip
     // broke up; the Oscs stay below 0.75 (e.g. the Presets come out exactly as before)
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    // The Lite versions: the hard clip at +-1.0 (a single instruction), for the load
+    return saturate_output(multiply_shift_right(y_0, m_output_gain, 16 + FILTER_CALC_SCALING_BITS));
+#else
     return soft_clip_output(multiply_shift_right(y_0, m_output_gain, 16 + FILTER_CALC_SCALING_BITS));
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
   }
 
 private:

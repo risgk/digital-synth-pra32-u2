@@ -184,7 +184,7 @@
 ## 改造サンプル
 
 - "customization-examples" フォルダーのファイルです。それぞれがスケッチで、"Digital-Synth-PRA32-U2.ino" (PRA32-U2/M では "Digital-Synth-PRA32-U2-M.ino") の代わりに使います
-- **Digital Synth PRA32-U2 (Lite)** と **Digital Synth PRA32-U2/M (Lite)**: Saw、Sqr、Tri、WT で Osc 1 Shape と Morph が効かず、Distortion FX は入力をそのまま通し (Dst は Cho と同じ)、Delay Mode の Rev は Stereo Delay (Ste) になり、Filter Drive は常に 0 (x 1.0) になる代わりに、シンセを 1 つのコア (コア 0) で処理します
+- **Digital Synth PRA32-U2 (Lite)** と **Digital Synth PRA32-U2/M (Lite)**: Saw、Sqr、Tri、WT で Osc 1 Shape と Morph が効かず、Distortion FX は入力をそのまま通し (Dst は Cho と同じ)、Delay Mode の Rev は Stereo Delay (Ste) になり、Filter Drive は常に 0 (x 1.0) でフィルター出力はハードクリップになる (M Saw Pad のように倍音の多い大きな和音は、Resonance 80 くらいから割れることがあります) 代わりに、シンセを 1 つのコア (コア 0) で処理します
     - "...Lite-Core-0-Only.txt": 通常のスケッチと同じく、MIDI (USB MIDI と UART MIDI)、パネル、デバッグプリントがあります。コア 1 はパネルの更新とデバッグプリントだけを行います
     - "...Lite-Core-1-Only.txt": シンセと音声出力だけで、MIDI、パネル、デバッグプリントはありません (このままでは音が出ません)。`loop()` の `// TODO` に自分のコードを書いて、シンセを鳴らすための雛形です
     - PRA32-U2/M (Lite): 4 つのシンセとも重い音色 (#18 FM Piano など) だと、負荷が限界に近くなります (実機で約 89%、Program Change の連打でも 100% 未満 (推定で最大 93%))
