@@ -4,6 +4,8 @@
     - Fixes: Voice Mode Mon and Lgt: a note on again (e.g. by two keyboards) was in the notes on twice, so that its first note off
       went to the note under it while it was still on (e.g. 45, 57, and 45 again: back to 57 at the first note off of 45); now it
       comes back on the top once, and is turned off by as many note offs, as with Poly (Lgt: no retrigger by it, as legato)
+    - Add PRA32-U2 Aliasing Measurement ("aliasing-measurement" folder), which measures the aliasing of the Filter and the Distortion FX
+      with PRA32-U2 Native, and keeps the latest measurement (v3.25.0, with v3.24.0 to compare)
     - Tested with Arduino-Pico version 6.4.0
 - v3.25.0 (2026-11-30):
     - **Filter: the resonance of a loud input stands out more** (e.g. a bass at a high Resonance, less squashed),
