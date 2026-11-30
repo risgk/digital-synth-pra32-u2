@@ -53,6 +53,7 @@
         - Shown: the gain, not as lowered (e.g. "1.0" at 0, "5.0" at 64, and "9.0" at 127)
     - Sine Wave (Frequency Modulation or Phase Modulation): Modulation Depth, up to 4 periods of the phase at 127
         - Shown: the depth in periods (e.g. ".50" at 16, "2.0" at 64, and "4.0" at 127)
+        - Not band-limited: what the modulation folds back at a high depth, ratio, or pitch is a part of the sound, as in an FM synth (by design)
     - Wave Tables with Constraints: Position
         - Shown: 0-126, and "128" at 127
     - Pulse Wave (= 1st Saw + Phase Shifted 2nd Saw): Pulse Width, or 2nd Saw Phase, value / 128
