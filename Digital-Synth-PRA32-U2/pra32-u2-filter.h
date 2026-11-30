@@ -16,6 +16,12 @@ static const int32_t FILTER_ONE               = (1 << 23) << FILTER_CALC_SCALING
 static const uint8_t SOFT_CLIP_CEILING_BITS       = 3;  // Ceiling = 8.0 (4.0 before v3.25.0)
 static const uint8_t LOW_PASS_STATE_CEILING_BITS  = 4;  // Ceiling = 16.0
 
+// The step of the leak of the low pass integrator: g, in proportion to the cutoff as what the integrator takes in
+// (g * band_pass), so that the saturation does not change with the cutoff; at most LOW_PASS_LEAK_STEP_MAX (0.5, as
+// the band pass at 48 kHz), and faded out by the weight of the self-oscillation at a high cutoff (from f_s / 6 to
+// f_s / 4.8), where its 3rd harmonic would fold back (see update_coefs())
+static const int32_t LOW_PASS_LEAK_STEP_MAX = 1 << (FILTER_G_FRACTION_BITS - 1);
+
 // Clamp to -(2^CEILING_BITS) .. +(2^CEILING_BITS); a single instruction on the RP2350
 template <uint8_t CEILING_BITS>
 static INLINE int32_t saturate_to_ceiling(int32_t value) {
@@ -101,6 +107,13 @@ static INLINE int32_t band_pass_leak(int32_t value) {
   return value - soft_clip_biased(value);
 }
 
+// The leak of the low pass integrator (see PRA32_U2_Filter::process()), without the bias (symmetric: the band
+// pass gives the even harmonics), so that it adds only odd harmonics, mostly the 3rd, and next to nothing at the
+// Drive 0:  leak(y) = y - soft_clip(y)
+static INLINE int32_t low_pass_leak(int32_t value) {
+  return value - soft_clip(value);
+}
+
 // The band pass integrator leaks at LEAK_RATE * leak(y) on top of what it
 // integrates, y being the band pass. In continuous time,
 //   dy/dt = w_c * high_pass - LEAK_RATE * (y - soft_clip_biased(y))
@@ -115,6 +128,9 @@ static INLINE int32_t band_pass_leak(int32_t value) {
 static const int64_t FILTER_LEAK_RATE = 48000;
 static_assert(SAMPLING_RATE >= 24000, "the leak's step must be at most 1.0 (Q30)");
 static const int32_t FILTER_LEAK_STEP = (FILTER_LEAK_RATE << (FILTER_TABLE_FRACTION_BITS - 1)) / SAMPLING_RATE;
+
+// 1 / h in Q16 (2.0 at 48 kHz), for the kappa that makes up for the leak of the low pass (see update_coefs())
+static const int32_t LOW_PASS_LEAK_OVER_H_Q16 = static_cast<int32_t>((1LL << (16 + FILTER_TABLE_FRACTION_BITS)) / FILTER_LEAK_STEP);
 
 // Linear interpolation between the coefficients of two adjacent controller
 // values; controller_value_q16 is the controller value scaled by 65536, and is
@@ -170,6 +186,7 @@ class PRA32_U2_Filter {
   int32_t m_g_slope;                   // Per-sample steps of the coefficients toward the last computed ones
   int32_t m_one_over_a_0_slope;
   int32_t m_g_plus_k_over_a_0_slope;
+  int32_t m_low_pass_leak_step;        // The step of the leak of the low pass integrator, Q26 (see LOW_PASS_LEAK_STEP_MAX)
   int32_t m_g_last;                    // The coefficients computed at the last update
   int32_t m_one_over_a_0_last;
   int32_t m_g_plus_k_over_a_0_last;
@@ -225,6 +242,7 @@ public:
   , m_g_slope()
   , m_one_over_a_0_slope()
   , m_g_plus_k_over_a_0_slope()
+  , m_low_pass_leak_step()
   , m_g_last()
   , m_one_over_a_0_last()
   , m_g_plus_k_over_a_0_last()
@@ -312,7 +330,11 @@ public:
   }
 
   INLINE void set_drive(uint8_t controller_value) {
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    static_cast<void>(controller_value);  // The Drive at 0 (x 1.0) always, without the leak of the low pass (see process())
+#else
     m_drive_target = controller_value;
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
   }
 
   INLINE int8_t get_cutoff_mod_amt(uint8_t controller_value) {
@@ -485,7 +507,11 @@ public:
     // (the input held within +-0.8 first, far above what an Osc puts out, so that 39.2 times it
     // stays within the headroom of 32)
     const int32_t input_held = clamp(audio_input_int24, -6710886, 6710886);  // 0.8 * 2^23
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    int32_t x_0 = input_held << FILTER_CALC_SCALING_BITS;
+#else
     int32_t x_0 = multiply_shift_right(input_held, m_drive_gain, 16 - FILTER_CALC_SCALING_BITS);
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
 
     // Ramp the coefficients toward the ones computed at the last update
     m_g                 += m_g_slope;
@@ -534,10 +560,22 @@ public:
     }
     int32_t band_pass = band_pass_lin - multiply_shift_right(band_pass_leak(band_pass_lin), leak_step_over_a_0, FILTER_TABLE_FRACTION_BITS);
 
+    // The low pass integrator leaks as well, by the same curve at the same rate, so that the Filter Drive
+    // (which scales what goes into the loop) drives the low pass into it too: a saturation of the low pass,
+    // more and more of it as the Drive goes up, and next to nothing at the Drive 0 (the leak is 0 with the slope
+    // 0 at 0, and about -60 dB of the 3rd harmonic at the full level of an Osc). As the band pass, one chord step
+    // from the linear output, which is explicit here (s_2 + g * band_pass), taken off before the state is
+    // updated; within the integrator, so that what it adds (mostly the 3rd harmonic of the low pass, which the
+    // cutoff has already rounded off) comes out integrated, i.e. rolled off by the cutoff again, which keeps the
+    // aliasing low (see the Block Diagrams). Not in the Lite versions (PRA32_U2_DISABLE_FILTER_DRIVE), for the load
+    int32_t low_pass = s_2 + multiply_shift_right(m_g, band_pass, FILTER_G_FRACTION_BITS);
+#if !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    low_pass -= multiply_shift_right(low_pass_leak(low_pass), m_low_pass_leak_step, FILTER_G_FRACTION_BITS);
+#endif  // !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+
     // Two trapezoidal integrators in series: each new state is twice the
     // output less the old state, s_1 + 2 * (g * high_pass - h * leak) and
-    // s_2 + 2 * g * band_pass, the leak taken as the chord step took it
-    int32_t low_pass = s_2 + multiply_shift_right(m_g, band_pass, FILTER_G_FRACTION_BITS);
+    // s_2 + 2 * (g * band_pass - h * leak), the leaks taken as the chord steps took them
     m_s_1 = band_pass + band_pass - s_1;
     m_s_2 = low_pass  + low_pass  - s_2;
 
@@ -627,6 +665,15 @@ private:
     int32_t self_osc_t_times_5 = clamp(resonance - SELF_OSC_START_Q16, 0, SELF_OSC_RANGE_Q16);
     int32_t self_osc_k = multiply_shift_right(self_osc_h, self_osc_t_times_5,
                                               16 + FILTER_TABLE_FRACTION_BITS - FILTER_G_FRACTION_BITS);  // Q26
+
+#if !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+    // The step of the leak of the low pass integrator (see LOW_PASS_LEAK_STEP_MAX), taken at once (not ramped).
+    // It takes out of the self-oscillation as the leak of the band pass does at h, the two states running at about
+    // the same amplitude, so kappa is raised by 1 + step / h, so that the level holds as without it
+    m_low_pass_leak_step = multiply_shift_right(minimum(g, LOW_PASS_LEAK_STEP_MAX), self_osc_weight, FILTER_TABLE_FRACTION_BITS);
+    self_osc_k += multiply_shift_right(self_osc_k, multiply_shift_right(m_low_pass_leak_step, LOW_PASS_LEAK_OVER_H_Q16, 16),
+                                       FILTER_G_FRACTION_BITS);
+#endif  // !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
     k -= minimum(self_osc_k, SELF_OSC_K_FLOOR_Q26) << (FILTER_TABLE_FRACTION_BITS - FILTER_G_FRACTION_BITS);
 
     int32_t g_plus_k = g + (k >> (FILTER_TABLE_FRACTION_BITS - FILTER_G_FRACTION_BITS));
