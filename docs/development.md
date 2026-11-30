@@ -152,7 +152,9 @@ Basically, a release goes as follows:
    and the Version and the Date of "docs/midi-implementation-chart.md", all of them at every release
    (the other documents have no version or date)
 4. Estimate the load with `sh load-estimate/pra32-u2-load-estimate.sh` (it takes the version from "Digital-Synth-PRA32-U2.ino"),
-   and replace the tables in [PRA32-U2 Load Estimate](../load-estimate/README.md) with those printed
+   and replace the tables in [PRA32-U2 Load Estimate](../load-estimate/README.md) with those printed;
+   if the sound of the Osc, the Filter, or the Distortion FX changed, also measure the aliasing with `sh aliasing-measurement/pra32-u2-aliasing-measurement.sh`
+   and the worktree of the last release, and replace the tables (and the results) in [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md)
 5. Commit them all as "vX.Y.Z"
 6. Run "PRA32-U2 Build" on develop with `commit_package` only, for the UF2 files and PRA32-U2 Web
    (`load_estimate` is for an estimate without arduino-cli at hand: the tables are in the summary of the run, and they are committed by hand)
