@@ -18,7 +18,9 @@
       which are not harmonic, as they are meant
     - The self-oscillation (Resonance 124 and 127, Drive 0) at Cutoff 96 to 127, with no input to speak of (Sin at note 0, 8.2 Hz):
       against the self-oscillation, out of its harmonics (+-24 bins) and above 50 Hz (a Drive would bring the input up to beat with it)
-    - Distortion Drive 0, 48, 96, 120, and 127 (x 1, x 4, x 16, x 32, and x 39.2), with the Filter open (Cutoff 127, Resonance 0, Drive 0)
+    - Distortion Drive 0, 48, 96, 120, and 127 (x 1, x 4, x 16, x 32, and x 39.2), after the Filter at Cutoff 127 and 100, Resonance 0 and 120 (Drive 0)
+    - Loud notes (Saw, and Pls Morph 127, about 6 dB louder) at C1 to C3 with a high Resonance (100 and 120) at Cutoff 64, 88, and 100 (Drive 0),
+      into the output clip of the Filter, against the Lite versions (built with `PRA32_U2_DISABLE_FILTER_DRIVE`: the hard clip on the output)
     - Left out: a note an octave or more above the cutoff with Resonance 120 (e.g. at Cutoff 16), which leaves the resonance ringing at the cutoff
       (not the aliasing)
 - "pra32-u2-aliasing-measurement.sh" builds them into "build" here, and measures; with the directory of another version
@@ -36,7 +38,8 @@
 
 - v3.25.0 (v3.24.0 in parentheses)
 - In short, the aliasing is low enough in almost all cases: -55 dB or lower below 5 kHz (heard the most); the higher values are above 12 kHz
-  at a high Cutoff with a high Resonance and Drive (hard to hear, and among the harmonics), the Osc's own (raised by the resonance), or against a very low output
+  at a high Cutoff with a high Resonance and Drive (hard to hear, and among the harmonics), the Osc's own (raised by the resonance), or against a very low output;
+  the exception is a high Resonance at Cutoff 127 into a high Distortion Drive (-34 dB below 5 kHz, as v3.24.0)
 - The Osc alone: -57 dB or lower in both bands at C3 to C7, but Tri folded at a high note above 12 kHz (below)
     - Below 5 kHz: Saw, Sqr, and Pls -63 dB or lower; the Sync Square -60 dB, and the Wave Tables -58 dB at the most (WT 5);
       Sin and Tri, the folded too, -76 dB or lower
@@ -60,14 +63,54 @@
 - Filter Mode HP and BP: about the same as LP, and as v3.24.0 or lower (a little higher in places), except at Cutoff 127 with Resonance 120 and Drive 96 (BP below 5 kHz: -56 dB, v3.24.0 -66 dB);
   the most below 5 kHz, BP at Cutoff 127 with Resonance 120 and Drive 120: -41 dB (-74 dBFS; v3.24.0 -42 dB)
     - HP leaves the Osc's own aliasing near 24 kHz as it is (Saw at Cutoff 127: -12 dB in 12-24 kHz, -70 dBFS, the same with any Drive and in v3.24.0)
+- Loud notes into the output clip: about the same as the Lite versions (within 1 dB below 5 kHz): a single note at Drive 0 does not go far
+  into the output clip, which is for a loud input with many partials near the cutoff (e.g. a chord of M Saw Pad at a high Resonance)
 - Distortion FX (ADAA, the same as v3.24.0): Sin -85 dB or lower below 5 kHz with any Distortion Drive (-59 dB in 12-24 kHz at 127);
   Saw -67 dB up to 96, and -52 dB at 127 (-71 dBFS)
+    - After a high Resonance: at Cutoff 100 (4.2 kHz) about as without the Distortion below 5 kHz (-56 dB at the most), and up to -35 dB
+      above 12 kHz from 96; at Cutoff 127 (19.9 kHz), its peak near the top driven into the Distortion folds back the most, -34 dB below 5 kHz
+      at 120 to 127 (-54 dBFS; v3.24.0 -33 dB): a resonance at the top and a high Distortion Drive together are best avoided
 - The ceiling 8.0 against 4.0 (v3.25.0 with the ceiling and the bias of before, the other changes kept, measured once): with 4.0, Cutoff 127,
   Resonance 120, and Drive 96 come back to -42 dB (12-24 kHz) and BP to -66 dB (below 5 kHz), but Drive 120 at Cutoff 100 goes up a lot below 5 kHz
   (Saw -32 dB, Sin -59 dB, and HP and BP -26 and -25 dB, against -61, -81, -48, and -53 dB with 8.0): the Drive up to x 32 keeps the aliasing low with 8.0
 
 
 
+
+
+### Loud notes into the output clip of the Filter (Filter Mode LP, Drive 0; C1 to C3), 0-5 kHz
+
+| Wave, Cutoff, Resonance | This version | The Lite versions |
+| :-- | --: | --: |
+| Saw, 64, 100 | -73 / -92 (-73) | -73 / -92 |
+| Saw, 64, 120 | -78 / -96 (-77) | -79 / -95 |
+| Saw, 88, 100 | -62 / -84 (-62) | -62 / -84 |
+| Saw, 88, 120 | -63 / -82 (-63) | -64 / -82 |
+| Saw, 100, 100 | -59 / -81 (-59) | -59 / -81 |
+| Saw, 100, 120 | -55 / -77 (-55) | -55 / -76 |
+| Pls (Morph 127), 64, 100 | -72 / -86 (-72) | -73 / -86 |
+| Pls (Morph 127), 64, 120 | -76 / -90 (-75) | -77 / -90 |
+| Pls (Morph 127), 88, 100 | -62 / -78 (-62) | -62 / -78 |
+| Pls (Morph 127), 88, 120 | -62 / -78 (-62) | -63 / -77 |
+| Pls (Morph 127), 100, 100 | -59 / -76 (-59) | -59 / -76 |
+| Pls (Morph 127), 100, 120 | -55 / -72 (-55) | -55 / -72 |
+
+### Loud notes into the output clip of the Filter (Filter Mode LP, Drive 0; C1 to C3), 12-24 kHz
+
+| Wave, Cutoff, Resonance | This version | The Lite versions |
+| :-- | --: | --: |
+| Saw, 64, 100 | -125 / -144 (-125) | -125 / -144 |
+| Saw, 64, 120 | -125 / -143 (-125) | -126 / -142 |
+| Saw, 88, 100 | -106 / -129 (-106) | -106 / -129 |
+| Saw, 88, 120 | -110 / -134 (-110) | -111 / -134 |
+| Saw, 100, 100 | -94 / -117 (-93) | -94 / -117 |
+| Saw, 100, 120 | -96 / -121 (-96) | -96 / -121 |
+| Pls (Morph 127), 64, 100 | -126 / -140 (-126) | -127 / -140 |
+| Pls (Morph 127), 64, 120 | -126 / -141 (-127) | -126 / -140 |
+| Pls (Morph 127), 88, 100 | -92 / -109 (-106) | -106 / -124 |
+| Pls (Morph 127), 88, 120 | -109 / -128 (-109) | -110 / -128 |
+| Pls (Morph 127), 100, 100 | -72 / -89 (-93) | -93 / -111 |
+| Pls (Morph 127), 100, 120 | -95 / -116 (-95) | -96 / -116 |
 
 ### Osc 1 alone (Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), 0-5 kHz
 
@@ -237,16 +280,28 @@
 | Saw, BP, 127, 0 | -35 / -89 (-35) | -35 / -89 (-35) | -35 / -89 (-35) | -35 / -89 (-35) |
 | Saw, BP, 127, 120 | -15 / -70 (-15) | -15 / -70 (-15) | -15 / -56 (-15) | -15 / -52 (-15) |
 
-### Distortion (FX Routing Dst; Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), 0-5 kHz
+### Distortion (FX Routing Dst; Filter Mode LP, Drive 0), 0-5 kHz
 
-| Wave | Distortion 0 | Distortion 48 | Distortion 96 | Distortion 120 | Distortion 127 |
+| Wave, Cutoff, Resonance | Distortion 0 | Distortion 48 | Distortion 96 | Distortion 120 | Distortion 127 |
 | :-- | --: | --: | --: | --: | --: |
-| Saw | -67 / -90 (-67) | -67 / -90 (-67) | -70 / -92 (-70) | -54 / -73 (-54) | -52 / -71 (-52) |
-| Sin | -88 / -110 (-88) | -88 / -109 (-88) | -89 / -110 (-89) | -86 / -105 (-86) | -85 / -104 (-85) |
+| Saw, 127, 0 | -67 / -90 (-67) | -67 / -90 (-67) | -70 / -92 (-70) | -54 / -73 (-54) | -52 / -71 (-52) |
+| Saw, 127, 120 | -67 / -95 (-67) | -67 / -95 (-67) | -44 / -68 (-39) | -35 / -56 (-34) | -34 / -54 (-33) |
+| Saw, 100, 0 | -68 / -91 (-68) | -68 / -91 (-68) | -69 / -91 (-69) | -71 / -90 (-71) | -71 / -89 (-71) |
+| Saw, 100, 120 | -58 / -77 (-57) | -58 / -76 (-57) | -58 / -79 (-58) | -57 / -74 (-57) | -56 / -71 (-55) |
+| Sin, 127, 0 | -88 / -110 (-88) | -88 / -109 (-88) | -89 / -110 (-89) | -86 / -105 (-86) | -85 / -104 (-85) |
+| Sin, 127, 120 | -88 / -115 (-88) | -88 / -114 (-88) | -88 / -114 (-88) | -89 / -109 (-88) | -88 / -108 (-86) |
+| Sin, 100, 0 | -88 / -110 (-88) | -88 / -110 (-88) | -89 / -110 (-89) | -86 / -105 (-86) | -87 / -106 (-87) |
+| Sin, 100, 120 | -68 / -94 (-68) | -68 / -94 (-68) | -69 / -94 (-69) | -71 / -91 (-71) | -71 / -91 (-71) |
 
-### Distortion (FX Routing Dst; Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), 12-24 kHz
+### Distortion (FX Routing Dst; Filter Mode LP, Drive 0), 12-24 kHz
 
-| Wave | Distortion 0 | Distortion 48 | Distortion 96 | Distortion 120 | Distortion 127 |
+| Wave, Cutoff, Resonance | Distortion 0 | Distortion 48 | Distortion 96 | Distortion 120 | Distortion 127 |
 | :-- | --: | --: | --: | --: | --: |
-| Saw | -65 / -88 (-65) | -68 / -91 (-68) | -58 / -80 (-58) | -47 / -66 (-47) | -46 / -65 (-46) |
-| Sin | -88 / -110 (-88) | -91 / -112 (-91) | -80 / -101 (-80) | -65 / -84 (-65) | -59 / -78 (-59) |
+| Saw, 127, 0 | -65 / -88 (-65) | -68 / -91 (-68) | -58 / -80 (-58) | -47 / -66 (-47) | -46 / -65 (-46) |
+| Saw, 127, 120 | -42 / -70 (-42) | -45 / -73 (-45) | -49 / -75 (-47) | -39 / -60 (-36) | -37 / -57 (-34) |
+| Saw, 100, 0 | -97 / -120 (-97) | -99 / -122 (-99) | -81 / -103 (-81) | -66 / -85 (-66) | -66 / -85 (-66) |
+| Saw, 100, 120 | -108 / -125 (-107) | -69 / -82 (-65) | -42 / -61 (-40) | -35 / -52 (-35) | -35 / -51 (-35) |
+| Sin, 127, 0 | -88 / -110 (-88) | -91 / -112 (-91) | -80 / -101 (-80) | -65 / -84 (-65) | -59 / -78 (-59) |
+| Sin, 127, 120 | -68 / -95 (-68) | -72 / -98 (-72) | -75 / -101 (-75) | -74 / -94 (-72) | -73 / -92 (-69) |
+| Sin, 100, 0 | -116 / -138 (-116) | -118 / -139 (-118) | -80 / -101 (-80) | -66 / -85 (-66) | -60 / -79 (-60) |
+| Sin, 100, 120 | -115 / -141 (-116) | -117 / -142 (-117) | -86 / -109 (-77) | -76 / -96 (-63) | -67 / -87 (-60) |

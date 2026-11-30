@@ -1,7 +1,7 @@
 # PRA32-U2 Aliasing Measurement: renders single notes with "pra32-u2-render-note" (PRA32-U2 Native) and measures the
 # inharmonic part (the aliasing) of the output, and prints the tables of README.md
 #
-#   python3 pra32-u2-aliasing-measurement.py <render> [<render of another version>]
+#   python3 pra32-u2-aliasing-measurement.py [--lite <render of the Lite versions>] <render> [<render of another version>]
 #
 # The inharmonic part: the power out of the harmonics (+-8 bins of each, the 4-term Blackman-Harris window, 65536 points,
 # 0.73 Hz a bin) and above 20 Hz, in the bands 0-5 kHz and 12-24 kHz, against the whole output (dB), and as it is (dBFS,
@@ -44,7 +44,7 @@ NOTE_NAMES = {48: "C3", 60: "C4", 72: "C5", 84: "C6", 96: "C7"}
 SECTIONS = [
     ("Filter Mode LP", [SAW, PLS, SIN], [("LP", 0)], [16, 64, 100, 120, 127], [0, 120], DRIVES, None),
     ("Filter Mode HP and BP", [SAW], [("HP", 64), ("BP", 96)], [100, 127], [0, 120], DRIVES, None),
-    ("Distortion (FX Routing Dst; Filter Mode LP, Cutoff 127, Resonance 0, Drive 0)", [SAW, SIN], [("LP", 0)], [127], [0], [0],
+    ("Distortion (FX Routing Dst; Filter Mode LP, Drive 0)", [SAW, SIN], [("LP", 0)], [127, 100], [0, 120], [0],
      [0, 48, 96, 120, 127]),
 ]
 
@@ -122,6 +122,13 @@ def measure_self_osc(job):
         result.append((relative, relative + level))
     return result
 
+# Loud notes with a high Resonance near their harmonics, into the output clip of the Filter (Drive 0), against the Lite versions
+# (PRA32_U2_DISABLE_FILTER_DRIVE: the hard clip on the output), a column each: name, Osc 1 Wave, Shape, Morph
+LOUD_WAVES = [("Saw", 0, 0, 0), ("Pls (Morph 127)", 127, 0, 127)]
+LOUD_NOTES = [24, 36, 48]
+LOUD_CUTOFFS = [64, 88, 100]
+LOUD_RESONANCES = [100, 120]
+
 def measure_any(job):
     return measure_self_osc(job[1]) if job[0] else measure(job[1])
 
@@ -158,9 +165,33 @@ def cell(table, other, key, band):
     if other is not None and key in other: text += " (%.0f)" % other[key][band][0]
     return text
 
+def run_loud(render):
+    keyed = [((name, c, r), (False, (render, w, s, m, n, c, r, 0, 0, DRY)))
+             for (name, w, s, m), c, r, n in itertools.product(LOUD_WAVES, LOUD_CUTOFFS, LOUD_RESONANCES, LOUD_NOTES)
+             if not skipped(n, c, r)]
+    with ProcessPoolExecutor() as ex:
+        results = list(ex.map(measure_any, [job for _, job in keyed], chunksize=4))
+    table = {}
+    for (key, _), values in zip(keyed, results):
+        worst = table.get(key, [(-999.0, -999.0)] * len(BANDS))
+        table[key] = [(max(a[0], b[0]), max(a[1], b[1])) for a, b in zip(worst, values)]
+    return table
+
 def main():
-    table = run(sys.argv[1])
-    other = run(sys.argv[2]) if len(sys.argv) > 2 else None
+    args = sys.argv[1:]
+    lite = None
+    if "--lite" in args:
+        i = args.index("--lite"); lite = args[i + 1]; del args[i:i + 2]
+    table = run(args[0])
+    other = run(args[1]) if len(args) > 1 else None
+    if lite is not None:
+        loud, loud_other, loud_lite = run_loud(args[0]), (run_loud(args[1]) if len(args) > 1 else None), run_loud(lite)
+        for band, (lo, hi) in enumerate(BANDS):
+            print("\n### Loud notes into the output clip of the Filter (Filter Mode LP, Drive 0; C1 to C3), %g-%g kHz\n" % (lo / 1000, hi / 1000))
+            print("| Wave, Cutoff, Resonance | This version | The Lite versions |")
+            print("| :-- | --: | --: |")
+            for (name, *_), c, r in itertools.product(LOUD_WAVES, LOUD_CUTOFFS, LOUD_RESONANCES):
+                print("| %s, %d, %d | %s | %s |" % (name, c, r, cell(loud, loud_other, (name, c, r), band), cell(loud_lite, None, (name, c, r), band)))
     for band, (lo, hi) in enumerate(BANDS):
         print("\n### Osc 1 alone (Filter Mode LP, Cutoff 127, Resonance 0, Drive 0), %g-%g kHz\n" % (lo / 1000, hi / 1000))
         print("| Wave | " + " | ".join(NOTE_NAMES[n] for n in OSC_NOTES) + " |")
@@ -178,10 +209,12 @@ def main():
         for band, (lo, hi) in enumerate(BANDS):
             print("\n### %s, %g-%g kHz\n" % (title, lo / 1000, hi / 1000))
             if distortions:
-                print("| Wave | " + " | ".join("Distortion %d" % x for x in distortions) + " |")
+                print("| Wave, Cutoff, Resonance | " + " | ".join("Distortion %d" % x for x in distortions) + " |")
                 print("| :-- | " + " | ".join("--:" for _ in distortions) + " |")
-                for (name, *_) in waves:
-                    print("| %s | " % name + " | ".join(cell(table, other, (name, "LP", 127, 0, 0, x), band) for x in distortions) + " |")
+                for (name, *_), c, r in itertools.product(waves, cutoffs, resonances):
+                    keys = [(name, "LP", c, r, drives[0], x) for x in distortions]
+                    if all(k not in table for k in keys): continue
+                    print("| %s, %d, %d | " % (name, c, r) + " | ".join(cell(table, other, k, band) for k in keys) + " |")
                 continue
             print("| Wave, Mode, Cutoff, Resonance | " + " | ".join("Drive %d" % d for d in drives) + " |")
             print("| :-- | " + " | ".join("--:" for _ in drives) + " |")
