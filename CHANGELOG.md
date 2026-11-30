@@ -1,5 +1,7 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.25.1 (2026-??-??):
+    - Tested with Arduino-Pico version 6.4.0
 - v3.25.0 (2026-11-30):
     - **Filter: the resonance of a loud input stands out more** (e.g. a bass at a high Resonance, less squashed),
       with the self-oscillation as before
