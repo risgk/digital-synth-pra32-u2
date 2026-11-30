@@ -28,6 +28,8 @@
 ## Results
 
 - v3.25.0 (v3.24.0 in parentheses)
+- In short, the aliasing is low enough in almost all cases: -55 dB or lower below 5 kHz (heard the most); the higher values are above 12 kHz
+  at a high Cutoff with a high Resonance and Drive (hard to hear, and among the harmonics), the Osc's own (raised by the resonance), or against a very low output
 - Filter Mode LP, below 5 kHz: -55 dB or lower almost everywhere, and -73 dB or lower at Cutoff 64
     - The Filter adds next to nothing by itself: Sin stays at -67 dB or lower with any Drive from Cutoff 64 up (a high Drive even lowers it a little)
     - About -57 dB near the cutoff (Cutoff 100, Resonance 120) at Drive 0 is the Osc's own aliasing, raised by the resonance
