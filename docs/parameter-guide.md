@@ -120,6 +120,7 @@
     - Above 96, the output of the Filter is lowered with the Resonance (-0.85 dB an octave of Q, and 2 dB more from 116 to 122: -1.2 dB at 108, -6.7 dB at 122, and -10.4 dB at 127), so that a high Resonance is about as loud as 96;
       from 123, the input comes out about 6 dB lower, while the self-oscillation is as loud as at 96
     - The self-oscillation fades out as the cutoff (including the modulation) rises from the Cutoff 111 (7.9 kHz) to 116 (10.5 kHz), and above that the Resonance 123-127 acts as 122
+    - The saturation of the band pass (the leak that holds the resonant peak down, and adds the 2nd and 3rd harmonics) is stronger at a lower cutoff, by about 6 dB of the harmonics an octave (its rate fixed in time, not in proportion to the cutoff as the saturation of the low pass by Filter Drive): e.g. a resonant bass at a low Cutoff gets a little rough
     - A loud input near the cutoff (e.g. the Square or the Multi Saw) weakens or stops the self-oscillation, and an input harmonic near it pulls it to the pitch of that harmonic
     - Shown: the Q (e.g. ".71", "5.7", and "256"), and "Osc" for 123-127
     - NOTE: With a high Resonance (about 112 or above), chords can still get louder, and the Output Compressor lowers the level; if it is too much, lower the "Amp Gain"
