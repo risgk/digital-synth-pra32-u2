@@ -726,11 +726,32 @@ public:
 
     if ((m_voice_mode == VOICE_MONOPHONIC) ||
         (m_voice_mode == VOICE_LEGATO) || (m_voice_mode == VOICE_LEGATO_PORTA)) {
+      boolean note_on_again = (m_note_on_count[note_number] > 0);
+      if (note_on_again) {
+        // The note on again (e.g. by two keyboards): taken out of the notes on, so that it comes back on the top once;
+        // it is counted, and turned off by as many note offs (see note_off())
+        if        (m_note_on_number[0] == note_number) {
+          m_note_on_number[0] = m_note_on_number[1];
+          m_note_on_number[1] = m_note_on_number[2];
+          m_note_on_number[2] = m_note_on_number[3];
+          m_note_on_number[3] = NOTE_NUMBER_INVALID;
+        } else if (m_note_on_number[1] == note_number) {
+          m_note_on_number[1] = m_note_on_number[2];
+          m_note_on_number[2] = m_note_on_number[3];
+          m_note_on_number[3] = NOTE_NUMBER_INVALID;
+        } else if (m_note_on_number[2] == note_number) {
+          m_note_on_number[2] = m_note_on_number[3];
+          m_note_on_number[3] = NOTE_NUMBER_INVALID;
+        } else if (m_note_on_number[3] == note_number) {
+          m_note_on_number[3] = NOTE_NUMBER_INVALID;
+        }
+      }
+
       if ((m_voice_mode == VOICE_LEGATO) || (m_voice_mode == VOICE_LEGATO_PORTA)) {
         ++m_note_on_total_count;
         ++m_note_on_count[note_number];
 
-        if (m_note_on_number[0] == NOTE_NUMBER_INVALID) {
+        if ((m_note_on_number[0] == NOTE_NUMBER_INVALID) && !note_on_again) {
           m_note_on_number[0] = note_number;
 
           if (m_voice_mode == VOICE_LEGATO_PORTA) {
@@ -1010,6 +1031,8 @@ public:
         m_osc.note_off<1>();
         m_osc.note_off<2>();
         m_osc.note_off<3>();
+      } else if (m_note_on_count[note_number] > 0) {
+        // Still on (a note on again, as many note offs to turn it off)
       } else if (m_note_on_number[0] == note_number) {
         m_note_on_number[0] = m_note_on_number[1];
         m_note_on_number[1] = m_note_on_number[2];

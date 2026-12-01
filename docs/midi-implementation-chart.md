@@ -1,6 +1,6 @@
 ```
-  [Polyphonic Synthesizer]                                        Date: 2026-11-30                       
-  Model: Digital Synth PRA32-U2   MIDI Implementation Chart       Version: 3.25.0                        
+  [Polyphonic Synthesizer]                                        Date: 2026-12-01                       
+  Model: Digital Synth PRA32-U2   MIDI Implementation Chart       Version: 3.26.0                        
 +-------------------------------+---------------+---------------+---------------------------------------+
 | Function...                   | Transmitted   | Recognized    | Remarks                               |
 +-------------------------------+---------------+---------------+---------------------------------------+

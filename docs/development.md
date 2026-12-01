@@ -88,6 +88,29 @@
   in a few cases (e.g. the heaviest Osc 1 Wave and Delay Mode), and keeps the estimates of each version
 
 
+## Aliasing Measurement
+
+- [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md) measures the aliasing of the Osc, the Filter, and the Distortion FX
+  with PRA32-U2 Native on PC, at the Filter Cutoff, Resonance, Drive, and Mode, and the Distortion Drive of a few values, with Saw, Pls (Morph 127), and Sin,
+  and keeps the latest measurement (v3.26.0); in short, the aliasing is low enough in almost all cases (-55 dB or lower below 5 kHz),
+  the higher values being above 12 kHz at extreme settings, the Osc's own, or against a very low output
+  (the exception: a high Resonance at Cutoff 127 into a high Distortion Drive, -34 dB below 5 kHz):
+    - Filter Mode LP, below 5 kHz, -55 dB or lower almost everywhere: the Filter adds next to nothing by itself (Sin -67 dB or lower with any Drive from Cutoff 64 up),
+      and a high Drive is lower than v3.24.0 (the leaks of the integrators rolled off by the integrators);
+      about -57 dB near the cutoff with a high Resonance is the Osc's own aliasing, raised by the resonance
+    - 12-24 kHz, the most at a high Cutoff (120-127) with a high Resonance and Drive 96-120 (Saw -25 dB, Pls -23 dB):
+      without oversampling, the cubic soft clip makes up to the 3rd harmonic, which folds back once it is above 24 kHz;
+      at Cutoff 127 with Resonance 120 and Drive 96, about 10 dB higher than v3.24.0 (the ceiling of the leak 8.0;
+      with 4.0, it comes back, but Drive 120 at Cutoff 100 goes up to -25 to -32 dB below 5 kHz)
+    - A note far above a low cutoff is very low, so that the values against it look high: as it is, the inharmonic part stays at about -110 dBFS or lower;
+      HP at a high cutoff leaves the Osc's own aliasing near 24 kHz as it is
+    - The Distortion FX (ADAA): Sin -85 dB or lower below 5 kHz with any Distortion Drive; Saw -52 dB at the most (127)
+    - The Osc alone (all the waves but the Multi Saw and Sin with its modulation, the FM, whose aliasing is a part of the sound): -57 dB or lower;
+      Tri folded -76 dB or lower below 5 kHz, with a little more above 12 kHz at a high note with a high Fold Gain (C7: -47 dB)
+    - The self-oscillation: its 3rd harmonic folding back -88 dB or lower, as it fades out from Cutoff 111 to 116
+    - A high Resonance at Cutoff 127 into a high Distortion Drive (120-127) folds back the most: -34 dB below 5 kHz (as v3.24.0)
+
+
 ## Writing to the Flash
 
 - Writing the user programs (Write Program) writes the tables in the RAM at once, and defers the writing of the flash (about 50-100 ms, which stops both cores)
@@ -135,7 +158,9 @@ Basically, a release goes as follows:
    and the Version and the Date of "docs/midi-implementation-chart.md", all of them at every release
    (the other documents have no version or date)
 4. Estimate the load with `sh load-estimate/pra32-u2-load-estimate.sh` (it takes the version from "Digital-Synth-PRA32-U2.ino"),
-   and replace the tables in [PRA32-U2 Load Estimate](../load-estimate/README.md) with those printed
+   and replace the tables in [PRA32-U2 Load Estimate](../load-estimate/README.md) with those printed;
+   if the sound of the Osc, the Filter, or the Distortion FX changed, also measure the aliasing with `sh aliasing-measurement/pra32-u2-aliasing-measurement.sh`
+   and the worktree of the last release, and replace the tables (and the results) in [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md)
 5. Commit them all as "vX.Y.Z"
 6. Run "PRA32-U2 Build" on develop with `commit_package` only, for the UF2 files and PRA32-U2 Web
    (`load_estimate` is for an estimate without arduino-cli at hand: the tables are in the summary of the run, and they are committed by hand)

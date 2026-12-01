@@ -707,6 +707,8 @@ private:
 
     if (m_waveform[0] == WAVEFORM_SINE) {
       // For Sine Wave (wave_3)
+      // The phase modulation (FM) is not band-limited: what it folds back at a high depth, ratio, or pitch is
+      // a part of the sound, as in an FM synth (by design)
       uint16_t osc1_phase_modulation_depth = maximum(m_osc1_shape_current[N] - (128 << 8), 0);
 
       uint32_t phase_3 = (((osc1_phase >> 1) & 0x01FFFFFF) * m_osc1_phase_modulation_frequency_ratio[N]) >> 1;

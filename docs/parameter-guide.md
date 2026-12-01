@@ -53,6 +53,7 @@
         - Shown: the gain, not as lowered (e.g. "1.0" at 0, "5.0" at 64, and "9.0" at 127)
     - Sine Wave (Frequency Modulation or Phase Modulation): Modulation Depth, up to 4 periods of the phase at 127
         - Shown: the depth in periods (e.g. ".50" at 16, "2.0" at 64, and "4.0" at 127)
+        - Not band-limited: what the modulation folds back at a high depth, ratio, or pitch is a part of the sound, as in an FM synth (by design)
     - Wave Tables with Constraints: Position
         - Shown: 0-126, and "128" at 127
     - Pulse Wave (= 1st Saw + Phase Shifted 2nd Saw): Pulse Width, or 2nd Saw Phase, value / 128
@@ -119,6 +120,7 @@
     - Above 96, the output of the Filter is lowered with the Resonance (-0.85 dB an octave of Q, and 2 dB more from 116 to 122: -1.2 dB at 108, -6.7 dB at 122, and -10.4 dB at 127), so that a high Resonance is about as loud as 96;
       from 123, the input comes out about 6 dB lower, while the self-oscillation is as loud as at 96
     - The self-oscillation fades out as the cutoff (including the modulation) rises from the Cutoff 111 (7.9 kHz) to 116 (10.5 kHz), and above that the Resonance 123-127 acts as 122
+    - The saturation of the band pass (the leak that holds the resonant peak down, and adds the 2nd and 3rd harmonics) is stronger at a lower cutoff, by about 6 dB of the harmonics an octave (its rate fixed in time, not in proportion to the cutoff as the saturation of the low pass by Filter Drive): e.g. a resonant bass at a low Cutoff gets a little rough
     - A loud input near the cutoff (e.g. the Square or the Multi Saw) weakens or stops the self-oscillation, and an input harmonic near it pulls it to the pitch of that harmonic
     - Shown: the Q (e.g. ".71", "5.7", and "256"), and "Osc" for 123-127
     - NOTE: With a high Resonance (about 112 or above), chords can still get louder, and the Output Compressor lowers the level; if it is too much, lower the "Amp Gain"
@@ -232,8 +234,9 @@
     - 96: Band Pass
     - 97-126 (B-L): Band Pass to Low Pass (crossfaded; no notch in between)
     - 127: Low Pass (max, the same as 0)
-- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop harder: the low pass saturates (since v3.25.0; the 3rd harmonic, and the 2nd as much from about 48, more and more from about 24, and next to nothing at 0), and the leak of the band pass holds the resonant peak down (at a high Resonance or near the cutoff); what leaves the loop is lowered by the same ahead of the output clip, so that the level stays about the same (lower as it saturates) and the Drive changes the tone (the self-oscillation comes out lower by it)
+- Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop harder: the low pass saturates (since v3.25.0; the 3rd harmonic, and the 2nd about 6 dB below it (as much as the 3rd in v3.25.0), more and more from about 24, and next to nothing at 0), and the leak of the band pass holds the resonant peak down (at a high Resonance or near the cutoff); what leaves the loop is lowered by the same ahead of the output clip, so that the level stays about the same (lower as it saturates) and the Drive changes the tone (the self-oscillation comes out lower by it)
     - The saturation of the low pass is about the same at any cutoff (its leak in proportion to the cutoff, as the OTA of an analog filter), and fades out as the cutoff rises from the Cutoff 111 (7.9 kHz) to 116 (10.5 kHz), as the self-oscillation, so that its 3rd harmonic does not fold back
+        - So from the Cutoff 116 up (e.g. the Filter open at 127), the Drive adds no harmonics (with a high Resonance, it still holds the resonant peak down): to drive an open sound, use the Distortion FX (Distortion Drive, with FX Routing Dst)
     - Not in the Lite versions (always 0)
     - 0: x 1.00 (0 dB, min: the Filter without the Drive)
     - 48: x 4.00 (+12 dB)
