@@ -8,6 +8,7 @@
 // refs https://www.willpirkle.com/synthlabdm/
 
 #include "pra32-u2-common.h"
+#include <cstdint>
 #include "pra32-u2-filter-table.h"
 
 static const uint8_t FILTER_CALC_SCALING_BITS = 3;
@@ -44,6 +45,37 @@ static INLINE int32_t saturate_to_ceiling(int32_t value) {
   return result;
 #else
   return clamp(value, -(FILTER_ONE << CEILING_BITS), (FILTER_ONE << CEILING_BITS) - 1);
+#endif
+}
+
+// A 64-bit value taken back to 32 bits, held at the ends: the low word as it is if the high word is its sign, or else
+// the end of the sign of the high word (a compare and a select, inline; std::clamp() of int64_t is a call on the RP2350)
+static INLINE int32_t saturate_to_int32(int64_t value) {
+  int32_t low  = static_cast<int32_t>(value);
+  int32_t high = static_cast<int32_t>(value >> 32);
+  return (high == (low >> 31)) ? low : (INT32_MAX ^ (high >> 31));
+}
+
+// Saturating add and subtract: a single instruction each on the RP2350 (qadd and qsub, as an add), so that a sum in the loop
+// that goes past the headroom of 32 (at a high Drive, a high Resonance, and a loud input, e.g. Noise) is held at the end
+// of it, instead of wrapping around to the other end (a click or a burst of noise, before v3.25.1)
+static INLINE int32_t add_saturated(int32_t value_0, int32_t value_1) {
+#if defined(__ARM_FEATURE_DSP)
+  int32_t result;
+  __asm ("qadd %0, %1, %2" : "=r" (result) : "r" (value_0), "r" (value_1));
+  return result;
+#else
+  return saturate_to_int32(static_cast<int64_t>(value_0) + value_1);
+#endif
+}
+
+static INLINE int32_t subtract_saturated(int32_t value_0, int32_t value_1) {
+#if defined(__ARM_FEATURE_DSP)
+  int32_t result;
+  __asm ("qsub %0, %1, %2" : "=r" (result) : "r" (value_0), "r" (value_1));
+  return result;
+#else
+  return saturate_to_int32(static_cast<int64_t>(value_0) - value_1);
 #endif
 }
 
@@ -108,7 +140,7 @@ static const int32_t SOFT_CLIP_BIAS_GAIN_COMP =
   (1LL << (FILTER_TABLE_FRACTION_BITS * 2)) / ((1 << FILTER_TABLE_FRACTION_BITS) - SOFT_CLIP_BIAS_SQUARED);
 
 static INLINE int32_t soft_clip_biased(int32_t value) {
-  return multiply_shift_right(soft_clip(value + SOFT_CLIP_BIAS) - SOFT_CLIP_BIAS_OUTPUT,
+  return multiply_shift_right(soft_clip(add_saturated(value, SOFT_CLIP_BIAS)) - SOFT_CLIP_BIAS_OUTPUT,
                               SOFT_CLIP_BIAS_GAIN_COMP, FILTER_TABLE_FRACTION_BITS);
 }
 
@@ -128,7 +160,7 @@ static INLINE int32_t band_pass_leak(int32_t value) {
 // bias_gain_comp is 1 / (1 - bias^2 / 64), so that the small-signal gain stays about 1
 //   leak(y) = y - (soft_clip(y + bias) - soft_clip(bias)) / (1 - bias^2 / 64)
 static INLINE int32_t low_pass_leak(int32_t value, int32_t bias, int32_t bias_output, int32_t bias_gain_comp) {
-  return value - multiply_shift_right(soft_clip(value + bias) - bias_output, bias_gain_comp, FILTER_TABLE_FRACTION_BITS);
+  return value - multiply_shift_right(soft_clip(add_saturated(value, bias)) - bias_output, bias_gain_comp, FILTER_TABLE_FRACTION_BITS);
 }
 
 // The band pass integrator leaks at LEAK_RATE * leak(y) on top of what it
@@ -598,9 +630,10 @@ public:
     // needs a division per sample): here the leak is evaluated at this
     // sample's linear solution, and taken off as the chord step says
     // (the products summed in 64 bits, then shifted once)
-    int32_t high_pass_lin = static_cast<int32_t>(((static_cast<int64_t>(m_one_over_a_0) * (x_0 - s_2))
-                                                - (static_cast<int64_t>(m_g_plus_k_over_a_0) * s_1)) >> FILTER_TABLE_FRACTION_BITS);
-    int32_t band_pass_lin = s_1 + multiply_shift_right(m_g, high_pass_lin, FILTER_G_FRACTION_BITS);
+    // (the sums in the loop saturated, see add_saturated())
+    int32_t high_pass_lin = saturate_to_int32(((static_cast<int64_t>(m_one_over_a_0) * subtract_saturated(x_0, s_2))
+                                               - (static_cast<int64_t>(m_g_plus_k_over_a_0) * s_1)) >> FILTER_TABLE_FRACTION_BITS);
+    int32_t band_pass_lin = add_saturated(s_1, multiply_shift_right(m_g, high_pass_lin, FILTER_G_FRACTION_BITS));
 
     int32_t leak_step_over_a_0;
     if constexpr (FILTER_LEAK_STEP == (1 << (FILTER_TABLE_FRACTION_BITS - 1))) {
@@ -627,7 +660,7 @@ public:
     // updated; within the integrator, so that what it adds (mostly the 3rd harmonic of the low pass, which the
     // cutoff has already rounded off) comes out integrated, i.e. rolled off by the cutoff again, which keeps the
     // aliasing low (see the Block Diagrams). Not in the Lite versions (PRA32_U2_DISABLE_FILTER_DRIVE), for the load
-    int32_t low_pass = s_2 + multiply_shift_right(m_g, band_pass, FILTER_G_FRACTION_BITS);
+    int32_t low_pass = add_saturated(s_2, multiply_shift_right(m_g, band_pass, FILTER_G_FRACTION_BITS));
 #if !defined(PRA32_U2_DISABLE_FILTER_DRIVE)
     low_pass -= multiply_shift_right(low_pass_leak(low_pass, m_low_pass_bias, m_low_pass_bias_output, m_low_pass_bias_gain_comp),
                                      m_low_pass_leak_step, FILTER_G_FRACTION_BITS);
@@ -636,8 +669,8 @@ public:
     // Two trapezoidal integrators in series: each new state is twice the
     // output less the old state, s_1 + 2 * (g * high_pass - h * leak) and
     // s_2 + 2 * (g * band_pass - h * leak), the leaks taken as the chord steps took them
-    m_s_1 = band_pass + band_pass - s_1;
-    m_s_2 = low_pass  + low_pass  - s_2;
+    m_s_1 = subtract_saturated(add_saturated(band_pass, band_pass), s_1);
+    m_s_2 = subtract_saturated(add_saturated(low_pass,  low_pass),  s_2);
 
     // The mix by the Filter Mode, the same work at any value, so that the load does not change with it (the low
     // pass alone, at 0 and 127, e.g. the Presets, comes out exactly as it is). The high pass of the linear solution:
@@ -645,13 +678,13 @@ public:
     // small at the levels the High Pass passes (and the Band Reject, the low pass plus the high pass,
     // x_0 - k * band_pass less the same difference, is slightly shallower at a high level)
     // (the products summed in 64 bits, then shifted once)
-    int32_t y_0 = static_cast<int32_t>(((static_cast<int64_t>(low_pass)      * m_mode_lp_gain)
-                                      + (static_cast<int64_t>(high_pass_lin) * m_mode_hp_gain)
-                                      + (static_cast<int64_t>(band_pass)     * m_mode_bp_gain)) >> 16);
+    int32_t y_0 = saturate_to_int32(((static_cast<int64_t>(low_pass)      * m_mode_lp_gain)
+                                   + (static_cast<int64_t>(high_pass_lin) * m_mode_hp_gain)
+                                   + (static_cast<int64_t>(band_pass)     * m_mode_bp_gain)) >> 16);
 
     // Remove the DC from the biased leak of the band pass
-    m_dc_blocker += (y_0 - m_dc_blocker) >> DC_BLOCKER_SHIFT;
-    y_0 -= m_dc_blocker;
+    m_dc_blocker += subtract_saturated(y_0, m_dc_blocker) >> DC_BLOCKER_SHIFT;
+    y_0 = subtract_saturated(y_0, m_dc_blocker);
 #else
     int32_t y_0 = audio_input_int24 << FILTER_CALC_SCALING_BITS;
 #endif
