@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.26.0 (2026-??-??):
+- v3.26.0 (2026-12-01):
     - Filter Drive: less of the 2nd harmonic, about 6 dB below the 3rd (as much as the 3rd before); the Presets the same
     - Fixes: Voice Mode Mon and Lgt: a note on again (e.g. by two keyboards) was in the notes on twice, so that its first note off
       went to the note under it while it was still on (e.g. 45, 57, and 45 again: back to 57 at the first note off of 45); now it

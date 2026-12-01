@@ -92,7 +92,7 @@
 
 - [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md) measures the aliasing of the Osc, the Filter, and the Distortion FX
   with PRA32-U2 Native on PC, at the Filter Cutoff, Resonance, Drive, and Mode, and the Distortion Drive of a few values, with Saw, Pls (Morph 127), and Sin,
-  and keeps the latest measurement (v3.25.0); in short, the aliasing is low enough in almost all cases (-55 dB or lower below 5 kHz),
+  and keeps the latest measurement (v3.26.0); in short, the aliasing is low enough in almost all cases (-55 dB or lower below 5 kHz),
   the higher values being above 12 kHz at extreme settings, the Osc's own, or against a very low output
   (the exception: a high Resonance at Cutoff 127 into a high Distortion Drive, -34 dB below 5 kHz):
     - Filter Mode LP, below 5 kHz, -55 dB or lower almost everywhere: the Filter adds next to nothing by itself (Sin -67 dB or lower with any Drive from Cutoff 64 up),
