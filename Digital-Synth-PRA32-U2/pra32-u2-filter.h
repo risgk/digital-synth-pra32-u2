@@ -27,8 +27,8 @@ static const int32_t LOW_PASS_LEAK_STEP_MAX = 1 << (FILTER_G_FRACTION_BITS - 1);
 // it stays right, as it follows the step)
 static const uint8_t LOW_PASS_LEAK_STEP_SHIFT = 2;
 
-// The bias of the leak of the low pass at most (see low_pass_leak()): a quarter of the ceiling, 2.0
-static const int32_t LOW_PASS_BIAS_MAX = FILTER_ONE << 1;
+// The bias of the leak of the low pass at most (see low_pass_leak()): 0.5 (2.0 in v3.25.0)
+static const int32_t LOW_PASS_BIAS_MAX = FILTER_ONE >> 1;
 
 // The bias of the leak of the band pass at most (see update_drive_gain())
 static const int32_t BAND_PASS_BIAS_MAX = FILTER_ONE >> 1;
@@ -507,18 +507,19 @@ public:
     uint32_t reciprocal = (0xFFFFFFFFu / static_cast<uint32_t>(m_drive_gain)) + 1;
     m_drive_comp = (reciprocal < static_cast<uint32_t>(DRIVE_UNITY_Q16)) ? static_cast<int32_t>(reciprocal) : DRIVE_UNITY_Q16;
 
-    // The bias of the leak of the low pass, with the level that the Drive's gain brings into the loop: (gain - 1) / 16
-    // (0 at the Drive 0, 0.19 at 48, 0.94 at 96, and 2.0 at most, from about 120), and 1 + x + x^2 for 1 / (1 - x)
-    m_low_pass_bias = minimum(multiply_shift_right(m_drive_gain - DRIVE_UNITY_Q16, FILTER_ONE >> 4, 16), LOW_PASS_BIAS_MAX);
+    // The bias of the leak of the low pass, with the level that the Drive's gain brings into the loop: (gain - 1) / 64
+    // (0 at the Drive 0, 0.05 at 48, 0.23 at 96, and 0.48 at 120; (gain - 1) / 16 in v3.25.0), so that the 2nd harmonic
+    // stays about 6 dB below the 3rd (as much as the 3rd, or more, in v3.25.0), and 1 + x + x^2 for 1 / (1 - x)
+    m_low_pass_bias = minimum(multiply_shift_right(m_drive_gain - DRIVE_UNITY_Q16, FILTER_ONE >> 6, 16), LOW_PASS_BIAS_MAX);
     m_low_pass_bias_output = soft_clip(m_low_pass_bias);
     int32_t bias_squared = multiply_shift_right(m_low_pass_bias, m_low_pass_bias, SOFT_CLIP_SQUARED_SHIFT);  // bias^2 / 64, Q30
     m_low_pass_bias_gain_comp = (1 << FILTER_TABLE_FRACTION_BITS) + bias_squared +
                                 multiply_shift_right(bias_squared, bias_squared, FILTER_TABLE_FRACTION_BITS);
 
-    // The bias of the leak of the band pass: SOFT_CLIP_BIAS (1/4) at the Drive 0, and 1/8 of that of the low pass more
-    // (0.5 at most), so that the resonance gets more of the 2nd harmonic with the Drive too (more of it would pull the
-    // pitch of the self-oscillation down at a low cutoff with a high Drive)
-    m_band_pass_bias = minimum(SOFT_CLIP_BIAS + (m_low_pass_bias >> 3), BAND_PASS_BIAS_MAX);
+    // The bias of the leak of the band pass: SOFT_CLIP_BIAS (1/4) at the Drive 0, and 1/2 of that of the low pass more,
+    // (gain - 1) / 128 (0.5 at most; the same as in v3.25.0), so that the resonance gets more of the 2nd harmonic with
+    // the Drive too (more of it would pull the pitch of the self-oscillation down at a low cutoff with a high Drive)
+    m_band_pass_bias = minimum(SOFT_CLIP_BIAS + (m_low_pass_bias >> 1), BAND_PASS_BIAS_MAX);
     m_band_pass_bias_output = soft_clip(m_band_pass_bias);
     int32_t bp_bias_squared = multiply_shift_right(m_band_pass_bias, m_band_pass_bias, SOFT_CLIP_SQUARED_SHIFT);
     m_band_pass_bias_gain_comp = (1 << FILTER_TABLE_FRACTION_BITS) + bp_bias_squared +
