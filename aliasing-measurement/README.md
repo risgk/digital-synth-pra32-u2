@@ -37,7 +37,7 @@
 
 ## Results
 
-- v3.25.1 (v3.24.0 in parentheses)
+- v3.26.0 (v3.24.0 in parentheses)
 - Against v3.25.0 (the 2nd harmonic of the Filter Drive about 6 dB below the 3rd, the bias of the leak of the low pass a quarter of that in v3.25.0):
   the same or lower, by up to 6 dB below 5 kHz at Cutoff 100, Resonance 120, and Drive 120 (Saw -67 dB, Sin -85 dB, HP -54 dB, and BP -59 dB;
   v3.25.0 -61, -81, -48, and -53 dB), and 1 dB higher at most elsewhere; at Drive 0 the same

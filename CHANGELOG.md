@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.25.1 (2026-??-??):
+- v3.26.0 (2026-??-??):
     - Filter Drive: less of the 2nd harmonic, about 6 dB below the 3rd (as much as the 3rd before); the Presets the same
     - Fixes: Voice Mode Mon and Lgt: a note on again (e.g. by two keyboards) was in the notes on twice, so that its first note off
       went to the note under it while it was still on (e.g. 45, 57, and 45 again: back to 57 at the first note off of 45); now it
@@ -8,7 +8,7 @@
     - Fixes: Filter: a click or a burst of noise at a high Filter Drive (96-120) with a high Resonance and a loud input (e.g. Noise),
       where a sum in the loop wrapped around; now saturated (not in the Lite versions, which never reach it)
     - Add PRA32-U2 Aliasing Measurement ("aliasing-measurement" folder), which measures the aliasing of the Osc, the Filter, and the Distortion FX
-      with PRA32-U2 Native, and keeps the latest measurement (v3.25.1, with v3.24.0 to compare)
+      with PRA32-U2 Native, and keeps the latest measurement (v3.26.0, with v3.24.0 to compare)
     - Tested with Arduino-Pico version 6.4.0
 - v3.25.0 (2026-11-30):
     - **Filter: the resonance of a loud input stands out more** (e.g. a bass at a high Resonance, less squashed),

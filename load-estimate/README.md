@@ -111,7 +111,7 @@ and "Other" is the rest (e.g. Debug Print).
 | :-- | --: | --: | --: | --: | --: | --: |
 | | 391624 (74%) | 487456 (92%) | 412708 (78%) | 509436 (97%) | 345792 (65%) | 421324 (80%) |
 
-On the device on the way to v3.25.1 (e22bc7c4, with the sums in the loop of the Filter saturated, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes, 1125 us (84%; `min(loop)` 1094 us; `max(audio)` 1105 us; `underruns` 0), against the estimate (83% / 80%)
+On the device on the way to v3.26.0 (e22bc7c4, with the sums in the loop of the Filter saturated, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes, 1125 us (84%; `min(loop)` 1094 us; `max(audio)` 1105 us; `underruns` 0), against the estimate (83% / 80%)
 
 On the device on the way to v3.25.0 (d54965ea, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes, 1109 us (83%; `min(loop)` 1071 us; `max(audio)` 1082 us; `underruns` 0), against the estimate (82% / 80%)
 

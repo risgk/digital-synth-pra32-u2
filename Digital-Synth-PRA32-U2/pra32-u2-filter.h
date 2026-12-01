@@ -73,7 +73,7 @@ static INLINE int32_t saturate_to_int32(int64_t value) {
 
 // Saturating add and subtract: a single instruction each on the RP2350 (qadd and qsub, as an add), so that a sum in the loop
 // that goes past the headroom of 32 (at a high Drive, a high Resonance, and a loud input, e.g. Noise) is held at the end
-// of it, instead of wrapping around to the other end (a click or a burst of noise, before v3.25.1)
+// of it, instead of wrapping around to the other end (a click or a burst of noise, before v3.26.0)
 static INLINE int32_t add_saturated(int32_t value_0, int32_t value_1) {
 #if defined(__ARM_FEATURE_DSP)
   int32_t result;
