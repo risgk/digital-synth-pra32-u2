@@ -7,7 +7,8 @@
       comes back on the top once, and is turned off by as many note offs, as with Poly (Lgt: no retrigger by it, as legato)
     - Fixes: Filter: a click or a burst of noise at a high Filter Drive (about 96-120) with a high Resonance and a loud input (e.g. Noise,
       or the Sub Osc with Osc 1 and Osc 2), where a sum in the loop went past its headroom and wrapped around to the other end; now held
-      at the end (the saturating add and subtract of the RP2350); the Presets the same
+      at the end (the saturating add and subtract of the RP2350); the Presets the same; not in the Lite versions (without the Drive,
+      the sums never go past it), for the load
     - Add PRA32-U2 Aliasing Measurement ("aliasing-measurement" folder), which measures the aliasing of the Osc, the Filter, and the Distortion FX
       with PRA32-U2 Native, and keeps the latest measurement (v3.25.1, with v3.24.0 to compare)
     - Tested with Arduino-Pico version 6.4.0

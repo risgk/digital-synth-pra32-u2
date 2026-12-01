@@ -48,6 +48,21 @@ static INLINE int32_t saturate_to_ceiling(int32_t value) {
 #endif
 }
 
+#if defined(PRA32_U2_DISABLE_FILTER_DRIVE)
+// The Lite versions: the plain add, subtract, and cast, for the load; without the Drive (x 1, the input held within +-0.8)
+// the sums in the loop stay well within the headroom of 32, so they never wrap around, and the sound is the same
+static INLINE int32_t saturate_to_int32(int64_t value) {
+  return static_cast<int32_t>(value);
+}
+
+static INLINE int32_t add_saturated(int32_t value_0, int32_t value_1) {
+  return value_0 + value_1;
+}
+
+static INLINE int32_t subtract_saturated(int32_t value_0, int32_t value_1) {
+  return value_0 - value_1;
+}
+#else
 // A 64-bit value taken back to 32 bits, held at the ends: the low word as it is if the high word is its sign, or else
 // the end of the sign of the high word (a compare and a select, inline; std::clamp() of int64_t is a call on the RP2350)
 static INLINE int32_t saturate_to_int32(int64_t value) {
@@ -78,6 +93,7 @@ static INLINE int32_t subtract_saturated(int32_t value_0, int32_t value_1) {
   return saturate_to_int32(static_cast<int64_t>(value_0) - value_1);
 #endif
 }
+#endif  // defined(PRA32_U2_DISABLE_FILTER_DRIVE)
 
 // Shift of the product c * c to c^2 / 64 in Q30, where c is in FILTER_ONE units
 static const uint8_t SOFT_CLIP_SQUARED_SHIFT = ((23 + FILTER_CALC_SCALING_BITS) * 2) - FILTER_TABLE_FRACTION_BITS
