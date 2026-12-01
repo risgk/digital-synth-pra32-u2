@@ -1,5 +1,7 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.26.1 (2026-??-??):
+    - Tested with Arduino-Pico version 6.4.0
 - v3.26.0 (2026-12-01):
     - Filter Drive: less of the 2nd harmonic, about 6 dB below the 3rd (as much as the 3rd before); the Presets the same
     - Fixes: Voice Mode Mon and Lgt: a note on again (e.g. by two keyboards) was in the notes on twice, so that its first note off
