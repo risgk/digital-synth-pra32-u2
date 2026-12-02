@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.27.0 (2026-??-??):
+- v3.27.0 (2026-12-02):
     - Filter Drive: a little from the Cutoff 116 up too (e.g. the Filter open at 127; none before), a quarter of the saturation of
       the low pass left there; the Presets about the same (the difference -83 dB or lower)
     - Filter: lighter, about 2-4% less of the load at the most (also in the Lite versions), with the products as the high words
