@@ -107,6 +107,10 @@ private:
   int32_t        m_tri_fold_k3[4];               // and that of the 3rd derivative (per sample^3),
   uint32_t       m_tri_fold_inv_freq[4];         // 2^31 / the frequency,
   int32_t        m_tri_fold_carry[4][3];         // and the corrections for this sample and the next 2
+  const int16_t* m_tri_odd_table[4][2];          // Osc 1 Tri at a high g * frequency: the mipmaps of the odd gains below and above g,
+  int32_t        m_tri_odd_lo[4];                // the odd gain below g (1, 3, 5, ...),
+  int32_t        m_tri_odd_alpha[4];             // the mix of the one above (Q12),
+  int32_t        m_tri_odd_beta[4];              // and the mix of the two odd ones against the fold (Q12)
   int16_t        m_mixer_noise_sub_osc_target;
   int32_t        m_mixer_noise_sub_osc_stage_1;
   int32_t        m_mixer_noise_sub_osc_current;
@@ -179,6 +183,10 @@ public:
   , m_tri_fold_k3()
   , m_tri_fold_inv_freq()
   , m_tri_fold_carry()
+  , m_tri_odd_table()
+  , m_tri_odd_lo()
+  , m_tri_odd_alpha()
+  , m_tri_odd_beta()
   , m_mixer_noise_sub_osc_target()
   , m_mixer_noise_sub_osc_stage_1()
   , m_mixer_noise_sub_osc_current()
@@ -238,6 +246,10 @@ public:
     m_wave_table[17] = g_osc_saw_wave_tables[0];
     m_wave_table[18] = g_osc_saw_wave_tables[0];
     m_wave_table[19] = g_osc_saw_wave_tables[0];
+    for (uint32_t i = 0; i < 4; ++i) {
+      m_tri_odd_table[i][0] = g_osc_saw_wave_tables[0];
+      m_tri_odd_table[i][1] = g_osc_saw_wave_tables[0];
+    }
     m_freq[0] = g_osc_freq_table[0];
     m_freq[1] = g_osc_freq_table[0];
     m_freq[2] = g_osc_freq_table[0];
@@ -844,6 +856,14 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
         m_tri_fold_carry[N][1] = c2;
         m_tri_fold_carry[N][2] = c3;
 
+        // At a high g * frequency, the two odd gains around g (the Triangle Waves of them times the pitch, by their mipmaps,
+        // with no corners) mixed instead (see update_tri_fold()); always computed, so that the load is the same
+        uint32_t odd_phase_lo = static_cast<uint32_t>(tri) * static_cast<uint32_t>(m_tri_odd_lo[N]);
+        int32_t y_lo = get_wave_level(m_tri_odd_table[N][0], odd_phase_lo);
+        int32_t y_hi = get_wave_level(m_tri_odd_table[N][1], odd_phase_lo + (static_cast<uint32_t>(tri) << 1));
+        int32_t y_odd = y_lo + (((y_hi - y_lo) * m_tri_odd_alpha[N]) >> 12);
+        y += ((y_odd - y) * m_tri_odd_beta[N]) >> 12;
+
         wave = x + (((y - x) * tri_mix) >> (6 + 4));
 }
       result += (wave * m_osc1_gain * OSC_LEVEL) >> 8;
@@ -1052,6 +1072,8 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
   // T''' those of the slave there, by its table (over 1 / 256 of a period on each side, and the 3rd difference
   // by 1 / 16 of a period)
   static const uint32_t TRI_FOLD_CAP_HZ = 12000;  // SAMPLING_RATE / 4
+  static const uint32_t TRI_ODD_CAP_HZ = 21000;   // SAMPLING_RATE * 7 / 16
+  static const uint32_t TRI_ODD_CAP_FACTOR = 14;  // 32 * 7 / 16 (Q12, against 2^31 / the frequency)
   // (not with RESTRICT_SQR_WT, where the folded one is not used)
   template <uint8_t N, boolean RESTRICT_SQR_WT = false>
   INLINE void update_tri_fold() {
@@ -1059,17 +1081,14 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
       return;
     }
 
-    static const uint8_t semitones_table[16] = { 0, 2, 3, 3, 4, 5, 6, 7, 8, 8, 9, 10, 10, 11, 11, 12 };
-
     uint32_t freq = maximum(m_freq[N], 1u);
     uint32_t inv_freq = 0x80000000u / freq;
     int32_t shape = maximum(m_osc1_shape_current[N] - (128 << 8), 0);  // 0 to 128 << 8
-    int32_t g = (1 << 12) + shape;  // Q12, 1 to 9 (the Shape in Q8 is 1 / 16 of g in Q12)
-    g = maximum(minimum(g, static_cast<int32_t>(minimum(inv_freq, 0x0FFFFFFFu) << 3)), (1 << 12));
+    int32_t g_shape = (1 << 12) + shape;  // Q12, 1 to 9 (the Shape in Q8 is 1 / 16 of g in Q12)
+    uint32_t inv_freq_limited = minimum(inv_freq, 0x07FFFFFFu);
+    int32_t g = maximum(minimum(g_shape, static_cast<int32_t>(inv_freq_limited << 3)), (1 << 12));
 
-    int32_t e = 31 - __builtin_clz(static_cast<uint32_t>(g));  // 12 to 15
-    int32_t semitones = (12 * (e - 12)) + semitones_table[(g >> (e - 4)) & 0x0F];
-    const int16_t* slave_table = get_wave_table(WAVEFORM_TRIANGLE, minimum(m_osc1_coarse[N] + semitones, static_cast<int32_t>(NOTE_NUMBER_MAX)));
+    const int16_t* slave_table = get_tri_slave_table<N>(g);
 
     uint32_t peak_phase = static_cast<uint32_t>(g) << 10;  // g / 4 of a period
     int32_t tdiff = get_wave_level(slave_table, peak_phase + (1 << 16)) - get_wave_level(slave_table, peak_phase - (1 << 16));
@@ -1085,6 +1104,27 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
     m_tri_fold_k[N]        = (tdiff * gf) >> 8;
     m_tri_fold_k3[N]       = static_cast<int32_t>((tdiff3 * cube) >> 16);
     m_tri_fold_inv_freq[N] = inv_freq;
+
+    // At a high g * frequency, where the corrections at the corners fold back more, and above the cap, the two odd gains
+    // around g (lo and lo + 2, mixed by g between them), capped so that lo + 2 times the frequency stays within TRI_ODD_CAP_HZ:
+    // mixed in from g * frequency 9.6 kHz (0) to 12 kHz (1, the cap of the fold), so that below 9.6 kHz it is the fold as it is
+    int32_t g_odd = maximum(minimum(g_shape, static_cast<int32_t>(inv_freq_limited * TRI_ODD_CAP_FACTOR) - (2 << 12)), (1 << 12));
+    int32_t lo = ((g_odd >> 12) - 1) | 1;
+    int32_t gf_shape = (g_shape * static_cast<int32_t>(freq >> 8)) >> 12;  // g * v * 2^16 (before the cap)
+    m_tri_odd_table[N][0] = get_tri_slave_table<N>(lo << 12);
+    m_tri_odd_table[N][1] = get_tri_slave_table<N>((lo + 2) << 12);
+    m_tri_odd_lo[N]       = lo;
+    m_tri_odd_alpha[N]    = (g_odd - (lo << 12)) >> 1;
+    m_tri_odd_beta[N]     = clamp(((gf_shape - 13107) * 5) >> 2, 0, (1 << 12));  // 0.2 (9.6 kHz) to 0.25 (12 kHz)
+  }
+
+  // Osc 1 Tri: the mipmap of the slave for the gain g (Q12): the Note Number of Osc 1 plus 12 log2(g), rounded up by a table of 16
+  template <uint8_t N>
+  INLINE const int16_t* get_tri_slave_table(int32_t g) {
+    static const uint8_t semitones_table[16] = { 0, 2, 3, 3, 4, 5, 6, 7, 8, 8, 9, 10, 10, 11, 11, 12 };
+    int32_t e = 31 - __builtin_clz(static_cast<uint32_t>(g));  // 12 to 16
+    int32_t semitones = (12 * (e - 12)) + semitones_table[(g >> (e - 4)) & 0x0F];
+    return get_wave_table(WAVEFORM_TRIANGLE, minimum(m_osc1_coarse[N] + semitones, static_cast<int32_t>(NOTE_NUMBER_MAX)));
   }
 
   // The offsets of the 16 waves of Sqr and WT for their Shape (and Morph), not computed with
