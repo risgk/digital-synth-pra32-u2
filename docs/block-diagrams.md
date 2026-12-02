@@ -80,7 +80,7 @@ filter does: at a fixed step it would be far stronger at a low cutoff), so that 
 Filter Drive goes up (next to nothing at 0): within the integrator, what the leak adds
 (mostly the 2nd and 3rd harmonics of the low pass, already rounded off by the cutoff) comes out integrated,
 rolled off by the cutoff again, which keeps the aliasing low, and it fades down to a quarter at a high cutoff as
-the self-oscillation fades out (to 0 before v3.26.1; kappa raised to make up for what it takes out of the self-oscillation).
+the self-oscillation fades out (to 0 before v3.27.0; kappa raised to make up for what it takes out of the self-oscillation).
 Both states have a clamp at 16 as a guard that ordinary use never reaches. The curve is biased by 1/4 (and a little more with the
 Drive, an eighth of the low pass's, 0.5 at most, since v3.25.0), so that the leak adds even
 harmonics as the band pass is driven (at a high Resonance or near the cutoff), with its

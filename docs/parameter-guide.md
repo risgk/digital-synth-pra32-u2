@@ -236,7 +236,7 @@
     - 127: Low Pass (max, the same as 0)
 - Filter Drive: The gain into the Filter, 2^(value / 24) (6 dB every 24 values), which drives the loop harder: the low pass saturates (since v3.25.0; the 3rd harmonic, and the 2nd about 6 dB below it (as much as the 3rd in v3.25.0), more and more from about 24, and next to nothing at 0), and the leak of the band pass holds the resonant peak down (at a high Resonance or near the cutoff); what leaves the loop is lowered by the same ahead of the output clip, so that the level stays about the same (lower as it saturates) and the Drive changes the tone (the self-oscillation comes out lower by it)
     - The saturation of the low pass is about the same at any cutoff (its leak in proportion to the cutoff, as the OTA of an analog filter), and fades down to a quarter as the cutoff rises from the Cutoff 111 (7.9 kHz) to 116 (10.5 kHz), as the self-oscillation fades out, so that its 3rd harmonic folds back little
-        - So from the Cutoff 116 up (e.g. the Filter open at 127), the Drive adds a little (the harmonics about 12 dB lower than below the Cutoff 111; to 0 before v3.26.1), and with a high Resonance it still holds the resonant peak down: to drive an open sound harder, use the Distortion FX (Distortion Drive, with FX Routing Dst)
+        - So from the Cutoff 116 up (e.g. the Filter open at 127), the Drive adds a little (the harmonics about 12 dB lower than below the Cutoff 111; to 0 before v3.27.0), and with a high Resonance it still holds the resonant peak down: to drive an open sound harder, use the Distortion FX (Distortion Drive, with FX Routing Dst)
     - Not in the Lite versions (always 0)
     - 0: x 1.00 (0 dB, min: the Filter without the Drive)
     - 48: x 4.00 (+12 dB)

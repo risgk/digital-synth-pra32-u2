@@ -37,7 +37,7 @@
 
 ## Results
 
-- The next version after v3.26.0 (v3.24.0 in parentheses)
+- v3.27.0 (v3.24.0 in parentheses)
 - Against v3.26.0 (a quarter of the saturation of the low pass left at the top of the cutoff, from Cutoff 116 up, so that the Drive adds a little there):
   the same up to Cutoff 110 and at Drive 0; at Cutoff 120 and 127 with Drive 96-120, higher where it adds the harmonics, below 5 kHz up to -54 dB
   (Pls at Cutoff 120, Resonance 120, and Drive 120; -55 dB in v3.26.0), and at Cutoff 127 with Resonance 120 up to -55 dB (-64 to -67 dB in v3.26.0),

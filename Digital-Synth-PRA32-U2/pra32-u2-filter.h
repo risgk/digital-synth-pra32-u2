@@ -32,7 +32,7 @@ static const int32_t LOW_PASS_LEAK_STEP_MAX = 1 << (FILTER_G_FRACTION_BITS - 1);
 // it stays right, as it follows the step)
 static const uint8_t LOW_PASS_LEAK_STEP_SHIFT = 2;
 
-// The weight of the leak of the low pass that is left at the top of the cutoff, from f_s / 4.8 up (Q30; 0 before v3.26.1):
+// The weight of the leak of the low pass that is left at the top of the cutoff, from f_s / 4.8 up (Q30; 0 before v3.27.0):
 // the fade by the weight of the self-oscillation goes down to 1/4, not to 0, so that the Drive adds a little there too
 // (the 3rd harmonic about 12 dB lower than below the fade), with the aliasing below 5 kHz kept at -57 dB or lower
 // (1/2 would be -54 dB at Cutoff 120, Resonance 120, and Drive 120)
