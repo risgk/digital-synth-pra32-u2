@@ -23,7 +23,7 @@ static const int8_t FILTER_G_Q29_FRACTION_BITS = 29;
 
 // The step of the leak of the low pass integrator: 4 * g (see LOW_PASS_LEAK_STEP_SHIFT), in proportion to the cutoff as what the integrator takes in
 // (g * band_pass), so that the saturation does not change with the cutoff; at most LOW_PASS_LEAK_STEP_MAX (0.5, as
-// the band pass at 48 kHz), and faded out by the weight of the self-oscillation at a high cutoff (from f_s / 6 to
+// the band pass at 48 kHz), and faded down to LOW_PASS_LEAK_TOP_WEIGHT by the weight of the self-oscillation at a high cutoff (from f_s / 6 to
 // f_s / 4.8), where its 3rd harmonic would fold back (see update_coefs())
 static const int32_t LOW_PASS_LEAK_STEP_MAX = 1 << (FILTER_G_FRACTION_BITS - 1);
 
@@ -31,6 +31,12 @@ static const int32_t LOW_PASS_LEAK_STEP_MAX = 1 << (FILTER_G_FRACTION_BITS - 1);
 // about 24 (as from about 48 with g: the same as a ceiling of 4.0 for small levels, while the kappa that makes up for
 // it stays right, as it follows the step)
 static const uint8_t LOW_PASS_LEAK_STEP_SHIFT = 2;
+
+// The weight of the leak of the low pass that is left at the top of the cutoff, from f_s / 4.8 up (Q30; 0 before v3.26.1):
+// the fade by the weight of the self-oscillation goes down to 1/4, not to 0, so that the Drive adds a little there too
+// (the 3rd harmonic about 12 dB lower than below the fade), with the aliasing below 5 kHz kept at -57 dB or lower
+// (1/2 would be -54 dB at Cutoff 120, Resonance 120, and Drive 120)
+static const int32_t LOW_PASS_LEAK_TOP_WEIGHT = 1 << (FILTER_TABLE_FRACTION_BITS - 2);
 
 // The bias of the leak of the low pass at most (see low_pass_leak()): 0.5 (2.0 in v3.25.0)
 static const int32_t LOW_PASS_BIAS_MAX = FILTER_ONE >> 1;
@@ -868,7 +874,10 @@ private:
     // The step of the leak of the low pass integrator (see LOW_PASS_LEAK_STEP_MAX), taken at once (not ramped).
     // It takes out of the self-oscillation as the leak of the band pass does at h, the two states running at about
     // the same amplitude, so kappa is raised by 1 + step / h, so that the level holds as without it
-    int32_t low_pass_leak_step = multiply_shift_right(minimum(g << LOW_PASS_LEAK_STEP_SHIFT, LOW_PASS_LEAK_STEP_MAX), self_osc_weight, FILTER_TABLE_FRACTION_BITS);
+    // At a high cutoff, faded down to LOW_PASS_LEAK_TOP_WEIGHT (not to 0), so that the Drive still adds a little there
+    const int32_t low_pass_leak_weight = LOW_PASS_LEAK_TOP_WEIGHT
+                                       + multiply_shift_right((1 << FILTER_TABLE_FRACTION_BITS) - LOW_PASS_LEAK_TOP_WEIGHT, self_osc_weight, FILTER_TABLE_FRACTION_BITS);
+    int32_t low_pass_leak_step = multiply_shift_right(minimum(g << LOW_PASS_LEAK_STEP_SHIFT, LOW_PASS_LEAK_STEP_MAX), low_pass_leak_weight, FILTER_TABLE_FRACTION_BITS);
     m_low_pass_leak_step = low_pass_leak_step << (31 - FILTER_G_FRACTION_BITS);  // Q31 (at most 0.5)
     self_osc_k += multiply_shift_right(self_osc_k, multiply_shift_right(low_pass_leak_step, LOW_PASS_LEAK_OVER_H_Q16, 16),
                                        FILTER_G_FRACTION_BITS);
