@@ -37,19 +37,22 @@
 
 ## Results
 
-- v3.27.3 (v3.24.0 in parentheses)
-- Against v3.27.0 (Osc 1 Tri folded: at a high g * frequency, from 9.6 kHz up, the two odd Fold Gains around it mixed instead, up to 21 kHz):
-  the same but Tri folded at C7 with Fold Gain x8.5 and x9 (above 9.6 kHz), now -82 dB in 12-24 kHz (-47 dB in v3.27.0, as capped at 12 kHz), and brighter
+- v3.27.0 (v3.24.0 in parentheses)
+- Against v3.26.0 (a quarter of the saturation of the low pass left at the top of the cutoff, from Cutoff 116 up, so that the Drive adds a little there):
+  the same up to Cutoff 110 and at Drive 0; at Cutoff 120 and 127 with Drive 96-120, higher where it adds the harmonics, below 5 kHz up to -54 dB
+  (Pls at Cutoff 120, Resonance 120, and Drive 120; -55 dB in v3.26.0), and at Cutoff 127 with Resonance 120 up to -55 dB (-64 to -67 dB in v3.26.0),
+  and in 12-24 kHz by up to 10 dB with Resonance 0 (Saw at Cutoff 127 and Drive 120: -55 dB, -65 dB in v3.26.0); with Resonance 120 in 12-24 kHz,
+  as it holds the resonant peak down, lower in places (e.g. Saw at Cutoff 127 and Drive 96: -41 dB, -32 dB in v3.26.0).
+  The products as the high words (smmul) change the rounding: about the same, but at Cutoff 16, against the very low output (below)
 - In short, the aliasing is low enough in almost all cases: -54 dB or lower below 5 kHz (heard the most); the higher values are above 12 kHz
   at a high Cutoff with a high Resonance and Drive (hard to hear, and among the harmonics), the Osc's own (raised by the resonance), or against a very low output;
   the exception is a high Resonance at Cutoff 127 into a high Distortion Drive (-34 dB below 5 kHz, as v3.24.0)
 - The Osc alone: -57 dB or lower in both bands at C3 to C7, but Tri folded at a high note above 12 kHz (below)
     - Below 5 kHz: Saw, Sqr, and Pls -63 dB or lower; the Sync Square -60 dB, and the Wave Tables -58 dB at the most (WT 5);
       Sin and Tri, the folded too, -76 dB or lower
-    - Tri folded: -76 dB or lower below 5 kHz with any Fold Gain; above 12 kHz, -79 dB or lower up to C4, and with the odd gains up to C7
-      (a Triangle of the gain times the pitch), and more at a high note with a high Fold Gain below 9.6 kHz of the gain times the pitch,
-      where the corners of the fold are corrected (x8.5: C5 -63 dB and C6 -58 dB; x4.5: C6 -59 dB and C7 -53 dB); from 9.6 kHz up,
-      the two odd gains around it mixed in, -82 dB or lower (x8.5 and x9 at C7, -47 dB in v3.27.0)
+    - Tri folded: -76 dB or lower below 5 kHz with any Fold Gain; above 12 kHz, -79 dB or lower up to C4, and with the odd gains up to C6
+      (a Triangle of the gain times the pitch), and more at a high note with a high Fold Gain, where the folded wave goes up to near 24 kHz
+      (x8.5: C5 -63 dB, C6 -58 dB, and C7 -47 dB; x4.5: C6 -59 dB and C7 -53 dB; x9: C7 -47 dB)
 - The self-oscillation (Drive 0): its 3rd harmonic folding back is -88 dB or lower (12-24 kHz, Cutoff 108-113), the fade-out of it
   from Cutoff 111 to 116 working as meant; from 116 up there is no self-oscillation (about -100 dBFS or lower: the values against it look high)
 - Filter Mode LP, below 5 kHz: -54 dB or lower almost everywhere, and -73 dB or lower at Cutoff 64
@@ -185,8 +188,8 @@
 | Tri | -86 / -110 (-86) | -81 / -105 (-81) | -86 / -110 (-86) | -87 / -111 (-87) | -86 / -110 (-86) |
 | Tri (Fold Gain x4.5, Morph 127) | -84 / -107 (-84) | -86 / -110 (-86) | -84 / -108 (-84) | -82 / -106 (-82) | -80 / -104 (-80) |
 | Tri (Fold Gain x5, Morph 127) | -87 / -111 (-87) | -85 / -109 (-85) | -86 / -110 (-86) | -87 / -110 (-87) | -87 / -111 (-87) |
-| Tri (Fold Gain x8.5, Morph 127) | -86 / -109 (-86) | -85 / -109 (-85) | -84 / -107 (-84) | -84 / -108 (-84) | -84 / -111 (-76) |
-| Tri (Fold Gain x9, Morph 127) | -85 / -109 (-85) | -87 / -111 (-87) | -87 / -111 (-87) | -88 / -112 (-88) | -84 / -111 (-76) |
+| Tri (Fold Gain x8.5, Morph 127) | -86 / -109 (-86) | -85 / -109 (-85) | -84 / -107 (-84) | -84 / -108 (-84) | -76 / -98 (-76) |
+| Tri (Fold Gain x9, Morph 127) | -85 / -109 (-85) | -87 / -111 (-87) | -87 / -111 (-87) | -88 / -112 (-88) | -76 / -98 (-76) |
 | WT 0 (Position 64) | -62 / -85 (-62) | -68 / -91 (-68) | -66 / -89 (-66) | -64 / -87 (-64) | -69 / -92 (-69) |
 | WT 1 (Position 64) | -64 / -84 (-64) | -70 / -90 (-70) | -69 / -89 (-69) | -63 / -84 (-63) | -73 / -93 (-73) |
 | WT 2 (Position 64) | -63 / -83 (-63) | -70 / -89 (-70) | -67 / -86 (-67) | -64 / -83 (-64) | -72 / -92 (-72) |
@@ -210,8 +213,8 @@
 | Tri | -80 / -104 (-80) | -81 / -105 (-81) | -84 / -107 (-84) | -84 / -108 (-84) | -86 / -109 (-86) |
 | Tri (Fold Gain x4.5, Morph 127) | -84 / -108 (-84) | -84 / -108 (-84) | -79 / -103 (-79) | -59 / -83 (-59) | -53 / -77 (-53) |
 | Tri (Fold Gain x5, Morph 127) | -83 / -106 (-83) | -86 / -109 (-86) | -86 / -109 (-86) | -86 / -110 (-86) | -86 / -110 (-86) |
-| Tri (Fold Gain x8.5, Morph 127) | -84 / -108 (-84) | -82 / -106 (-82) | -63 / -87 (-63) | -58 / -81 (-58) | -82 / -109 (-47) |
-| Tri (Fold Gain x9, Morph 127) | -85 / -108 (-85) | -86 / -109 (-86) | -87 / -110 (-87) | -87 / -110 (-87) | -82 / -109 (-47) |
+| Tri (Fold Gain x8.5, Morph 127) | -84 / -108 (-84) | -82 / -106 (-82) | -63 / -87 (-63) | -58 / -81 (-58) | -47 / -70 (-47) |
+| Tri (Fold Gain x9, Morph 127) | -85 / -108 (-85) | -86 / -109 (-86) | -87 / -110 (-87) | -87 / -110 (-87) | -47 / -70 (-47) |
 | WT 0 (Position 64) | -60 / -83 (-60) | -67 / -90 (-67) | -64 / -87 (-64) | -62 / -85 (-62) | -64 / -87 (-64) |
 | WT 1 (Position 64) | -62 / -82 (-62) | -70 / -90 (-70) | -67 / -87 (-67) | -63 / -84 (-63) | -69 / -89 (-69) |
 | WT 2 (Position 64) | -62 / -81 (-62) | -70 / -89 (-70) | -66 / -85 (-66) | -63 / -82 (-63) | -72 / -92 (-72) |

@@ -49,9 +49,7 @@
         - Shown: the ratio (e.g. ".50" at 0, "1.0" at 32, and "8.0" at 127)
     - Triangle Wave: Fold Gain (a wavefolder: the wave beyond ±1 folded back), x1 (0) to x9 (127), +1 every 16 values
         - At an odd gain (32, 64, 96, and 127), the folded wave is the Triangle Wave of the gain times the pitch
-        - At a high pitch, where the gain times the frequency is above 9.6 kHz, the two odd gains around the gain (the Triangle Waves
-          of them times the pitch) are mixed in instead, by the gain between them (all of them from 12 kHz up), with the gain lowered
-          so that the upper one times the frequency stays within 21 kHz (e.g. about x8 at C7), so that it stays bright with little aliasing
+        - Lowered at a high pitch, so that the gain times the frequency stays within 12 kHz (e.g. x5.7 at C7)
         - Shown: the gain, not as lowered (e.g. "1.0" at 0, "5.0" at 64, and "9.0" at 127)
     - Sine Wave (Frequency Modulation or Phase Modulation): Modulation Depth, up to 4 periods of the phase at 127
         - Shown: the depth in periods (e.g. ".50" at 16, "2.0" at 64, and "4.0" at 127)
