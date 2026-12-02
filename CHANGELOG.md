@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.27.2 (2026-??-??):
+- v3.27.2 (2026-12-02):
     - PRA32-U2 Editor: Panel & Step Sequencer: the operations on the Panel Channel from MIDI In (e.g. a MIDI controller) taken as PRA32-U2 takes them,
       so that the editor and PRA32-U2 keep the same values: Seq Rand Pitch and Velo (CC 112, 113) and Init Panel Prms (CC 104) done by the editor
       instead, Set Basic Ch (CC 114) followed, and Panel Play and Panel Key (CC 111, 110) shown
