@@ -1,4 +1,4 @@
-# Digital Synth PRA32-U2 v3.27.1
+# Digital Synth PRA32-U2 v3.27.2
 
 - 2026-12-02 ISGK Instruments
 - <https://github.com/risgk/digital-synth-pra32-u2>
@@ -140,7 +140,7 @@ graph LR
 ### Programs and Presets
 
 - PRA32-U2 Editor sends the parameters to PRA32-U2 as Control Changes; its presets are its own, and PRA32-U2 keeps its own programs (#0-31)
-- Program Changes via PRA32-U2 Editor (from "MIDI In" on the MIDI Ch of the Editor) are not passed to PRA32-U2:
+- Program Changes via PRA32-U2 Editor (from "MIDI In" on the MIDI Ch of the Editor; also by CC, CC #112-119 and #111, whatever the value) are not passed to PRA32-U2:
   PRA32-U2 Editor recalls the preset instead, and sends its parameters as Control Changes
     - #0-15: the user presets of PRA32-U2 Editor (stored in the Web browser), not the programs #0-15 of PRA32-U2 (written by Write)
     - #16-31: the factory presets (the same as the programs #16-31 of PRA32-U2)
@@ -313,11 +313,11 @@ graph LR
 
 ![CC0](http://i.creativecommons.org/p/zero/1.0/88x31.png)
 
-**Digital Synth PRA32-U2 v3.27.1 by ISGK Instruments (Ryo Ishigaki)**
+**Digital Synth PRA32-U2 v3.27.2 by ISGK Instruments (Ryo Ishigaki)**
 
 To the extent possible under law, ISGK Instruments (Ryo Ishigaki)
 has waived all copyright and related or neighboring rights
-to Digital Synth PRA32-U2 v3.27.1.
+to Digital Synth PRA32-U2 v3.27.2.
 
 You should have received a copy of the CC0 legalcode along with this
 work.  If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.

@@ -221,6 +221,13 @@
         - Undo (and Redo) brings back the values before them, and sends them to PRA32-U2 (as Undo does): Write or Export to keep those got
         - The values that come by MIDI In on the Panel Channel (e.g. by Dump Panel on the panel) are taken too
         - MIDI In goes on to MIDI Out (as the other messages), so the values go back to PRA32-U2, the same (nothing changes)
+        - NOTE: Select PRA32-U2 as "MIDI In" only to get the values, and then back to "(None)" (or to a MIDI keyboard): as MIDI In goes on
+          to MIDI Out, the MIDI Clocks of PRA32-U2 (Panel MIDI Tx) would come back to it, and with Seq Clock Src Aut, keep going round
+          (the Step Sequencer far too fast; Int stops it)
+    - The operations on the Panel Channel from MIDI In (e.g. a MIDI controller) are taken as PRA32-U2 takes them (ready at 0-31, and done at 96-127),
+      so that the editor and PRA32-U2 keep the same values: Seq Rand Pitch and Velo (CC #112, #113) and Init Panel Prms (CC #104) are done by the editor
+      instead (as its buttons, with the values sent); Set Basic Ch (CC #114) is passed on, and the Basic Ch of the editor follows it; Panel Play
+      and Panel Key (CC #111, #110) are passed on, and shown. After Read Panel Prms or Undo Read (CC #103, #106), get the values by Get Panel
     - The values are kept (in the browser, and in the files of Export) by the names of the panel parameters (e.g. "SEQ_TEMPO"), as the synth parameters are
     - "Key" plays Panel Play Pitch while pressed (Panel Key, CC #110), as the Play Key in Key Mode and K+S; "Play" ("Seq Play" in K+S and Seq Mode)
       starts and stops (Panel Play, CC #111) the note in Key Mode, or the Step Sequencer in K+S and Seq Mode; in Drn, both retrigger the note
@@ -266,7 +273,7 @@
 
 | Page           | Parameter A          | Parameter B          |
 | :------------- | :------------------- | :------------------- |
-| A-0 Info       | PRA32-U2/P           | v3.27.1              |
+| A-0 Info       | PRA32-U2/P           | v3.27.2              |
 | A-1 Voice a    | Voice Mode           | Voice Asgn Mode      |
 | A-2 Voice b    | Voice Group Mode     |                      |
 | A-3 Pitch a    | Portamento Time      | Portamento Mode      |
