@@ -1,5 +1,7 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.27.1 (2026-??-??):
+    - Tested with Arduino-Pico version 6.4.0
 - v3.27.0 (2026-12-02):
     - Filter Drive: a little from the Cutoff 116 up too (e.g. the Filter open at 127; none before), a quarter of the saturation of
       the low pass left there; the Presets about the same (the difference -83 dB or lower)
