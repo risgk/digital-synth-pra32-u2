@@ -1960,6 +1960,9 @@ function onMIDIMessage(event) {
   }
 
   if ((event.data[0] == (CONTROL_CHANGE | panelCCCh())) && (event.data.length >= 3)) {
+    if (panelOnReceiveOperation(event.data)) {  // an operation done by the editor instead (not passed on)
+      return;
+    }
     panelOnReceiveValue(event.data[1], event.data[2]);  // the panel parameters (e.g. by Get Panel)
   }
 
@@ -5078,6 +5081,54 @@ function panelOnReceiveValue(cc, value) {
   panelReceiveTimer = setTimeout(function() { panelUpdateDisplay(); panelSave(); }, 50);  // once, after a dump
 }
 
+// The operations and the keys on the Panel Channel from MIDI In (e.g. a MIDI controller), taken as PRA32-U2 takes them,
+// so that the editor and PRA32-U2 keep the same values: an operation is ready at 0-31 and done at 96-127 (not ready at
+// first). Seq Rand Pitch and Velo (#112, #113) and Init Panel Prms (#104) are done by the editor instead (as its buttons,
+// sending the values; not passed on, nor their ready values); Set Basic Ch (#114, to MIDI Basic Ch #57) is passed on, and
+// the Basic Ch of the editor follows it (so that the Panel CC Ch stays that of PRA32-U2); Panel Play (#111) and Panel Key
+// (#110) are passed on, and shown. Returns true if the message is done here (not to be passed on). Read Panel Prms and
+// Undo Read (#103, #106) are passed on: the values that PRA32-U2 reads are got by Get Panel (MIDI In of PRA32-U2)
+const panelOperationReady = {};
+let panelReceivedBasicCh = null;  // MIDI Basic Ch (#57) received, for Set Basic Ch (#114)
+
+function panelOnReceiveOperation(data) {
+  const cc = data[1];
+  const value = data[2];
+  if (cc == 57) {
+    panelReceivedBasicCh = value & 0x0F;
+    return false;
+  }
+  if ((cc == 104) || (cc == 112) || (cc == 113) || (cc == 114)) {
+    if (value <= 31) {
+      panelOperationReady[cc] = true;
+    } else if (panelOperationReady[cc] && (value >= 96)) {
+      panelOperationReady[cc] = false;
+      if (cc == 104) {
+        panelInitValues();
+      } else if (cc == 112) {
+        panelRandomizeSteps(16);
+      } else if (cc == 113) {
+        panelRandomizeSteps(70);
+      } else {  // Set Basic Ch: passed on (on the Panel Channel before), and then the editor follows it
+        if (midiOutput) { midiOutput.send(data); }
+        if ((panelReceivedBasicCh !== null) && (panelReceivedBasicCh !== panelSettings.basicCh)) {
+          document.getElementById("selectPanelCh").selectedIndex = panelReceivedBasicCh;
+          onChangePanelCh();
+        }
+        return true;
+      }
+    }
+    return (cc != 114);  // Set Basic Ch (its ready value) is passed on
+  }
+  if (cc == 111) {  // Panel Play: Drn retriggers the note (not playing), as the button
+    panelPlaying = (PANEL_PLAY_MODES[(panelValues[53] * 10 + 128) >> 8] != "Drn") && (value >= 64);
+    panelUpdateDisplay();
+  } else if (cc == 110) {  // Panel Key: shown as pressed or released (not sent again)
+    document.getElementById("buttonPanelKey").classList.toggle("kbd-hold-on", value >= 64);
+  }
+  return false;
+}
+
 function panelOnChangeValue(cc, value) {
   if (cc == 53) { panelPlayModeChanged(panelValues[53], value); }
   panelValues[cc] = value;
@@ -5222,7 +5273,9 @@ function panelInitValues() {
 // Randomizes Seq Pitch 0-7 (16) or Seq Velo 0-7 (24) in the editor, and sends them, so that the editor shows the values
 function panelRandomizeSteps(firstCC) {
   panelPushUndo();
-  for (let i = 0; i < 8; i++) {
+  // Seq Pattern 4x4 (#62 at 64 and more): Seq Pitch 0-3 only (the pattern; 4-7 are the shifts), as PRA32-U2
+  const steps = ((firstCC == 16) && (panelValues[62] >= 64)) ? 4 : 8;
+  for (let i = 0; i < steps; i++) {
     panelValues[firstCC + i] = Math.floor(Math.random() * 128);
     panelSendCC(firstCC + i, panelValues[firstCC + i]);
   }
