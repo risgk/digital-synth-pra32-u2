@@ -1,6 +1,9 @@
 ## Digital Synth PRA32-U2 Changelog
 
 - v3.26.1 (2026-??-??):
+    - Filter: lighter (about 2-4% less of the load at the most, also in the Lite versions), with the products as the high words
+      (smmul) and no division; the sound about the same (within 0.1 dB of the spectrum, by the rounding)
+        - The Panner and the Distortion FX a little lighter too, by the same (the results exactly the same)
     - Tested with Arduino-Pico version 6.4.0
 - v3.26.0 (2026-12-01):
     - Filter Drive: less of the 2nd harmonic, about 6 dB below the 3rd (as much as the 3rd before); the Presets the same

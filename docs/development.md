@@ -80,6 +80,9 @@
 - The wave table lookups of the Osc (the most of the load) use INTERP0 of the SIO for the linear interpolation (`setup_interp()`: lane 0 blend, both lanes signed):
   the two samples are read as one 32-bit word (unaligned, which the Cortex-M33 allows) and written to BASE_1AND0 at once, each half sign-extended,
   and the weight is written as it is, as the blend uses only its 8 LSBs; the Load Estimate models INTERP0 the same way
+- The products of the Filter, the Panner, and the Distortion FX (per sample) are the high words (x * y / 2^32: `smmul`, `smmulr`, `smmlar`, `smmlsr`, a single instruction each),
+  with the operands scaled so that the shift is 32 (e.g. g in Q29, the gains of the Filter Mode in Q30): a shift other than 32 takes 2 more instructions,
+  and a sum of two products in 64 bits with the saturation about 10; a division by a constant is a product too (`sdiv` is 2-11 cycles)
 
 
 ## Load Estimate
