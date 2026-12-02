@@ -1,5 +1,7 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.27.2 (2026-??-??):
+    - Tested with Arduino-Pico version 6.4.0
 - v3.27.1 (2026-12-02):
     - PRA32-U2 Editor: Panel & Step Sequencer: User Preset (from Browser) and Import send all of the panel parameters, as Initialize
       does (only those that differed from the editor's before), so that PRA32-U2 gets them even if they were changed on its panel
