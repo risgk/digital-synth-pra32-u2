@@ -1,6 +1,9 @@
 ## Digital Synth PRA32-U2 Changelog
 
 - v3.27.3 (2026-??-??):
+    - PWM Audio: the 3rd-order noise shaping instead of the 1st order: the quantization noise lower below 13 kHz (by about 3 dB), higher above it
+    - Chorus: the delayed sound read by the 4-point cubic (Hermite) interpolation instead of the linear one: the high frequencies of it
+      not taken down (and modulated) by the sweep of the delay time (by up to 3 dB at 12 kHz before; about 1 dB now)
     - Tested with Arduino-Pico version 6.4.0
 - v3.27.2 (2026-12-02):
     - PRA32-U2 Editor: Panel & Step Sequencer: the operations on the Panel Channel from MIDI In (e.g. a MIDI controller) taken as PRA32-U2 takes them,
