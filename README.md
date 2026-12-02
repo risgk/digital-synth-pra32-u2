@@ -140,7 +140,7 @@ graph LR
 ### Programs and Presets
 
 - PRA32-U2 Editor sends the parameters to PRA32-U2 as Control Changes; its presets are its own, and PRA32-U2 keeps its own programs (#0-31)
-- Program Changes via PRA32-U2 Editor (from "MIDI In" on the MIDI Ch of the Editor) are not passed to PRA32-U2:
+- Program Changes via PRA32-U2 Editor (from "MIDI In" on the MIDI Ch of the Editor; also by CC, CC #112-119 and #111, whatever the value) are not passed to PRA32-U2:
   PRA32-U2 Editor recalls the preset instead, and sends its parameters as Control Changes
     - #0-15: the user presets of PRA32-U2 Editor (stored in the Web browser), not the programs #0-15 of PRA32-U2 (written by Write)
     - #16-31: the factory presets (the same as the programs #16-31 of PRA32-U2)

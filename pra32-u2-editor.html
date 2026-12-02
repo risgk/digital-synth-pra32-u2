@@ -2000,6 +2000,9 @@ function onMIDIMessage(event) {
         recallParameters(programIndex);
         return;
       }
+      // The other values are not passed on either, as PRA32-U2 would take one of them (e.g. 127 again) as its own Program
+      // Change (from its last value, which the editor did not pass on), and recall its own program
+      if (event.data[1] == number) { return; }
     } else if (number == SP_RAND_CTRL   ) {
       // Special Random Control
       var oldValue = specialRandomControlCCValue;
@@ -2008,6 +2011,7 @@ function onMIDIMessage(event) {
         setRandom();
         return;
       }
+      if (event.data[1] == number) { return; }  // not passed on, as Program Change by CC
     }
   }
 
