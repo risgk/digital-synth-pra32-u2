@@ -100,13 +100,18 @@ private:
     const int32_t d = maximum(a - ceiling, 0);
     // f(u) - u: zero up to the knee, -(a - 1)^2 / (2s) over the shoulder (1/4 or 1/2 of the square),
     // -(s / 2) - d past it, with the sign of -u (-1 above zero and 1 below, from the same weight)
-    const int32_t curved = multiply_shift_right(e, e, 23 + 2 - is_negative);
+    // (e times 16, within 2^28, so that the square is the high word: e^2 / 2^24, then 1 or 0 more, exactly the same)
+    const int32_t e_x16  = e * 16;
+    const int32_t curved = multiply_high(e_x16, e_x16) >> (1 - is_negative);
     const int32_t part   = (curved + d) * ((2 * is_negative) - 1);
     // Its antiderivative from 0 (of each side: at zero, both are zero): -(a - 1)^3 / (6s) (a third
     // of curved * e), -(s / 2) * d (d or d / 2), and -d^2 / 2
-    const int32_t antiderivative = - multiply_shift_right(multiply_shift_right(curved, e, 23), 1431655766, 32)  // 1431655766 = 2^32 / 3
+    // (the products as the high words, exactly the same: curved (within 2^23) times 32 by e times 16, and d (within 13.0,
+    // 2^26.7) times 16 squared)
+    const int32_t d_x16 = d * 16;
+    const int32_t antiderivative = - multiply_high(multiply_high(curved * 32, e_x16), 1431655766)  // 1431655766 = 2^32 / 3
                                    - (d - ((d >> 1) * is_negative))
-                                   - multiply_shift_right(d, d, 24);
+                                   - multiply_high(d_x16, d_x16);
     const int32_t step     = u - m_last_u[N];
     const int32_t is_short = (std::abs(step) < (ONE / 1000));
     // The difference of the antiderivatives over the step, in the curve's unit (one more shift by 23),

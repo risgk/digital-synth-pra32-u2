@@ -68,6 +68,13 @@ static INLINE int32_t multiply_shift_right(int32_t x, int32_t y, uint8_t z) {
   return static_cast<int32_t>((static_cast<int64_t>(x) * y) >> z);
 }
 
+// x * y / 2^32, rounded down: the high word of the product, a single instruction on the RP2350 (smmul, or the high word
+// of smull, as GCC takes it), where multiply_shift_right() by other than 32 takes 2 more (the high word and the low word
+// put together); with the operands scaled so that the shift is 32, it is the same result
+static INLINE int32_t multiply_high(int32_t x, int32_t y) {
+  return static_cast<int32_t>((static_cast<int64_t>(x) * y) >> 32);
+}
+
 static INLINE int32_t minimum(int32_t value_0, int32_t value_1) {
   return std::min(value_0, value_1);
 }

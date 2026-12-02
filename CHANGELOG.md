@@ -1,5 +1,12 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.27.0 (2026-12-02):
+    - Filter Drive: a little from the Cutoff 116 up too (e.g. the Filter open at 127; none before), a quarter of the saturation of
+      the low pass left there; the Presets about the same (the difference -83 dB or lower)
+    - Filter: lighter, about 2-4% less of the load at the most (also in the Lite versions), with the products as the high words
+      (smmul) and no division; the sound about the same (within 0.1 dB of the spectrum, by the rounding)
+        - The Panner and the Distortion FX a little lighter too, by the same (the results exactly the same)
+    - Tested with Arduino-Pico version 6.4.0
 - v3.26.0 (2026-12-01):
     - Filter Drive: less of the 2nd harmonic, about 6 dB below the 3rd (as much as the 3rd before); the Presets the same
     - Fixes: Voice Mode Mon and Lgt: a note on again (e.g. by two keyboards) was in the notes on twice, so that its first note off

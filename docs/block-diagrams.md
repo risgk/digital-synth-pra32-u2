@@ -79,8 +79,8 @@ integrator takes in, so that it saturates about the same at any cutoff, as the O
 filter does: at a fixed step it would be far stronger at a low cutoff), so that it saturates as
 Filter Drive goes up (next to nothing at 0): within the integrator, what the leak adds
 (mostly the 2nd and 3rd harmonics of the low pass, already rounded off by the cutoff) comes out integrated,
-rolled off by the cutoff again, which keeps the aliasing low, and it fades out at a high cutoff as
-the self-oscillation does (kappa raised to make up for what it takes out of the self-oscillation).
+rolled off by the cutoff again, which keeps the aliasing low, and it fades down to a quarter at a high cutoff as
+the self-oscillation fades out (to 0 before v3.27.0; kappa raised to make up for what it takes out of the self-oscillation).
 Both states have a clamp at 16 as a guard that ordinary use never reaches. The curve is biased by 1/4 (and a little more with the
 Drive, an eighth of the low pass's, 0.5 at most, since v3.25.0), so that the leak adds even
 harmonics as the band pass is driven (at a high Resonance or near the cutoff), with its
@@ -100,6 +100,14 @@ it was. The ceiling and the bias were 4.0 and 1/8 before v3.25.0: twice as wide 
 shape, so the band pass goes twice as high before the leak holds it down (the resonance of a loud
 input stands out more), and the self-oscillation, by the same k, has the same pitch and tone,
 twice as high in the loop and as loud out of the Filter as before.
+
+The two leaks differ on purpose, as they do different jobs. The leak of the band pass holds the resonance and the
+self-oscillation down, as a limiter (e.g. diodes) across the capacitor of an analog filter, whose time constant does not
+follow the cutoff: its rate fixed in time keeps the self-oscillation steady and the loop light (a shift at 48 kHz), and it
+bends sooner the lower the cutoff (about 6 dB more of the harmonics an octave down: a resonant bass at a low cutoff gets a
+little rough). The leak of the low pass makes the tone of the Drive, as the saturation of the OTAs whose gain sets the
+cutoff, in proportion to it, so that the Drive sounds about the same at any cutoff (at the fixed rate of the band pass, it
+would be far stronger at a low cutoff, the level and the tone changing with the cutoff, and fold back more).
 
 ```mermaid
 flowchart LR

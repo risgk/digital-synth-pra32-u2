@@ -80,6 +80,9 @@
 - The wave table lookups of the Osc (the most of the load) use INTERP0 of the SIO for the linear interpolation (`setup_interp()`: lane 0 blend, both lanes signed):
   the two samples are read as one 32-bit word (unaligned, which the Cortex-M33 allows) and written to BASE_1AND0 at once, each half sign-extended,
   and the weight is written as it is, as the blend uses only its 8 LSBs; the Load Estimate models INTERP0 the same way
+- The products of the Filter, the Panner, and the Distortion FX (per sample) are the high words (x * y / 2^32: `smmul`, `smmulr`, `smmlar`, `smmlsr`, a single instruction each),
+  with the operands scaled so that the shift is 32 (e.g. g in Q29, the gains of the Filter Mode in Q30): a shift other than 32 takes 2 more instructions,
+  and a sum of two products in 64 bits with the saturation about 10; a division by a constant is a product too (`sdiv` is 2-11 cycles)
 
 
 ## Load Estimate
@@ -92,7 +95,7 @@
 
 - [PRA32-U2 Aliasing Measurement](../aliasing-measurement/README.md) measures the aliasing of the Osc, the Filter, and the Distortion FX
   with PRA32-U2 Native on PC, at the Filter Cutoff, Resonance, Drive, and Mode, and the Distortion Drive of a few values, with Saw, Pls (Morph 127), and Sin,
-  and keeps the latest measurement (v3.26.0); in short, the aliasing is low enough in almost all cases (-55 dB or lower below 5 kHz),
+  and keeps the latest measurement (v3.27.0); in short, the aliasing is low enough in almost all cases (-54 dB or lower below 5 kHz),
   the higher values being above 12 kHz at extreme settings, the Osc's own, or against a very low output
   (the exception: a high Resonance at Cutoff 127 into a high Distortion Drive, -34 dB below 5 kHz):
     - Filter Mode LP, below 5 kHz, -55 dB or lower almost everywhere: the Filter adds next to nothing by itself (Sin -67 dB or lower with any Drive from Cutoff 64 up),
