@@ -918,7 +918,7 @@ span.cc {
 }
 </style>
 <script>
-const APP_NAME_VERSION = "PRA32-U2 Editor v3.27.0";
+const APP_NAME_VERSION = "PRA32-U2 Editor v3.27.1";
 
 // localStorage that throws (e.g. disabled by the Web browser) is replaced by one in memory, as the start of the page
 // reads it without try / catch. The settings are then kept only until the page is closed
@@ -4991,6 +4991,17 @@ function panelSetValues(newValues) {
   panelSave();
 }
 
+// The same, but sends all of the values (as Initialize, in the order of sendPanelCurrent()), not only those that differ from
+// the editor's: for User Preset and Import, so that PRA32-U2 gets them even if it differs from the editor (e.g. changed on
+// its panel), as a preset of the synth parameters does; Undo and Redo send only the differences
+function panelSetValuesAll(newValues) {
+  panelPlayModeChanged(panelValues[53], newValues[53]);
+  panelValues = Object.assign({}, newValues);
+  panelUpdateDisplay();
+  panelSave();
+  sendPanelCurrent();
+}
+
 function panelUndo() {
   if (!panelUndoStack.length) { return; }
   panelRedoStack.push(Object.assign({}, panelValues));
@@ -5255,7 +5266,7 @@ function panelUpdateTargetOptions() {
 }
 
 // The panel parameters kept in the browser (one set): Store keeps the current ones, and User Preset sets them in the editor
-// and sends them (Undo can bring back those before)
+// and sends them, all of them (Undo can bring back those before)
 const PANEL_MEMORY_KEY = "keyPanelMemory";
 
 function panelGetMemory() {
@@ -5274,7 +5285,7 @@ function panelRecall() {
   const data = panelGetMemory();
   if (!data) { return; }
   panelPushUndo();
-  panelSetValues(panelValuesOf(data));
+  panelSetValuesAll(panelValuesOf(data));
 }
 
 function panelStore() {
@@ -5331,7 +5342,7 @@ function panelImport(event) {
     if (!data || !data.values) { throw new Error("no panel parameters"); }
     if (!confirm("Import the panel parameters?")) { return; }  // as Import Current
     panelPushUndo();
-    panelSetValues(panelValuesOf(data));
+    panelSetValuesAll(panelValuesOf(data));
     // The Basic Channel too, if the file has it (a backup) and it is another
     const basicCh = parseInt(data.basicCh);
     if ((basicCh >= 1) && (basicCh <= 16) && (basicCh !== panelBasicCh()) && panelConfirmSetBasicCh(basicCh)) {
