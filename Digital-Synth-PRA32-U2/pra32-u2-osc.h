@@ -8,6 +8,7 @@
 #include "pra32-u2-noise-gen.h"
 #include "pra32-u2-osc-table.h"
 #include "pra32-u2-osc-tri-fold-table.h"
+#include "pra32-u2-osc-tri-fold-filter-table.h"
 #include "pra32-u2-osc-sqr-shape-table.h"
 #include "pra32-u2-osc-wave-shape-table-0.h"
 #include "pra32-u2-osc-wave-shape-table-1.h"
@@ -103,10 +104,14 @@ private:
   uint16_t       m_osc1_phase_modulation_frequency_ratio_candidate;  // By m_osc1_morph_current
   uint8_t        m_osc1_coarse[4];               // Osc 1 Tri: the Note Number of the mipmap of Osc 1,
   int32_t        m_tri_fold_g[4];                // the gain g of the triangle fold (Q12, 1 to 9),
-  int32_t        m_tri_fold_k[4];                // the jump of the slope at the peak of the Triangle Wave (per sample),
-  int32_t        m_tri_fold_k3[4];               // and that of the 3rd derivative (per sample^3),
-  uint32_t       m_tri_fold_inv_freq[4];         // 2^31 / the frequency,
-  int32_t        m_tri_fold_carry[4][3];         // and the corrections for this sample and the next 2
+  int32_t        m_tri_fold_k[4];                // the jump of the slope at the peak of the Triangle Wave (per sub-sample, 2x oversampled),
+  int32_t        m_tri_fold_k3[4];               // and that of the 3rd derivative (per sub-sample^3),
+  uint32_t       m_tri_fold_inv_freq[4];         // 2^31 / the frequency of a sub-sample,
+  int32_t        m_tri_fold_carry[4][3];         // the corrections for the next 3 sub-samples,
+  int32_t        m_tri_fold_sub_a[4][8];         // the sub-samples at n - 1/2 (the last 4, twice) and at n (the last 8, twice),
+  int32_t        m_tri_fold_sub_b[4][16];        // for the decimation filter,
+  uint32_t       m_tri_fold_sub_index[4];        // where the next ones are written,
+  uint32_t       m_tri_fold_ahead[4];            // and the phase ahead of Osc 1 (the delay of the filter)
   int16_t        m_mixer_noise_sub_osc_target;
   int32_t        m_mixer_noise_sub_osc_stage_1;
   int32_t        m_mixer_noise_sub_osc_current;
@@ -179,6 +184,10 @@ public:
   , m_tri_fold_k3()
   , m_tri_fold_inv_freq()
   , m_tri_fold_carry()
+  , m_tri_fold_sub_a()
+  , m_tri_fold_sub_b()
+  , m_tri_fold_sub_index()
+  , m_tri_fold_ahead()
   , m_mixer_noise_sub_osc_target()
   , m_mixer_noise_sub_osc_stage_1()
   , m_mixer_noise_sub_osc_current()
@@ -805,44 +814,32 @@ if constexpr (RESTRICT_SQR_WT == false) {
       // the Triangle Wave of g times the frequency (the slave, band-limited by its mipmap), whose phase g * x / 4
       // follows the naive Triangle Wave x of Osc 1, so that it runs backward after each peak of x: the turns at
       // the peaks, 2 a period, are the only corners left, each corrected for the jumps of its slope (the 4-point
-      // PolyBLAMP) and of its 3rd derivative, over the 4 samples around it (see update_tri_fold()); the Morph
-      // mixes the Triangle Wave (0, exactly as before) and the folded one (127), 2 values a step, as the Saw
-      // and the Square Waves
+      // PolyBLAMP) and of its 3rd derivative, over the 4 sub-samples around it; 2x oversampled (2 sub-samples a
+      // sample, see tri_fold_2()), so that the corrections hold up to twice the frequency, and taken back to the
+      // sampling rate by a half-band filter (see update_tri_fold()); the Morph mixes the Triangle Wave (0, exactly
+      // as before) and the folded one (127), 2 values a step, as the Saw and the Square Waves
       int32_t x = get_wave_level(m_wave_table[N], osc1_phase);  // Q13
       int32_t wave = x;
       int32_t tri_mix = m_osc1_morph_mix_q4;
 if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the Saw and the Square Waves
-        uint32_t q = (osc1_phase + 0x400000) & 0xFFFFFF;  // the peak -1 at 0, +1 at 0x800000
-        int32_t tri = (1 << 22) - std::abs(static_cast<int32_t>(q) - 0x800000);  // the naive Triangle Wave (Q22)
-        uint32_t slave_phase = static_cast<uint32_t>((static_cast<int64_t>(tri) * m_tri_fold_g[N]) >> 12);  // g * x / 4 of a period
-        int32_t c0 = m_tri_fold_carry[N][0];
-        int32_t c1 = m_tri_fold_carry[N][1];
-        int32_t c2 = m_tri_fold_carry[N][2];
-        int32_t c3 = 0;
+        // The sub-samples at n - 1/2 (a) and n (b), ahead of Osc 1 by the delay of the filter (3.5 samples)
+        int32_t y_a, y_b;
+        tri_fold_2<N>((osc1_phase + 0x400000 + m_tri_fold_ahead[N]) & 0xFFFFFF, y_a, y_b);  // the peak -1 at 0, +1 at 0x800000
 
-        // A peak of x between the next sample and the one after (one sample ahead, as the corrections start a
-        // sample before it): the weights of this sample to the one after it, by the time t from the next sample
-        // to the peak (Q15, the table of 64 steps, lerp), times the jumps (the signs: -k at +1, +k at -1)
-        uint32_t q_next = q + m_freq[N];
-        uint32_t peak = ((q_next >> 23) + 1) << 23;  // the peak next after it (+1 at 0x800000, -1 at 0x1000000)
-        if (q_next + m_freq[N] >= peak) {
-          int32_t t = static_cast<int32_t>(((peak - q_next) * m_tri_fold_inv_freq[N]) >> 16);
-          boolean plus_1 = ((peak & 0xFFFFFF) == 0x800000);
-          int32_t k1 = plus_1 ? -m_tri_fold_k[N]  : m_tri_fold_k[N];
-          int32_t k3 = plus_1 ? -m_tri_fold_k3[N] : m_tri_fold_k3[N];
-          const int16_t* w0 = &g_osc_tri_fold_weight_table[(t >> 9) * 8];
-          const int16_t* w1 = w0 + 8;
-          int32_t f = t & 0x1FF;
-          c0 += ((k1 * (w0[0] + (((w1[0] - w0[0]) * f) >> 9))) + (k3 * (w0[4] + (((w1[4] - w0[4]) * f) >> 9)))) >> 16;
-          c1 += ((k1 * (w0[1] + (((w1[1] - w0[1]) * f) >> 9))) + (k3 * (w0[5] + (((w1[5] - w0[5]) * f) >> 9)))) >> 16;
-          c2 += ((k1 * (w0[2] + (((w1[2] - w0[2]) * f) >> 9))) + (k3 * (w0[6] + (((w1[6] - w0[6]) * f) >> 9)))) >> 16;
-          c3 += ((k1 * (w0[3] + (((w1[3] - w0[3]) * f) >> 9))) + (k3 * (w0[7] + (((w1[7] - w0[7]) * f) >> 9)))) >> 16;
-        }
-
-        int32_t y = get_wave_level(m_wave_table[N + 8], slave_phase) + c0;
-        m_tri_fold_carry[N][0] = c1;
-        m_tri_fold_carry[N][1] = c2;
-        m_tri_fold_carry[N][2] = c3;
+        // The half-band filter (15 taps of 96 kHz, 8 of them 0): a(n - 3) at the center (0.5), and the pairs of b around it,
+        // b(n - 4 + i) and b(n - 3 - i) (i = 1 to 4); the windows are written twice, so that they are read as they are
+        uint32_t index = m_tri_fold_sub_index[N];
+        int32_t* sub_a = m_tri_fold_sub_a[N];
+        int32_t* sub_b = m_tri_fold_sub_b[N];
+        sub_a[index & 3]       = y_a;
+        sub_a[(index & 3) + 4] = y_a;
+        sub_b[index]           = y_b;
+        sub_b[index + 8]       = y_b;
+        m_tri_fold_sub_index[N] = (index + 1) & 7;
+        const int32_t* b = &sub_b[index + 1];  // b(n - 7) to b(n)
+        int32_t y = ((sub_a[(index & 3) + 1] << (TRI_FOLD_FILTER_BITS - 1)) +
+                     (g_osc_tri_fold_filter_table[0] * (b[4] + b[3])) + (g_osc_tri_fold_filter_table[1] * (b[5] + b[2])) +
+                     (g_osc_tri_fold_filter_table[2] * (b[6] + b[1])) + (g_osc_tri_fold_filter_table[3] * (b[7] + b[0]))) >> TRI_FOLD_FILTER_BITS;
 
         wave = x + (((y - x) * tri_mix) >> (6 + 4));
 }
@@ -1042,16 +1039,63 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
     m_osc1_shape_eg_target[N] = (eg_level * (m_shape_eg_amt_current >> 9)) >> (6 + 7);
   }
 
+  // Osc 1 Tri: the corrections at a peak of the naive Triangle Wave between the sub-sample after q and the one after it
+  // (one sub-sample ahead, as the corrections start a sub-sample before it): the weights of the sub-sample at q to the one
+  // 3 after it (c0 to c3), by the time t from the next sub-sample to the peak (Q15, the table of 64 steps, lerp), times
+  // the jumps (the signs: -k at +1, +k at -1)
+  template <uint8_t N>
+  INLINE void tri_fold_corner(uint32_t q, uint32_t freq_sub, int32_t& c0, int32_t& c1, int32_t& c2, int32_t& c3) {
+    uint32_t q_next = q + freq_sub;
+    uint32_t peak = ((q_next >> 23) + 1) << 23;  // the peak next after it (+1 at 0x800000, -1 at 0x1000000)
+    if (q_next + freq_sub >= peak) {
+      int32_t t = static_cast<int32_t>(((peak - q_next) * m_tri_fold_inv_freq[N]) >> 16);
+      boolean plus_1 = ((peak & 0xFFFFFF) == 0x800000);
+      int32_t k1 = plus_1 ? -m_tri_fold_k[N]  : m_tri_fold_k[N];
+      int32_t k3 = plus_1 ? -m_tri_fold_k3[N] : m_tri_fold_k3[N];
+      const int16_t* w0 = &g_osc_tri_fold_weight_table[(t >> 9) * 8];
+      const int16_t* w1 = w0 + 8;
+      int32_t f = t & 0x1FF;
+      c0 += ((k1 * (w0[0] + (((w1[0] - w0[0]) * f) >> 9))) + (k3 * (w0[4] + (((w1[4] - w0[4]) * f) >> 9)))) >> 16;
+      c1 += ((k1 * (w0[1] + (((w1[1] - w0[1]) * f) >> 9))) + (k3 * (w0[5] + (((w1[5] - w0[5]) * f) >> 9)))) >> 16;
+      c2 += ((k1 * (w0[2] + (((w1[2] - w0[2]) * f) >> 9))) + (k3 * (w0[6] + (((w1[6] - w0[6]) * f) >> 9)))) >> 16;
+      c3 += ((k1 * (w0[3] + (((w1[3] - w0[3]) * f) >> 9))) + (k3 * (w0[7] + (((w1[7] - w0[7]) * f) >> 9)))) >> 16;
+    }
+  }
+
+  // Osc 1 Tri: the 2 sub-samples of the folded wave, at q - (the frequency / 2) (a) and q (b), q the phase of the naive
+  // Triangle Wave, with the corrections of both, and those carried over to the next 3 sub-samples, at once
+  template <uint8_t N>
+  INLINE void tri_fold_2(uint32_t q, int32_t& y_a, int32_t& y_b) {
+    uint32_t freq_sub = m_freq[N] >> 1;
+    uint32_t q_a = (q - freq_sub) & 0xFFFFFF;
+    int32_t tri_a = (1 << 22) - std::abs(static_cast<int32_t>(q_a) - 0x800000);  // the naive Triangle Wave (Q22)
+    int32_t tri_b = (1 << 22) - std::abs(static_cast<int32_t>(q)   - 0x800000);
+    int32_t c0 = m_tri_fold_carry[N][0];
+    int32_t c1 = m_tri_fold_carry[N][1];
+    int32_t c2 = m_tri_fold_carry[N][2];
+    int32_t c3 = 0;
+    int32_t c4 = 0;
+    tri_fold_corner<N>(q_a, freq_sub, c0, c1, c2, c3);
+    tri_fold_corner<N>(q,   freq_sub, c1, c2, c3, c4);
+    const int16_t* slave_table = m_wave_table[N + 8];
+    y_a = get_wave_level(slave_table, static_cast<uint32_t>((static_cast<int64_t>(tri_a) * m_tri_fold_g[N]) >> 12)) + c0;  // g * x / 4 of a period
+    y_b = get_wave_level(slave_table, static_cast<uint32_t>((static_cast<int64_t>(tri_b) * m_tri_fold_g[N]) >> 12)) + c1;
+    m_tri_fold_carry[N][0] = c2;
+    m_tri_fold_carry[N][1] = c3;
+    m_tri_fold_carry[N][2] = c4;
+  }
+
   // Osc 1 Tri: the gain g of the triangle fold by the Shape, 1 (0) to 9 (128), 1 / 16 a value, so that
   // every integer is at a value (at an odd one, the folded wave is the Triangle Wave of g times the pitch), capped so
-  // that g times the frequency stays within TRI_FOLD_CAP_HZ (where the band of the folded wave is, about): the mipmap of the
-  // slave (the Note Number of Osc 1 plus 12 log2(g), rounded up by a table of 16), 2^31 / the frequency for the
-  // time of a peak (a 32-bit division a voice, and the cap is 8 times it in Q12, as TRI_FOLD_CAP_HZ is a quarter
-  // of the sampling rate), and the jumps at a peak: of the slope, 2 * T'(g / 4) * v (per sample), and of the 3rd
-  // derivative, 2 * T'''(g / 4) * v^3 (per sample^3), v = g * frequency (the periods of the slave a sample), T' and
-  // T''' those of the slave there, by its table (over 1 / 256 of a period on each side, and the 3rd difference
-  // by 1 / 16 of a period)
-  static const uint32_t TRI_FOLD_CAP_HZ = 12000;  // SAMPLING_RATE / 4
+  // that g times the frequency stays within TRI_FOLD_CAP_HZ (where the band of the folded wave is, about; below the
+  // pass band of the half-band filter, and within a quarter of the rate of the sub-samples, where the corrections hold):
+  // the mipmap of the slave (the Note Number of Osc 1 plus 12 log2(g), rounded up by a table of 16), 2^31 / the frequency
+  // of a sub-sample for the time of a peak (2 32-bit divisions a voice; the cap is 12 times 2^31 / the frequency in Q12,
+  // as TRI_FOLD_CAP_HZ is 3 / 8 of the sampling rate), the jumps at a peak: of the slope, 2 * T'(g / 4) * v (per sub-sample),
+  // and of the 3rd derivative, 2 * T'''(g / 4) * v^3 (per sub-sample^3), v = g * frequency / 2 (the periods of the slave a
+  // sub-sample), T' and T''' those of the slave there, by its table (over 1 / 256 of a period on each side, and the 3rd
+  // difference by 1 / 16 of a period), and the phase ahead of Osc 1 by the delay of the filter (3.5 samples)
+  static const uint32_t TRI_FOLD_CAP_HZ = 18000;  // SAMPLING_RATE * 3 / 8
   // (not with RESTRICT_SQR_WT, where the folded one is not used)
   template <uint8_t N, boolean RESTRICT_SQR_WT = false>
   INLINE void update_tri_fold() {
@@ -1061,11 +1105,13 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
 
     static const uint8_t semitones_table[16] = { 0, 2, 3, 3, 4, 5, 6, 7, 8, 8, 9, 10, 10, 11, 11, 12 };
 
-    uint32_t freq = maximum(m_freq[N], 1u);
+    uint32_t freq = maximum(m_freq[N], 2u);
     uint32_t inv_freq = 0x80000000u / freq;
+    uint32_t freq_sub = freq >> 1;
+    uint32_t inv_freq_sub = 0x80000000u / freq_sub;
     int32_t shape = maximum(m_osc1_shape_current[N] - (128 << 8), 0);  // 0 to 128 << 8
     int32_t g = (1 << 12) + shape;  // Q12, 1 to 9 (the Shape in Q8 is 1 / 16 of g in Q12)
-    g = maximum(minimum(g, static_cast<int32_t>(minimum(inv_freq, 0x0FFFFFFFu) << 3)), (1 << 12));
+    g = maximum(minimum(g, static_cast<int32_t>(minimum(inv_freq, 0x07FFFFFFu) * 12)), (1 << 12));
 
     int32_t e = 31 - __builtin_clz(static_cast<uint32_t>(g));  // 12 to 15
     int32_t semitones = (12 * (e - 12)) + semitones_table[(g >> (e - 4)) & 0x0F];
@@ -1073,18 +1119,19 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
 
     uint32_t peak_phase = static_cast<uint32_t>(g) << 10;  // g / 4 of a period
     int32_t tdiff = get_wave_level(slave_table, peak_phase + (1 << 16)) - get_wave_level(slave_table, peak_phase - (1 << 16));
-    int32_t gf = (g * static_cast<int32_t>(freq >> 8)) >> 12;  // v * 2^16, 2^14 at most (the cap)
+    int32_t gf = (g * static_cast<int32_t>(freq_sub >> 8)) >> 12;  // v * 2^16, 0.1875 * 2^16 at most (the cap)
 
     int32_t tdiff3 = get_wave_level(slave_table, peak_phase + (2 << 20)) - (2 * get_wave_level(slave_table, peak_phase + (1 << 20)))
                    + (2 * get_wave_level(slave_table, peak_phase - (1 << 20))) - get_wave_level(slave_table, peak_phase - (2 << 20));
-    int64_t a = gf << 4;  // v * 16 (the steps of the 3rd difference a sample), Q16
+    int64_t a = gf << 4;  // v * 16 (the steps of the 3rd difference a sub-sample), Q16
     int64_t cube = (((a * a) >> 16) * a) >> 16;
 
     m_wave_table[N + 8]   = slave_table;
     m_tri_fold_g[N]        = g;
     m_tri_fold_k[N]        = (tdiff * gf) >> 8;
     m_tri_fold_k3[N]       = static_cast<int32_t>((tdiff3 * cube) >> 16);
-    m_tri_fold_inv_freq[N] = inv_freq;
+    m_tri_fold_inv_freq[N] = inv_freq_sub;
+    m_tri_fold_ahead[N]    = (freq * 7) >> 1;
   }
 
   // The offsets of the 16 waves of Sqr and WT for their Shape (and Morph), not computed with

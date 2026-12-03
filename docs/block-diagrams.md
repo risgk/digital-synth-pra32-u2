@@ -61,7 +61,8 @@ How each Osc 1 Wave is made, and what the Osc 1 Shape and the Osc 1 Morph do:
 
 The fold of Tri: folding at +1 and -1 is itself a Triangle of the input (a period of 4), so the Triangle x folded by a gain g
 is the Triangle read at the phase g x / 4, which turns back at each peak of x (a reverse sync); the Triangle Wave tables
-band-limit the folds, and only the 2 turns a period are corrected (the polyBLAMP, and the 3rd derivative)
+band-limit the folds, and only the 2 turns a period are corrected (the polyBLAMP, and the 3rd derivative), 2x oversampled
+(taken back by a half-band filter), so that the corrections hold with the gain times the frequency up to 18 kHz
 
 
 ## Filter

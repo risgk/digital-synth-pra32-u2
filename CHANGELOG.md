@@ -4,6 +4,8 @@
     - PWM Audio: the 3rd-order noise shaping instead of the 1st order: the quantization noise lower below 13 kHz (by about 3 dB), higher above it
     - Chorus: the delayed sound read by the 4-point cubic (Hermite) interpolation instead of the linear one: the high frequencies of it
       not taken down (and modulated) by the sweep of the delay time (by up to 3 dB at 12 kHz before; about 1 dB now)
+    - Osc 1 Tri (Fold Gain): 2x oversampled, and the gain times the frequency capped at 18 kHz instead of 12 kHz (e.g. x8.6 at C7, x5.7 before):
+      brighter at a high pitch, with about the same aliasing (lower below 18 kHz, a little higher near 24 kHz)
     - Tested with Arduino-Pico version 6.4.0
 - v3.27.2 (2026-12-02):
     - PRA32-U2 Editor: Panel & Step Sequencer: the operations on the Panel Channel from MIDI In (e.g. a MIDI controller) taken as PRA32-U2 takes them,
