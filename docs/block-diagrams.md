@@ -75,13 +75,17 @@ loop equation, leak included, is solved every sample by the one-step simplified 
 which needs no division and lands close to the root. The leak's rate is fixed in time, so the sound
 does not change with the sampling rate. The low pass integrator leaks too (since v3.25.0), by the
 same curve with a bias that grows with the level the Drive brings into the loop ((gain - 1) / 64,
-0 at the Drive 0, 0.48 at 120: the 2nd harmonic about 6 dB below the 3rd; (gain - 1) / 16 in v3.25.0, the 2nd as much as the 3rd), at a step in proportion to the cutoff (4 * g, 0.5 at most, as what the
-integrator takes in, so that it saturates about the same at any cutoff, as the OTA of an analog
+0 at the Drive 0, 0.48 at 120: the 2nd harmonic about 6 dB below the 3rd; (gain - 1) / 16 in v3.25.0, the 2nd as much as the 3rd), at a step in proportion to the cutoff (4 * g, as what the
+integrator takes in, so that it saturates about the same at any cutoff up to about 1.9 kHz, as the OTA of an analog
 filter does: at a fixed step it would be far stronger at a low cutoff), so that it saturates as
 Filter Drive goes up (next to nothing at 0): within the integrator, what the leak adds
 (mostly the 2nd and 3rd harmonics of the low pass, already rounded off by the cutoff) comes out integrated,
 rolled off by the cutoff again, which keeps the aliasing low, and it fades down to a quarter at a high cutoff as
 the self-oscillation fades out (to 0 before v3.27.0; kappa raised to make up for what it takes out of the self-oscillation).
+Above about 1.9 kHz (Cutoff 87), the step is held at 0.5 (the step of the leak of the band pass), so the saturation gets milder
+as the cutoff goes up from there (the step a half of 4 * g at 4 kHz, Cutoff 99), before the fade from f_s / 6 (8 kHz).
+At a low cutoff, the step is small (0.0034 at Cutoff 0), and what it rounds stays far below the output
+(the inharmonic part -118 dBFS or lower at Cutoff 0-16, with any Drive).
 Both states have a clamp at 16 as a guard that ordinary use never reaches. The curve is biased by 1/4 (and a little more with the
 Drive, an eighth of the low pass's, 0.5 at most, since v3.25.0), so that the leak adds even
 harmonics as the band pass is driven (at a high Resonance or near the cutoff), with its
@@ -107,7 +111,7 @@ self-oscillation down, as a limiter (e.g. diodes) across the capacitor of an ana
 follow the cutoff: its rate fixed in time keeps the self-oscillation steady and the loop light (a shift at 48 kHz), and it
 bends sooner the lower the cutoff (about 6 dB more of the harmonics an octave down: a resonant bass at a low cutoff gets a
 little rough). The leak of the low pass makes the tone of the Drive, as the saturation of the OTAs whose gain sets the
-cutoff, in proportion to it, so that the Drive sounds about the same at any cutoff (at the fixed rate of the band pass, it
+cutoff, in proportion to it, so that the Drive sounds about the same at any cutoff up to about 1.9 kHz (at the fixed rate of the band pass, it
 would be far stronger at a low cutoff, the level and the tone changing with the cutoff, and fold back more).
 
 ```mermaid
@@ -124,15 +128,15 @@ flowchart LR
     DIV --> OC["Output clip<br/>soft, linear up to 0.75"]
     OC --> OUT([Output])
     SC["Nonlinear leak<br/>biased 1/4, ceiling 8.0, one-step simplified Newton"] -.- I1
-    L2["Nonlinear leak (since v3.25.0)<br/>biased by the Drive, step 4g (0.5 at most)"] -.- I2
+    L2["Nonlinear leak (since v3.25.0)<br/>biased by the Drive, step 4g (0.5 at most),<br/>faded to 1/4 at a high cutoff"] -.- I2
     I1 -->|"−k·BP"| SUM
     I2 -->|"−LP"| SUM
     classDef nl fill:#FAECE7,stroke:#D85A30,color:#712B13
-    class SC,OC nl
+    class SC,L2,OC nl
 ```
 
-The same structure redrawn as an op-amp integrator filter. The asymmetric diode pair stands for
-the biased nonlinear leak, the coupling capacitor for the DC blocker, and the output clipper for the
+The same structure redrawn as an op-amp integrator filter. The asymmetric diode pairs stand for
+the biased nonlinear leaks (the one across C2, since v3.25.0, for the saturation of the low pass by the Drive), the coupling capacitor for the DC blocker, and the output clipper for the
 output clip. It is an interpretation, not a reproduction of an actual circuit.
 
 ```mermaid
@@ -141,7 +145,8 @@ flowchart LR
     IA --> A1["Summing amp Σ"]
     A1 -->|HP| A2["Integrator ∫<br/>C1"]
     D["Diode pair<br/>asymmetric"] -.-|across C1| A2
-    A2 -->|BP| A3["Integrator ∫<br/>C2, linear"]
+    A2 -->|BP| A3["Integrator ∫<br/>C2"]
+    D2["Diode pair<br/>biased by the Drive, scaled by the cutoff"] -.-|across C2| A3
     A1 -->|HP| MS["Filter Mode<br/>LP / BR / HP / BP, crossfaded"]
     A2 -->|BP| MS
     A3 -->|LP| MS
@@ -152,7 +157,7 @@ flowchart LR
     A2 -->|"R/k (resonance)"| A1
     A3 -->|R| A1
     classDef nl fill:#FAECE7,stroke:#D85A30,color:#712B13
-    class D,LIM nl
+    class D,D2,LIM nl
 ```
 
 
