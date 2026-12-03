@@ -1,10 +1,13 @@
 ## Digital Synth PRA32-U2 Changelog
 
 - v3.27.3 (2026-??-??):
-    - Osc 1 Tri (Fold Gain): 2x oversampled, with the gain times the frequency capped at 18 kHz instead of 12 kHz
-      (e.g. x8.6 at C7; x5.7 before): brighter at a high pitch, with about the same aliasing
-    - Chorus: the 4-point cubic interpolation instead of the linear one: the high frequencies less affected by the delay time sweep
-    - PWM Audio: the 3rd-order noise shaping instead of the 1st order: the noise lower below 13 kHz (by about 3 dB)
+    - Osc 1 Tri (Fold Gain): 2x oversampled
+        - The gain times the frequency capped at 18 kHz instead of 12 kHz (e.g. x8.6 at C7; x5.7 before)
+        - Brighter at a high pitch, with about the same aliasing
+    - Chorus: the 4-point cubic interpolation of the delayed sound instead of the linear one
+        - The high frequencies less affected by the delay time sweep (about 1 dB at 12 kHz; up to 3 dB before)
+    - PWM Audio: the 3rd-order noise shaping instead of the 1st order
+        - The noise lower below 13 kHz (by about 3 dB)
     - Tested with Arduino-Pico version 6.4.0
 - v3.27.2 (2026-12-02):
     - PRA32-U2 Editor: Panel & Step Sequencer: the operations on the Panel Channel from MIDI In (e.g. a MIDI controller) taken as PRA32-U2 takes them,
