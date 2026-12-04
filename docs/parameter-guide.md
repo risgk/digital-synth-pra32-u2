@@ -332,6 +332,9 @@
     - 0: +0% (min)
     - 64: +50%
     - 127: +100% (max)
+    - NOTE: With LFO Wave Sqr and LFO Rate 0, the LFO stays at 1.0, and so the after touch (and Modulation Wheel) modulates
+      LFO Mod Dst (by LFO Mod Amt) and the Cutoff (by LFO Filter Amt) directly (LFO Depth 0 for none without them);
+      with LFO Trig Mode Aut, On, VOn, or VAu, where a note on restarts the phase (with Off and VOf, it stays where it is, 0.0 in some cases)
 - Portamento Mode [ESw|ESw|LSw|LSw|LAu|EAu]: What turns on and off the Portamento, and how the pitch moves
     - 0 (0-12): Exponential Switch (ESw), The Portamento is on only while Portamento Switch (Control Change #65) is On (64-127);
       the pitch approaches the note exponentially, by the time of "Portamento Time"

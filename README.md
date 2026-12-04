@@ -245,6 +245,8 @@ graph LR
           (with Voice Group Mode not Off)
         - The Program Change sets the Main Synth too, and so Voice Group Mode (that of #n): keep it not Off in #n to use + 1 to + 5 and + 15 after it;
           (while the Main Synth is in Poly too)
+        - E.g. a unison of 4: the same sound in the 4 programs, with Fine Tune (the detune) and Pan a little different in each,
+          and Voice Mode Mon, LP, or Lgt (the Sub Synths sound only then), played on the Basic Channel + 15
     - Round Robin: the notes go to the synths of the channel in turn, as the voices of a polyphonic synth (the other messages go to all of them)
         - The synths are assigned by the Voice Assign Mode of the first synth, as the voices of the Polyphonic Mode, and kept by the Sustain Pedal
         - Unlike the Polyphonic Mode, each synth has its own LFO, and a note is as loud as a voice of the Polyphonic Mode
