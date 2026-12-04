@@ -345,6 +345,12 @@ class PRA32_U2_Filter {
   int16_t m_cutoff_lfo_amt[2];
   int32_t m_cutoff_lfo_amt_stage_1[2];
   int32_t m_cutoff_lfo_amt_current[2];  // Q16
+  int16_t m_resonance_eg_amt;
+  int32_t m_resonance_eg_amt_stage_1;
+  int32_t m_resonance_eg_amt_current;   // Q16
+  int16_t m_resonance_lfo_amt;
+  int32_t m_resonance_lfo_amt_stage_1;
+  int32_t m_resonance_lfo_amt_current;  // Q16
   int16_t m_cutoff_pitch_amt;
   int32_t m_mode_lp_gain;              // Filter Mode: the gains of the low pass, the high pass, and the band pass (Q30),
   int32_t m_mode_hp_gain;              // the smoothed ones of m_filter[0] (Q16, see update_smoothing())
@@ -407,6 +413,12 @@ public:
   , m_cutoff_lfo_amt()
   , m_cutoff_lfo_amt_stage_1()
   , m_cutoff_lfo_amt_current()
+  , m_resonance_eg_amt()
+  , m_resonance_eg_amt_stage_1()
+  , m_resonance_eg_amt_current()
+  , m_resonance_lfo_amt()
+  , m_resonance_lfo_amt_stage_1()
+  , m_resonance_lfo_amt_current()
   , m_cutoff_pitch_amt()
   , m_mode_lp_gain(1 << 30)
   , m_mode_hp_gain()
@@ -521,6 +533,21 @@ public:
     m_cutoff_lfo_amt[index] = get_cutoff_mod_amt(controller_value) << 1;
   }
 
+  // The Resonance by the EG and the LFO, as the Osc 1 Shape: -128 to +128 at the full EG (the whole range of
+  // the Resonance), and -64 to +64 at the full LFO; controller value 1 maps to 0 like 0 does, so that the
+  // reachable amounts stay a mirror image on the minus and the plus side
+  INLINE void set_resonance_eg_amt(uint8_t controller_value) {
+    m_resonance_eg_amt =
+      (((controller_value == 1)   ? 0   :
+       ((controller_value == 127) ? 128 : controller_value)) - 64);
+  }
+
+  INLINE void set_resonance_lfo_amt(uint8_t controller_value) {
+    m_resonance_lfo_amt =
+      -((((controller_value == 1)   ? 0   :
+         ((controller_value == 127) ? 128 : controller_value)) - 64));
+  }
+
   // Filter Key Track: -32 (0) to 0 (63-64) to +32 (127), 1/32 each (2 values a step, as Mixer Noise/Sub Osc):
   // -1.0 to +1.0 times the pitch (-100% to +100%)
   INLINE void set_cutoff_pitch_amt(uint8_t controller_value) {
@@ -584,6 +611,8 @@ public:
     m_cutoff_eg_amt_stage_1[1] = m_cutoff_eg_amt_current[1] = static_cast<int32_t>(m_cutoff_eg_amt_target[1]) << 16;
     m_cutoff_lfo_amt_stage_1[0] = m_cutoff_lfo_amt_current[0] = static_cast<int32_t>(m_cutoff_lfo_amt[0]) << 16;
     m_cutoff_lfo_amt_stage_1[1] = m_cutoff_lfo_amt_current[1] = static_cast<int32_t>(m_cutoff_lfo_amt[1]) << 16;
+    m_resonance_eg_amt_stage_1  = m_resonance_eg_amt_current  = static_cast<int32_t>(m_resonance_eg_amt)  << 16;
+    m_resonance_lfo_amt_stage_1 = m_resonance_lfo_amt_current = static_cast<int32_t>(m_resonance_lfo_amt) << 16;
     jump_mode_gains();
   }
 
@@ -619,6 +648,8 @@ public:
       approach_exp_slow(m_cutoff_eg_amt_stage_1[i],  m_cutoff_eg_amt_current[i],  static_cast<int32_t>(m_cutoff_eg_amt_target[i]) << 16);
       approach_exp_slow(m_cutoff_lfo_amt_stage_1[i], m_cutoff_lfo_amt_current[i], static_cast<int32_t>(m_cutoff_lfo_amt[i])       << 16);
     }
+    approach_exp_slow(m_resonance_eg_amt_stage_1,  m_resonance_eg_amt_current,  static_cast<int32_t>(m_resonance_eg_amt)  << 16);
+    approach_exp_slow(m_resonance_lfo_amt_stage_1, m_resonance_lfo_amt_current, static_cast<int32_t>(m_resonance_lfo_amt) << 16);
   }
 
   // The Drive's gain, 2^(v / 24) in Q16 interpolated from its table at the
@@ -811,7 +842,13 @@ private:
     // for +-120 controller values at the full scale of the modulation source.
     // The Amt parameters are multiplied in Q7 (the product stays within 31 bits),
     // so that the smoothing is not lost by rounding them to integers
-    const int32_t resonance_current = smoothed.m_resonance_current;
+    // The Resonance with the EG and LFO modulations (as the Osc 1 Shape, the Amt parameters in Q7), up to 122
+    // (Q = 256), where the self-oscillation starts, or the Resonance itself if it is higher, so that a modulation
+    // does not start the self-oscillation
+    const int32_t resonance_lfo = -((lfo_input * (smoothed.m_resonance_lfo_amt_current >> 9)) >> (6 + 7 - 8));
+    const int32_t resonance_eg  = (eg_input * (smoothed.m_resonance_eg_amt_current >> 9)) >> (6 + 7 - 8);
+    const int32_t resonance_current = clamp(smoothed.m_resonance_current + resonance_lfo + resonance_eg,
+                                            0, maximum(smoothed.m_resonance_current, SELF_OSC_START_Q16));
     m_drive_gain = smoothed.m_drive_gain;
     m_low_pass_bias           = smoothed.m_low_pass_bias;
     m_low_pass_bias_output    = smoothed.m_low_pass_bias_output;

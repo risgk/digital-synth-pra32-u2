@@ -1,6 +1,12 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.27.3 (2026-??-??):
+- v3.28.0 (2026-??-??):
+    - **EG Mod Dst and LFO Mod Dst: Filter Resonance (FR) and Osc 1 Morph (1M) added**, as [P|FR|1M|2P|F|1S]
+        - EG Mod Amt and LFO Mod Amt to them as to Osc 1 Shape (1S): the whole range at the full EG, half of it on each side by the LFO
+        - FR: up to 122 (Q = 256), or the Filter Resonance itself if it is higher, so that it does not start the self-oscillation
+        - 1M: the Morph of each voice; the Sine Wave (the ratio) and the Wave Tables switch step by step, as with the Morph itself
+        - Not compatible: a user program with EG Mod Dst or LFO Mod Dst of 13-38 (P before) or 39-63 (2P before) changes;
+          the Presets use 0 (P) and 64-89 (2P), as before
     - Osc 1 Tri (Fold Gain): 2x oversampled
         - The gain times the frequency capped at 18 kHz instead of 12 kHz (e.g. x8.6 at C7; x5.7 before)
         - Brighter at a high pitch, with about the same aliasing

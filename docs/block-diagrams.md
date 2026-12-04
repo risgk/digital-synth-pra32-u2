@@ -23,7 +23,7 @@ flowchart LR
     P2 -.-> O2["Osc 2<br/>Saw / Sqr / Tri / Sin / Noise"]
     DR["Osc/Filter Drift<br/>each oscillator"] -.-> O1 & O2
     SH["Osc 1 Shape<br/>EG / LFO Mod, Dst: 1S"] -.-> O1
-    MO["Osc 1 Morph"] -.-> O1
+    MO["Osc 1 Morph<br/>EG / LFO Mod, Dst: 1M"] -.-> O1
     O1 -.->|"phase / 2"| SUB["Sub Osc<br/>Sine, 1 oct down"]
     O1 --> G1["× Osc 1 level"]
     O2 --> G2["× Osc 2 level"]
@@ -62,7 +62,7 @@ How each Osc 1 Wave is made, and what the Osc 1 Shape and the Osc 1 Morph do:
 The fold of Tri: folding at +1 and -1 is itself a Triangle of the input (a period of 4), so the Triangle x folded by a gain g
 is the Triangle read at the phase g x / 4, which turns back at each peak of x (a reverse sync); the Triangle Wave tables
 band-limit the folds, and only the 2 turns a period are corrected (the polyBLAMP, and the 3rd derivative), 2x oversampled
-(taken back by a half-band filter), so that the corrections hold with the gain times the frequency up to 18 kHz (since v3.27.3; 12 kHz before)
+(taken back by a half-band filter), so that the corrections hold with the gain times the frequency up to 18 kHz (since v3.28.0; 12 kHz before)
 
 
 ## Filter
@@ -218,7 +218,7 @@ flowchart LR
     LFO["Triangle LFO<br/>Chorus Rate, Chorus Depth"] -.-> DL & DR
 ```
 
-The delay lines are read between the samples by the 4-point cubic interpolation (since v3.27.3; the linear one before),
+The delay lines are read between the samples by the 4-point cubic interpolation (since v3.28.0; the linear one before),
 which keeps the high frequencies of the delayed signals as the delay times sweep (about 1 dB down at 12 kHz at most; up to 3 dB before),
 and the delay times are interpolated over the samples between the control updates, so that the pitch bends smoothly.
 

@@ -128,8 +128,8 @@ static INLINE int32_t approach_exp_wide(int32_t current_value, int32_t target_va
 // - Slow: approach_exp_slow(), 2 stages at the rate 4096 at 6 kHz (5.3 ms average delay, 99% in 18 ms),
 //   for the amounts (of the tone, the level, or a modulation), whose steps are easily heard
 //   - Filter: Cutoff, Resonance, Filter EG Amt, LFO Filter Amt, Breath Filter Amt,
-//     EG/LFO Mod Amt (Dst: F), Filter Drive, and the gains of the Filter Mode
-//   - Osc: Osc 1 Shape, EG/LFO Mod Amt (Dst: 1S)
+//     EG/LFO Mod Amt (Dst: F, FR), Filter Drive, and the gains of the Filter Mode
+//   - Osc: Osc 1 Shape, EG/LFO Mod Amt (Dst: 1S, 1M)
 //   - Amp: Amp Gain
 //   - LFO: LFO Depth (the sum with the LFO Fade, the Modulation Wheel, and the After Touch, per voice)
 //   - Distortion FX: Distortion Drive
@@ -137,8 +137,9 @@ static INLINE int32_t approach_exp_wide(int32_t current_value, int32_t target_va
 //   - Delay FX: Delay Level, Delay Feedback (with the Reverb table interpolated)
 // - Slow (in the odd periods): approach_exp_slow(), the same as above,
 //   for the balances (between two sounds, or left and right), which keep the total amount about the same
-//   - Osc: Osc 1 Morph (in Q16; rounded to the controller value for the Sine Wave and the
-//     Wave Tables, which switch the ratio or the table step by step), Mixer Osc Mix (in Q16),
+//   - Osc: Osc 1 Morph (in Q16, and with the EG and LFO modulations per voice in these periods; rounded to the
+//     controller value for the Sine Wave and the Wave Tables, which switch the ratio or the table step by step),
+//     Mixer Osc Mix (in Q16),
 //     Mixer Noise/Sub Osc (in 1/16 steps)
 //   - Panner: Pan (in Q16)
 // - Fast: approach_exp_fast(), 1 stage at the rate 8192 at 6 kHz (1.2 ms time constant, 95% in 3.7 ms),

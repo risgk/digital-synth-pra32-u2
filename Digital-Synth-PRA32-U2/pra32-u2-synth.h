@@ -2426,77 +2426,38 @@ if constexpr (RESTRICT_POLY_AND_CORES == false) {
     }
   }
 
+  // EG Mod Dst and LFO Mod Dst [P|FR|1M|2P|F|1S], as the other 6-way parameters: Osc 1 & 2 Pitch, Filter Resonance,
+  // Osc 1 Morph, Osc 2 Pitch, Filter Cutoff, and Osc 1 Shape; the Amt of the others is 0 (64)
+  static const int32_t MOD_DST_INDEX_PITCH     = 0;
+  static const int32_t MOD_DST_INDEX_RESONANCE = 1;
+  static const int32_t MOD_DST_INDEX_MORPH_1   = 2;
+  static const int32_t MOD_DST_INDEX_PITCH_2   = 3;
+  static const int32_t MOD_DST_INDEX_CUTOFF    = 4;
+  static const int32_t MOD_DST_INDEX_SHAPE_1   = 5;
+
   INLINE void update_eg_osc_mod() {
-    const int32_t index = ((m_eg_osc_dst * 10) + 128) >> 8;  // [P|P|2P|2P|F|1S], as the other 6-way parameters
-    if        (index >= 5) {  /* MOD_DST_SHAPE_1 */
-      m_osc.set_pitch_eg_amt<0>(64);
-      m_osc.set_pitch_eg_amt<1>(64);
-      m_osc.set_shape_eg_amt(m_eg_osc_amt);
-      m_filter[0].set_cutoff_eg_amt(1, 64);
-      m_filter[1].set_cutoff_eg_amt(1, 64);
-      m_filter[2].set_cutoff_eg_amt(1, 64);
-      m_filter[3].set_cutoff_eg_amt(1, 64);
-    } else if (index >= 4) {  /* MOD_DST_CUTOFF */
-      m_osc.set_pitch_eg_amt<0>(64);
-      m_osc.set_pitch_eg_amt<1>(64);
-      m_osc.set_shape_eg_amt(64);
-      m_filter[0].set_cutoff_eg_amt(1, m_eg_osc_amt);
-      m_filter[1].set_cutoff_eg_amt(1, m_eg_osc_amt);
-      m_filter[2].set_cutoff_eg_amt(1, m_eg_osc_amt);
-      m_filter[3].set_cutoff_eg_amt(1, m_eg_osc_amt);
-    } else if (index >= 2) {  /* MOD_DST_PITCH_2 */
-      m_osc.set_pitch_eg_amt<0>(64);
-      m_osc.set_pitch_eg_amt<1>(m_eg_osc_amt);
-      m_osc.set_shape_eg_amt(64);
-      m_filter[0].set_cutoff_eg_amt(1, 64);
-      m_filter[1].set_cutoff_eg_amt(1, 64);
-      m_filter[2].set_cutoff_eg_amt(1, 64);
-      m_filter[3].set_cutoff_eg_amt(1, 64);
-    } else {                          /* MOD_DST_PITCH */
-      m_osc.set_pitch_eg_amt<0>(m_eg_osc_amt);
-      m_osc.set_pitch_eg_amt<1>(m_eg_osc_amt);
-      m_osc.set_shape_eg_amt(64);
-      m_filter[0].set_cutoff_eg_amt(1, 64);
-      m_filter[1].set_cutoff_eg_amt(1, 64);
-      m_filter[2].set_cutoff_eg_amt(1, 64);
-      m_filter[3].set_cutoff_eg_amt(1, 64);
+    const int32_t index = ((m_eg_osc_dst * 10) + 128) >> 8;
+    const uint8_t amt   = m_eg_osc_amt;
+    m_osc.set_pitch_eg_amt<0>((index == MOD_DST_INDEX_PITCH)                                     ? amt : 64);
+    m_osc.set_pitch_eg_amt<1>(((index == MOD_DST_INDEX_PITCH) || (index == MOD_DST_INDEX_PITCH_2)) ? amt : 64);
+    m_osc.set_shape_eg_amt((index == MOD_DST_INDEX_SHAPE_1) ? amt : 64);
+    m_osc.set_morph_eg_amt((index == MOD_DST_INDEX_MORPH_1) ? amt : 64);
+    for (uint32_t i = 0; i < 4; ++i) {
+      m_filter[i].set_cutoff_eg_amt(1, (index == MOD_DST_INDEX_CUTOFF) ? amt : 64);
+      m_filter[i].set_resonance_eg_amt((index == MOD_DST_INDEX_RESONANCE) ? amt : 64);
     }
   }
 
   INLINE void update_lfo_osc_mod() {
-    const int32_t index = ((m_lfo_osc_dst * 10) + 128) >> 8;  // [P|P|2P|2P|F|1S], as the other 6-way parameters
-    if        (index >= 5) {  /* MOD_DST_SHAPE_1 */
-      m_osc.set_pitch_lfo_amt<0>(64);
-      m_osc.set_pitch_lfo_amt<1>(64);
-      m_osc.set_shape_lfo_amt(m_lfo_osc_amt);
-      m_filter[0].set_cutoff_lfo_amt(1, 64);
-      m_filter[1].set_cutoff_lfo_amt(1, 64);
-      m_filter[2].set_cutoff_lfo_amt(1, 64);
-      m_filter[3].set_cutoff_lfo_amt(1, 64);
-    } else if (index >= 4) {  /* MOD_DST_CUTOFF */
-      m_osc.set_pitch_lfo_amt<0>(64);
-      m_osc.set_pitch_lfo_amt<1>(64);
-      m_osc.set_shape_lfo_amt(64);
-      m_filter[0].set_cutoff_lfo_amt(1, m_lfo_osc_amt);
-      m_filter[1].set_cutoff_lfo_amt(1, m_lfo_osc_amt);
-      m_filter[2].set_cutoff_lfo_amt(1, m_lfo_osc_amt);
-      m_filter[3].set_cutoff_lfo_amt(1, m_lfo_osc_amt);
-    } else if (index >= 2) {  /* MOD_DST_PITCH_2 */
-      m_osc.set_pitch_lfo_amt<0>(64);
-      m_osc.set_pitch_lfo_amt<1>(m_lfo_osc_amt);
-      m_osc.set_shape_lfo_amt(64);
-      m_filter[0].set_cutoff_lfo_amt(1, 64);
-      m_filter[1].set_cutoff_lfo_amt(1, 64);
-      m_filter[2].set_cutoff_lfo_amt(1, 64);
-      m_filter[3].set_cutoff_lfo_amt(1, 64);
-    } else {                           /* MOD_DST_PITCH */
-      m_osc.set_pitch_lfo_amt<0>(m_lfo_osc_amt);
-      m_osc.set_pitch_lfo_amt<1>(m_lfo_osc_amt);
-      m_osc.set_shape_lfo_amt(64);
-      m_filter[0].set_cutoff_lfo_amt(1, 64);
-      m_filter[1].set_cutoff_lfo_amt(1, 64);
-      m_filter[2].set_cutoff_lfo_amt(1, 64);
-      m_filter[3].set_cutoff_lfo_amt(1, 64);
+    const int32_t index = ((m_lfo_osc_dst * 10) + 128) >> 8;
+    const uint8_t amt   = m_lfo_osc_amt;
+    m_osc.set_pitch_lfo_amt<0>((index == MOD_DST_INDEX_PITCH)                                     ? amt : 64);
+    m_osc.set_pitch_lfo_amt<1>(((index == MOD_DST_INDEX_PITCH) || (index == MOD_DST_INDEX_PITCH_2)) ? amt : 64);
+    m_osc.set_shape_lfo_amt((index == MOD_DST_INDEX_SHAPE_1) ? amt : 64);
+    m_osc.set_morph_lfo_amt((index == MOD_DST_INDEX_MORPH_1) ? amt : 64);
+    for (uint32_t i = 0; i < 4; ++i) {
+      m_filter[i].set_cutoff_lfo_amt(1, (index == MOD_DST_INDEX_CUTOFF) ? amt : 64);
+      m_filter[i].set_resonance_lfo_amt((index == MOD_DST_INDEX_RESONANCE) ? amt : 64);
     }
   }
 };

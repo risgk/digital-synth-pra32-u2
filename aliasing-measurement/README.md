@@ -37,7 +37,7 @@
 
 ## Results
 
-- v3.27.3 (v3.24.0 in parentheses)
+- v3.28.0 (v3.24.0 in parentheses)
 - Against v3.27.0 (Osc 1 Tri folded, 2x oversampled, with the Fold Gain times the frequency capped at 18 kHz instead of 12 kHz):
   the same but Tri folded, lower at C5 and C6 with a high Fold Gain (x8.5: C6 -62 dB above 12 kHz, -58 dB in v3.27.0), and at C7 with x8.5 and x9,
   now not capped as much (x8.6 instead of x5.7: brighter), -45 dB above 12 kHz (-47 dB in v3.27.0), most of it near 24 kHz

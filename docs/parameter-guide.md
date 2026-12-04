@@ -49,7 +49,7 @@
         - Shown: the ratio (e.g. ".50" at 0, "1.0" at 32, and "8.0" at 127)
     - Triangle Wave: Fold Gain (a wavefolder: the wave beyond ±1 folded back), x1 (0) to x9 (127), +1 every 16 values
         - At an odd gain (32, 64, 96, and 127), the folded wave is the Triangle Wave of the gain times the pitch
-        - Lowered at a high pitch, so that the gain times the frequency stays within 18 kHz (e.g. x8.6 at C7; 12 kHz before v3.27.3)
+        - Lowered at a high pitch, so that the gain times the frequency stays within 18 kHz (e.g. x8.6 at C7; 12 kHz before v3.28.0)
         - Shown: the gain, not as lowered (e.g. "1.0" at 0, "5.0" at 64, and "9.0" at 127)
     - Sine Wave (Frequency Modulation or Phase Modulation): Modulation Depth, up to 4 periods of the phase at 127
         - Shown: the depth in periods (e.g. ".50" at 16, "2.0" at 64, and "4.0" at 127)
@@ -64,7 +64,7 @@
         - The EG and LFO modulations stay within the range of the Shape (0-127), as with the other waves
         - NOTE: The Pulse Width 0% and 100% are silent (with the Pulse), as the 2nd Saw cancels the 1st:
           set Osc 1 Shape to 64 (50%) when Osc 1 Wave is changed to Pls with Osc 1 Shape 0
-- Osc 1 Morph
+- Osc 1 Morph: Modulated by the EG and the LFO with EG Mod Dst and LFO Mod Dst 1M, within 0-127
     - Saw Wave, Square Wave, and Triangle Wave: the mix of the Normal and the other wave, 2 values a step
         - 0: Normal Saw, Normal Square, or Normal Triangle 100% (min)
         - 64 (63-64): 50% + 50%
@@ -123,6 +123,7 @@
     - The saturation of the band pass (the leak that holds the resonant peak down, and adds the 2nd and 3rd harmonics) is stronger at a lower cutoff, by about 6 dB of the harmonics an octave (its rate fixed in time, not in proportion to the cutoff as the saturation of the low pass by Filter Drive): e.g. a resonant bass at a low Cutoff gets a little rough
     - A loud input near the cutoff (e.g. the Square or the Multi Saw) weakens or stops the self-oscillation, and an input harmonic near it pulls it to the pitch of that harmonic
     - Shown: the Q (e.g. ".71", "5.7", and "256"), and "Osc" for 123-127
+    - Modulated by the EG and the LFO with EG Mod Dst and LFO Mod Dst FR, up to 122 (or the Resonance itself if it is higher)
     - NOTE: With a high Resonance (about 112 or above), chords can still get louder, and the Output Compressor lowers the level; if it is too much, lower the "Amp Gain"
 - Filter EG Amt [- to +], LFO Filter Amt [- to +]: The Cutoff at the full EG or LFO, 2 a value
     - -60 (0-4): -120 (min)
@@ -160,12 +161,16 @@
         - +63 (127): Shape +128 (max)
         - At the full EG; the LFO swings the Shape by half of it on each side (e.g. -64 to +64 at +63, the pulse width 0% to 100% around 64 with the Pulse Wave)
         - Shown: the Shape at the full EG (e.g. "+2", and "128")
+    - Resonance (FR) and Morph (1M): as the Shape (1S), the Resonance or the Morph at the full EG
+        - Resonance: up to 122 (Q = 256), or the Filter Resonance itself if it is higher, so that the modulation does not start the self-oscillation
+        - Morph: within 0-127; the Sine Wave and the Wave Tables switch the ratio or the table step by step, as with the Morph itself
+        - Shown: as the Shape
     - Cutoff (F): as Filter EG Amt
         - Shown: as Filter EG Amt
-- EG Mod Dst [P|P|2P|2P|F|1S], LFO Mod Dst [P|P|2P|2P|F|1S]
+- EG Mod Dst [P|FR|1M|2P|F|1S], LFO Mod Dst [P|FR|1M|2P|F|1S]
     - 0 (0-12): Osc 1 & 2 Pitch
-    - 26 (13-38): Osc 1 & 2 Pitch
-    - 51 (39-63): Osc 2 Pitch
+    - 26 (13-38): Filter Resonance
+    - 51 (39-63): Osc 1 Morph
     - 77 (64-89): Osc 2 Pitch
     - 102 (90-115): Filter Cutoff
     - 127 (116-127): Osc 1 Shape
@@ -450,7 +455,7 @@
 - The amounts (of the tone, the level, or a modulation), whose steps are easily heard
     - Filter Cutoff, Filter Resonance, Filter EG Amt, LFO Filter Amt, Breath Filter Amt, Filter Drive, and the gains of the Filter Mode
     - Osc 1 Shape
-    - EG Mod Amt and LFO Mod Amt, when EG Mod Dst and LFO Mod Dst are F (Filter Cutoff) or 1S (Osc 1 Shape)
+    - EG Mod Amt and LFO Mod Amt, when EG Mod Dst and LFO Mod Dst are FR (Filter Resonance), 1M (Osc 1 Morph), F (Filter Cutoff), or 1S (Osc 1 Shape)
     - Amp Gain
     - LFO Depth (with LFO Fade Time, Modulation Wheel, and After Touch)
     - Distortion Drive, Chorus Level, Chorus Depth, Delay Level, Delay Feedback

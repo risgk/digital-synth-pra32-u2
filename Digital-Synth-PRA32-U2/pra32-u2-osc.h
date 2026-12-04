@@ -88,11 +88,11 @@ private:
   uint8_t        m_phase_high;
   int32_t        m_osc1_shape_target;
   uint16_t       m_osc1_morph_target;
-  uint16_t       m_osc1_morph_current;           // Rounded to the controller value
   int32_t        m_osc1_morph_stage_1;
-  int32_t        m_osc1_morph_current_q16;
-  int32_t        m_osc1_morph_mix_q4;            // Saw and Square Waves: 0 to 64 (Q4)
-  int32_t        m_osc1_morph_pulse_level_q4;    // Pulse Wave: -64 to +64 (Q4)
+  int32_t        m_osc1_morph_base_current;      // Q16, the same for all voices
+  uint16_t       m_osc1_morph_current[4];        // Rounded to the controller value, with the EG and LFO modulations
+  int32_t        m_osc1_morph_mix_q4[4];         // Saw, Square, and Triangle Waves: 0 to 64 (Q4)
+  int32_t        m_osc1_morph_pulse_level_q4[4]; // Pulse Wave: -64 to +64 (Q4)
   int32_t        m_osc1_shape_lfo_target[4];
   int32_t        m_osc1_shape_eg_target[4];
   int32_t        m_osc1_shape_base_stage_1;
@@ -101,7 +101,7 @@ private:
   uint32_t       m_osc1_sqr_shape_offset[4][16];
   uint32_t       m_osc1_wt_shape_offset[4][16];
   uint16_t       m_osc1_phase_modulation_frequency_ratio[4];
-  uint16_t       m_osc1_phase_modulation_frequency_ratio_candidate;  // By m_osc1_morph_current
+  uint16_t       m_osc1_phase_modulation_frequency_ratio_candidate[4];  // By m_osc1_morph_current
   uint8_t        m_osc1_coarse[4];               // Osc 1 Tri: the Note Number of the mipmap of Osc 1,
   int32_t        m_tri_fold_g[4];                // the gain g of the triangle fold (Q12, 1 to 9),
   int32_t        m_tri_fold_k[4];                // the jump of the slope at the peak of the Triangle Wave (per sub-sample, 2x oversampled),
@@ -122,6 +122,12 @@ private:
   int16_t        m_shape_lfo_amt;
   int32_t        m_shape_lfo_amt_stage_1;
   int32_t        m_shape_lfo_amt_current;   // Q16
+  int16_t        m_morph_eg_amt;
+  int32_t        m_morph_eg_amt_stage_1;
+  int32_t        m_morph_eg_amt_current;    // Q16
+  int16_t        m_morph_lfo_amt;
+  int32_t        m_morph_lfo_amt_stage_1;
+  int32_t        m_morph_lfo_amt_current;   // Q16
 
 public:
   PRA32_U2_Osc()
@@ -164,9 +170,9 @@ public:
   , m_phase_high()
   , m_osc1_shape_target()
   , m_osc1_morph_target()
-  , m_osc1_morph_current()
   , m_osc1_morph_stage_1()
-  , m_osc1_morph_current_q16()
+  , m_osc1_morph_base_current()
+  , m_osc1_morph_current()
   , m_osc1_morph_mix_q4()
   , m_osc1_morph_pulse_level_q4()
   , m_osc1_shape_lfo_target()
@@ -177,7 +183,7 @@ public:
   , m_osc1_sqr_shape_offset()
   , m_osc1_wt_shape_offset()
   , m_osc1_phase_modulation_frequency_ratio()
-  , m_osc1_phase_modulation_frequency_ratio_candidate(2)  // (((0 + 2) >> 2) << 1) + 2, at Morph 0
+  , m_osc1_phase_modulation_frequency_ratio_candidate()
   , m_osc1_coarse()
   , m_tri_fold_g()
   , m_tri_fold_k()
@@ -198,6 +204,12 @@ public:
   , m_shape_lfo_amt()
   , m_shape_lfo_amt_stage_1()
   , m_shape_lfo_amt_current()
+  , m_morph_eg_amt()
+  , m_morph_eg_amt_stage_1()
+  , m_morph_eg_amt_current()
+  , m_morph_lfo_amt()
+  , m_morph_lfo_amt_stage_1()
+  , m_morph_lfo_amt_current()
   {
     m_portamento_coef[0] = 0;
     m_portamento_coef[1] = 0;
@@ -280,6 +292,9 @@ public:
     m_osc1_shape_eg_target[1] = 0;
     m_osc1_shape_eg_target[2] = 0;
     m_osc1_shape_eg_target[3] = 0;
+    for (uint8_t i = 0; i < 4; ++i) {
+      m_osc1_phase_modulation_frequency_ratio_candidate[i] = 2;  // (((0 + 2) >> 2) << 1) + 2, at Morph 0
+    }
     m_osc1_shape_base_stage_1 = m_osc1_shape_base_current = 0;
 
     for (uint8_t i = 0; i < OSC_MIX_TABLE_LENGTH; ++i) {
@@ -403,6 +418,20 @@ public:
     // reachable amounts stay a mirror image on the minus and the plus side
     // (the Shape -64 to +64 at the full LFO, e.g. the pulse width 0% to 100% around 64 with the Pulse Wave)
     m_shape_lfo_amt =
+      -((((controller_value == 1)   ? 0   :
+         ((controller_value == 127) ? 128 : controller_value)) - 64));
+  }
+
+  // The Morph by the EG and the LFO, as the Shape: -128 to +128 at the full EG (the whole range of the Morph),
+  // and -64 to +64 at the full LFO
+  INLINE void set_morph_eg_amt(uint8_t controller_value) {
+    m_morph_eg_amt =
+      (((controller_value == 1)   ? 0   :
+       ((controller_value == 127) ? 128 : controller_value)) - 64);
+  }
+
+  INLINE void set_morph_lfo_amt(uint8_t controller_value) {
+    m_morph_lfo_amt =
       -((((controller_value == 1)   ? 0   :
          ((controller_value == 127) ? 128 : controller_value)) - 64));
   }
@@ -570,6 +599,9 @@ public:
   INLINE void process_at_low_rate(uint32_t count, int32_t lfo_level, int32_t eg_level, int32_t drift_noise_int23) {
     update_pitch_current<N>();
     update_osc1_shape<N>(lfo_level, eg_level);
+    if (is_balance_smoothing_period(count)) {
+      update_osc1_morph<N>(lfo_level, eg_level);  // At 6 kHz, as the Morph itself is smoothed
+    }
     update_osc1_shape_effective<N, RESTRICT_SQR_WT>();
     update_freq_base<N + 0>(lfo_level, eg_level);
     update_freq_base<N + 4>(lfo_level, eg_level);
@@ -620,6 +652,8 @@ public:
       approach_exp_slow(m_osc1_shape_base_stage_1, m_osc1_shape_base_current, osc1_shape << 8);
       approach_exp_slow(m_shape_eg_amt_stage_1,  m_shape_eg_amt_current,  static_cast<int32_t>(m_shape_eg_amt)  << 16);
       approach_exp_slow(m_shape_lfo_amt_stage_1, m_shape_lfo_amt_current, static_cast<int32_t>(m_shape_lfo_amt) << 16);
+      approach_exp_slow(m_morph_eg_amt_stage_1,  m_morph_eg_amt_current,  static_cast<int32_t>(m_morph_eg_amt)  << 16);
+      approach_exp_slow(m_morph_lfo_amt_stage_1, m_morph_lfo_amt_current, static_cast<int32_t>(m_morph_lfo_amt) << 16);
     }
   }
 
@@ -729,8 +763,8 @@ private:
       int32_t wave_0 = get_wave_level_of_bits(wave_table_sine, phase_0, OSC_WAVE_TABLE_SAMPLES_BITS);
       result += (wave_0 * m_osc1_gain * OSC_LEVEL) >> 8;
 
-      // The ratio by the Morph (see process_at_low_rate_global()), taken at the start of a period
-      m_osc1_phase_modulation_frequency_ratio[N] = (m_osc1_phase_modulation_frequency_ratio[N] * (1 - new_period_osc1)) + (m_osc1_phase_modulation_frequency_ratio_candidate * new_period_osc1);
+      // The ratio by the Morph (see update_osc1_morph()), taken at the start of a period
+      m_osc1_phase_modulation_frequency_ratio[N] = (m_osc1_phase_modulation_frequency_ratio[N] * (1 - new_period_osc1)) + (m_osc1_phase_modulation_frequency_ratio_candidate[N] * new_period_osc1);
     } else if ((m_waveform[0] == WAVEFORM_SAW) || (m_waveform[0] == WAVEFORM_SAW2)) {
 if constexpr (RESTRICT_SAW == false) {
       // The detune a sample, by update_multi_saw_detune() at the control rate
@@ -748,7 +782,7 @@ if constexpr (RESTRICT_SAW == false) {
       int32_t wave_0_5 = get_wave_level(m_wave_table[N], osc1_phase - (phase_shape_morph * 5) - (phase_shift_base * 1));
       int32_t wave_0_6 = get_wave_level(m_wave_table[N], osc1_phase + (phase_shape_morph * 5) + (phase_shift_base * 3));
 
-      int32_t multi_saw_mix = m_osc1_morph_mix_q4;
+      int32_t multi_saw_mix = m_osc1_morph_mix_q4[N];
       result += (((  ( multi_saw_mix              * (((wave_0_0 + wave_0_1 + wave_0_2 + wave_0_3 + wave_0_4 + wave_0_5 + wave_0_6) << 1) / 5))
                    + (((64 << 4) - multi_saw_mix) *    wave_0)) >> (6 + 4)) * m_osc1_gain * OSC_LEVEL) >> 8;
 } else {
@@ -775,7 +809,7 @@ if constexpr (RESTRICT_SQR_WT == false) {
       int32_t wave_0_14 = +get_wave_level(m_wave_table[N + 16], osc1_phase - m_osc1_sqr_shape_offset[N][14]);
       int32_t wave_0_15 = -get_wave_level(m_wave_table[N + 16], osc1_phase - m_osc1_sqr_shape_offset[N][15]);
 
-      int32_t sqr_sync_mix = m_osc1_morph_mix_q4;
+      int32_t sqr_sync_mix = m_osc1_morph_mix_q4[N];
       result += (((  ( sqr_sync_mix              * (wave_0_0  + wave_0_1  + wave_0_2  + wave_0_3  + wave_0_4  + wave_0_5  + wave_0_6  + wave_0_7  +
                                                     wave_0_8  + wave_0_9  + wave_0_10 + wave_0_11 + wave_0_12 + wave_0_13 + wave_0_14 + wave_0_15))
                    + (((64 << 4) - sqr_sync_mix) *  wave_0)) >> (6 + 4)) * m_osc1_gain * OSC_LEVEL) >> 8;
@@ -820,7 +854,7 @@ if constexpr (RESTRICT_SQR_WT == false) {
       // as before) and the folded one (127), 2 values a step, as the Saw and the Square Waves
       int32_t x = get_wave_level(m_wave_table[N], osc1_phase);  // Q13
       int32_t wave = x;
-      int32_t tri_mix = m_osc1_morph_mix_q4;
+      int32_t tri_mix = m_osc1_morph_mix_q4[N];
 if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the Saw and the Square Waves
         // The sub-samples at n - 1/2 (a) and n (b), ahead of Osc 1 by the delay of the filter (3.5 samples)
         int32_t y_a, y_b;
@@ -853,7 +887,7 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
       uint32_t shape = clamp(m_osc1_shape_current[N] - (128 << 8), (0 << 8), (128 << 8));
       uint32_t phase_3 = osc1_phase - (shape << 9);  // (get_wave_level() takes the 24 LSBs)
       int16_t wave_3 = get_wave_level(m_wave_table[N + 16], phase_3);
-      result += multiply_shift_right((wave_3 * m_osc1_gain * OSC_LEVEL) >> 8, m_osc1_morph_pulse_level_q4, 6 + 4);
+      result += multiply_shift_right((wave_3 * m_osc1_gain * OSC_LEVEL) >> 8, m_osc1_morph_pulse_level_q4[N], 6 + 4);
     } else {
       int32_t wave_0 = get_wave_level(m_wave_table[N], osc1_phase);
       result += (wave_0 * m_osc1_gain * OSC_LEVEL) >> 8;
@@ -995,27 +1029,9 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
     m_freq[N] = m_freq_base[N] + m_freq_offset[N];
   }
 
+  // The Morph is smoothed in Q16, for all waves, the same for all voices (see update_osc1_morph() for each voice)
   INLINE void update_osc1_morph_current() {
-    // The Morph is smoothed in Q16, for all waves. For the Sine Wave and the
-    // Wave Tables, it selects the ratio or the table step by step, rounded to
-    // the controller value. For the Saw, Square, and Pulse Waves, it is a mix
-    // level, and their mappings of the controller value are interpolated in
-    // between (the same as before at the controller values), so that the mix
-    // does not move in steps while smoothed
-    approach_exp_slow(m_osc1_morph_stage_1, m_osc1_morph_current_q16, static_cast<int32_t>(m_osc1_morph_target) << 16);
-    m_osc1_morph_current = (m_osc1_morph_current_q16 + (1 << 15)) >> 16;
-    m_osc1_phase_modulation_frequency_ratio_candidate = (((m_osc1_morph_current + 2) >> 2) << 1) + 2;
-
-    int32_t morph    = m_osc1_morph_current_q16 >> 16;
-    int32_t fraction = m_osc1_morph_current_q16 & 0xFFFF;
-
-    int32_t mix_0 = (morph + 1) >> 1;
-    int32_t mix_1 = (morph + 2) >> 1;
-    m_osc1_morph_mix_q4 = (mix_0 << 4) + (((mix_1 - mix_0) * fraction) >> 12);
-
-    int32_t pulse_level_0 = ((morph - 63) >> 1) << 1;
-    int32_t pulse_level_1 = ((morph - 62) >> 1) << 1;
-    m_osc1_morph_pulse_level_q4 = (pulse_level_0 << 4) + (((pulse_level_1 - pulse_level_0) * fraction) >> 12);
+    approach_exp_slow(m_osc1_morph_stage_1, m_osc1_morph_base_current, static_cast<int32_t>(m_osc1_morph_target) << 16);
   }
 
   INLINE void update_mixer_current() {
@@ -1037,6 +1053,39 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
     // so that the smoothing is not lost by rounding them to integers
     m_osc1_shape_lfo_target[N] = -((lfo_level * (m_shape_lfo_amt_current >> 9)) >> (6 + 7));
     m_osc1_shape_eg_target[N] = (eg_level * (m_shape_eg_amt_current >> 9)) >> (6 + 7);
+  }
+
+  // The Morph of a voice, with the EG and the LFO modulations (as the Shape; they stay within the range of the
+  // Morph, 0-127), at 6 kHz, and only what Osc 1 Wave uses of it. For the Sine Wave and the Wave Tables, it selects
+  // the ratio or the table step by step, rounded to the controller value. For the Saw, Square, Triangle, and Pulse
+  // Waves, it is a mix level, and their mappings of the controller value are interpolated in between (the same as
+  // before at the controller values), so that the mix does not move in steps while smoothed or modulated
+  template <uint8_t N>
+  INLINE void update_osc1_morph(int32_t lfo_level_q23, int32_t eg_level_q23) {
+    int32_t lfo_level = (lfo_level_q23 + (1 << 7)) >> 8;
+    int32_t eg_level  = (eg_level_q23  + (1 << 7)) >> 8;
+
+    // The Amt parameters are multiplied in Q7 (the product stays within 30 bits), as for the Shape
+    int32_t morph_lfo = -((lfo_level * (m_morph_lfo_amt_current >> 9)) >> (6 + 7 - 8));
+    int32_t morph_eg  = (eg_level * (m_morph_eg_amt_current >> 9)) >> (6 + 7 - 8);
+    int32_t morph_q16 = clamp(m_osc1_morph_base_current + morph_lfo + morph_eg, (0 << 16), (127 << 16));
+
+    int32_t morph    = morph_q16 >> 16;
+    int32_t fraction = morph_q16 & 0xFFFF;
+
+    if ((m_waveform[0] == WAVEFORM_SINE) || (m_waveform[0] == WAVEFORM_1_WAVE_TABLE)) {
+      uint16_t morph_current = (morph_q16 + (1 << 15)) >> 16;
+      m_osc1_morph_current[N] = morph_current;
+      m_osc1_phase_modulation_frequency_ratio_candidate[N] = (((morph_current + 2) >> 2) << 1) + 2;
+    } else if (m_waveform[0] == WAVEFORM_1_PULSE) {
+      int32_t pulse_level_0 = ((morph - 63) >> 1) << 1;
+      int32_t pulse_level_1 = ((morph - 62) >> 1) << 1;
+      m_osc1_morph_pulse_level_q4[N] = (pulse_level_0 << 4) + (((pulse_level_1 - pulse_level_0) * fraction) >> 12);
+    } else {
+      int32_t mix_0 = (morph + 1) >> 1;
+      int32_t mix_1 = (morph + 2) >> 1;
+      m_osc1_morph_mix_q4[N] = (mix_0 << 4) + (((mix_1 - mix_0) * fraction) >> 12);
+    }
   }
 
   // Osc 1 Tri: the corrections at a peak of the naive Triangle Wave between the sub-sample after q and the one after it
@@ -1147,7 +1196,7 @@ if constexpr (RESTRICT_SQR_WT == false) {
         m_osc1_sqr_shape_offset[N][i] = get_osc_wave_shape_data(sqr_shape_table, shape, i);
       }
     } else if (m_waveform[0] == WAVEFORM_1_WAVE_TABLE) {
-      const uint16_t (* wt_shape_table)[OSC_WAVE_SHAPE_TABLE_LEN_X][OSC_WAVE_SHAPE_TABLE_LEN_Y] = get_wave_shape_table(m_osc1_morph_current);
+      const uint16_t (* wt_shape_table)[OSC_WAVE_SHAPE_TABLE_LEN_X][OSC_WAVE_SHAPE_TABLE_LEN_Y] = get_wave_shape_table(m_osc1_morph_current[N]);
       for (uint8_t i = 0; i < 16; ++i) {
         m_osc1_wt_shape_offset[N][i] = get_osc_wave_shape_data(wt_shape_table, shape, i);
       }

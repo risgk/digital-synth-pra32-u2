@@ -71,7 +71,7 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
   { EG_RELEASE     , "EG Release"                             },
 
   { EG_OSC_AMT     , "EG Mod Amt [- to +]"                       },
-  { EG_OSC_DST     , "EG Mod Dst [P|P|2P|2P|F|1S]"            },
+  { EG_OSC_DST     , "EG Mod Dst [P|FR|1M|2P|F|1S]"           },
   { VOICE_MODE     , "Voice Mode [Pol|Pol|Mon|Mon|LP|Lgt]"    },
   { PORTAMENTO     , "Portamento Time"                        },
 
@@ -81,7 +81,7 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
   { LFO_DEPTH      , "LFO Depth"                              },
 
   { LFO_OSC_AMT    , "LFO Mod Amt [- to +]"                      },
-  { LFO_OSC_DST    , "LFO Mod Dst [P|P|2P|2P|F|1S]"           },
+  { LFO_OSC_DST    , "LFO Mod Dst [P|FR|1M|2P|F|1S]"          },
   { LFO_FILTER_AMT , "LFO Filter Amt [- to +]"                   },
   { AMP_GAIN       , "Amp Gain"                               },
 
@@ -314,7 +314,7 @@ std::string PRA32U2Engine::getValueText(uint8_t controlNumber, uint8_t value, ui
 
   static const char* const OSC_1_WAVES[6]  = { "Saw", "Sqr", "Tri", "Sin", "WT", "Pls" };
   static const char* const OSC_2_WAVES[6]  = { "Saw", "Sqr", "Tri", "Sin", "O1", "Nos" };
-  static const char* const MOD_DSTS[6]     = { "P", "P", "2P", "2P", "F", "1S" };
+  static const char* const MOD_DSTS[6]     = { "P", "FR", "1M", "2P", "F", "1S" };
   static const char* const VOICE_MODES[6]  = { "Pol", "Pol", "Mon", "Mon", "LP", "Lgt" };
   static const char* const LFO_WAVES[6]    = { "Tri", "Sin", "Nos", "Saw", "S&H", "Sqr" };
   static const char* const FILTER_MODES[9] = { "LP", "L-R", "BR", "R-H", "HP", "H-B", "BP", "B-L", "LP" };
@@ -355,9 +355,10 @@ std::string PRA32U2Engine::getValueText(uint8_t controlNumber, uint8_t value, ui
   case OSC_2_COARSE    : dispValue = bipolar(std::min(std::max(v, 64 - 60), 64 + 60)); break;  // -60 to +60, as it works
   case OSC_2_PITCH     : return std::to_string(v) + " [" + pitchText(v, true) + "]";  // shown even if the same as the value
   case EG_OSC_AMT      :
-  case LFO_OSC_AMT     : {  // By EG Mod Dst or LFO Mod Dst: the pitch (P and 2P), the Cutoff (F), and the Shape (1S), as the panel
+  case LFO_OSC_AMT     : {  // By EG Mod Dst or LFO Mod Dst: the pitch (P and 2P), the Cutoff (F), and the Resonance, the Morph,
+                             // and the Shape (FR, 1M, and 1S), as the panel
     const int index = ((relatedValue * 10) + 128) >> 8;
-    if (index <= 3) {
+    if ((index == 0) || (index == 3)) {
       return std::to_string(v) + " [" + pitchText(v, false) + "]";
     }
     char text[5] = {};
