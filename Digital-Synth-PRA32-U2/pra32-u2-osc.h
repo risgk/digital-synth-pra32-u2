@@ -1087,15 +1087,14 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
 
   // Osc 1 Tri: the gain g of the triangle fold by the Shape, 1 (0) to 9 (128), 1 / 16 a value, so that
   // every integer is at a value (at an odd one, the folded wave is the Triangle Wave of g times the pitch), capped so
-  // that g times the frequency stays within TRI_FOLD_CAP_HZ (where the band of the folded wave is, about; below the
+  // that g times the frequency stays within 18 kHz, 3 / 8 of the sampling rate (where the band of the folded wave is, about; below the
   // pass band of the half-band filter, and within a quarter of the rate of the sub-samples, where the corrections hold):
   // the mipmap of the slave (the Note Number of Osc 1 plus 12 log2(g), rounded up by a table of 16), 2^31 / the frequency
   // of a sub-sample for the time of a peak (2 32-bit divisions a voice; the cap is 12 times 2^31 / the frequency in Q12,
-  // as TRI_FOLD_CAP_HZ is 3 / 8 of the sampling rate), the jumps at a peak: of the slope, 2 * T'(g / 4) * v (per sub-sample),
+  // as 18 kHz is 3 / 8 of the sampling rate), the jumps at a peak: of the slope, 2 * T'(g / 4) * v (per sub-sample),
   // and of the 3rd derivative, 2 * T'''(g / 4) * v^3 (per sub-sample^3), v = g * frequency / 2 (the periods of the slave a
   // sub-sample), T' and T''' those of the slave there, by its table (over 1 / 256 of a period on each side, and the 3rd
   // difference by 1 / 16 of a period), and the phase ahead of Osc 1 by the delay of the filter (3.5 samples)
-  static const uint32_t TRI_FOLD_CAP_HZ = 18000;  // SAMPLING_RATE * 3 / 8
   // (not with RESTRICT_SQR_WT, where the folded one is not used)
   template <uint8_t N, boolean RESTRICT_SQR_WT = false>
   INLINE void update_tri_fold() {
