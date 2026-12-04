@@ -101,6 +101,7 @@ private:
   uint32_t       m_osc1_sqr_shape_offset[4][16];
   uint32_t       m_osc1_wt_shape_offset[4][16];
   uint16_t       m_osc1_phase_modulation_frequency_ratio[4];
+  uint32_t       m_phase_shift_base[4];          // Osc 1 Saw: the phase shift of the Multi Saw, by the Voice and the Synth ID
   uint16_t       m_osc1_phase_modulation_frequency_ratio_candidate[4];  // By m_osc1_morph_current
   uint8_t        m_osc1_coarse[4];               // Osc 1 Tri: the Note Number of the mipmap of Osc 1,
   int32_t        m_tri_fold_g[4];                // the gain g of the triangle fold (Q12, 1 to 9),
@@ -183,6 +184,7 @@ public:
   , m_osc1_sqr_shape_offset()
   , m_osc1_wt_shape_offset()
   , m_osc1_phase_modulation_frequency_ratio()
+  , m_phase_shift_base()
   , m_osc1_phase_modulation_frequency_ratio_candidate()
   , m_osc1_coarse()
   , m_tri_fold_g()
@@ -295,6 +297,7 @@ public:
     for (uint8_t i = 0; i < 4; ++i) {
       m_osc1_phase_modulation_frequency_ratio_candidate[i] = 2;  // (((0 + 2) >> 2) << 1) + 2, at Morph 0
     }
+    set_synth_id(0);
     m_osc1_shape_base_stage_1 = m_osc1_shape_base_current = 0;
 
     for (uint8_t i = 0; i < OSC_MIX_TABLE_LENGTH; ++i) {
@@ -420,6 +423,13 @@ public:
     m_shape_lfo_amt =
       -((((controller_value == 1)   ? 0   :
          ((controller_value == 127) ? 128 : controller_value)) - 64));
+  }
+
+  // The phase shift of the Multi Saw of Voice N, by N plus the Synth ID (so that the Synths of PRA32-U2/M differ)
+  INLINE void set_synth_id(uint32_t synth_id) {
+    for (uint32_t n = 0; n < 4; ++n) {
+      m_phase_shift_base[n] = (127 * (4 - ((n + synth_id) & 0x03))) << (5 + 16 - 2);
+    }
   }
 
   // The Morph by the EG and the LFO, as the Shape: -128 to +128 at the full EG (the whole range of the Morph),
@@ -657,10 +667,10 @@ public:
     }
   }
 
-  template <uint8_t N, uint32_t SYNTH_ID = 0, boolean RESTRICT_SAW = false, boolean RESTRICT_SQR_WT = false>
+  template <uint8_t N, boolean RESTRICT_SAW = false, boolean RESTRICT_SQR_WT = false>
   INLINE int32_t process(int32_t noise_int23) {
 #if 1
-    return process_osc<N, SYNTH_ID, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
+    return process_osc<N, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
 #else
     return = 0;
 #endif
@@ -735,7 +745,7 @@ private:
     return data;
   }
 
-  template <uint8_t N, uint32_t SYNTH_ID = 0, boolean RESTRICT_SAW = false, boolean RESTRICT_SQR_WT = false>
+  template <uint8_t N, boolean RESTRICT_SAW = false, boolean RESTRICT_SQR_WT = false>
   INLINE int32_t process_osc(int32_t noise_int23) {
     int32_t result = 0;
 
@@ -771,7 +781,7 @@ if constexpr (RESTRICT_SAW == false) {
       const uint32_t phase_shape_morph = m_phase_shape_morph[N];
       m_phase_shape_morph[N] = phase_shape_morph + m_freq_shape_morph[N];
 
-      uint32_t phase_shift_base = (127 * (4 - ((N + SYNTH_ID) & 0x03))) << (5 + 16 - 2);
+      uint32_t phase_shift_base = m_phase_shift_base[N];
 
       int32_t wave_0   = get_wave_level(m_wave_table[N], osc1_phase);
       int32_t wave_0_0 = wave_0;

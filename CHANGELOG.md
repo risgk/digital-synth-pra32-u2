@@ -12,6 +12,7 @@
         - Brighter at a high pitch, with about the same aliasing
     - Chorus: the 4-point cubic interpolation of the delayed sound instead of the linear one
         - The high frequencies less affected by the delay time sweep (about 1 dB at 12 kHz; up to 3 dB before)
+    - PRA32-U2/M: About 50 KB more of the RAM free (also the Lite), with the code of the Sub Synths shared; the sound the same
     - PWM Audio: the 3rd-order noise shaping instead of the 1st order
         - The noise lower below 13 kHz (by about 3 dB)
     - Block Diagrams: Filter: the saturation of the low pass by the Drive (across C2), the same at any cutoff up to about 1.9 kHz
