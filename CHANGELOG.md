@@ -16,6 +16,7 @@
     - PWM Audio: the 3rd-order noise shaping instead of the 1st order
         - The noise lower below 13 kHz (by about 3 dB)
     - Block Diagrams: Filter: the saturation of the low pass by the Drive (across C2), the same at any cutoff up to about 1.9 kHz
+    - Docs: the after touch as a direct modulation (by LFO Wave Sqr at LFO Rate 0), and a unison of 4 on PRA32-U2/M (by the Layering)
     - Tested with Arduino-Pico version 6.4.0
 - v3.27.2 (2026-12-02):
     - PRA32-U2 Editor: Panel & Step Sequencer: the operations on the Panel Channel from MIDI In (e.g. a MIDI controller) taken as PRA32-U2 takes them,
