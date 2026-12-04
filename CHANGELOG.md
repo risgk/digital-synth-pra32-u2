@@ -8,6 +8,7 @@
         - The high frequencies less affected by the delay time sweep (about 1 dB at 12 kHz; up to 3 dB before)
     - PWM Audio: the 3rd-order noise shaping instead of the 1st order
         - The noise lower below 13 kHz (by about 3 dB)
+    - Block Diagrams: Filter: the saturation of the low pass by the Drive (across C2), the same at any cutoff up to about 1.9 kHz
     - Tested with Arduino-Pico version 6.4.0
 - v3.27.2 (2026-12-02):
     - PRA32-U2 Editor: Panel & Step Sequencer: the operations on the Panel Channel from MIDI In (e.g. a MIDI controller) taken as PRA32-U2 takes them,
