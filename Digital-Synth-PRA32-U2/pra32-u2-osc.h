@@ -104,8 +104,6 @@ private:
   uint16_t       m_osc1_phase_modulation_frequency_ratio[4];
   uint32_t       m_phase_shift_base[4];          // Osc 1 Saw: the phase shift of the Multi Saw, by the Voice and the Synth ID
   uint16_t       m_osc1_phase_modulation_frequency_ratio_candidate[4];  // By m_osc1_morph_current
-  uint8_t        m_osc2_coarse_note[4];          // Osc 2: the Note Number of its mipmap (for the Ring Mod)
-  uint8_t        m_ring_mipmap_offset[128];      // Ring Mod: the semitones that the mipmap of Osc 1 is raised by, by the Note Number of Osc 2
   uint8_t        m_osc1_coarse[4];               // Osc 1 Tri: the Note Number of the mipmap of Osc 1,
   int32_t        m_tri_fold_g[4];                // the gain g of the triangle fold (Q12, 1 to 9),
   int32_t        m_tri_fold_k[4];                // the jump of the slope at the peak of the Triangle Wave (per sub-sample, 2x oversampled),
@@ -189,8 +187,6 @@ public:
   , m_osc1_phase_modulation_frequency_ratio()
   , m_phase_shift_base()
   , m_osc1_phase_modulation_frequency_ratio_candidate()
-  , m_osc2_coarse_note()
-  , m_ring_mipmap_offset()
   , m_osc1_coarse()
   , m_tri_fold_g()
   , m_tri_fold_k()
@@ -304,16 +300,6 @@ public:
     }
     set_synth_id(0);
     m_osc1_shape_base_stage_1 = m_osc1_shape_base_current = 0;
-
-    // Ring Mod: an upper sideband (n f1 + f2) above the Nyquist frequency folds back to SAMPLING_RATE - (n f1 + f2), which is not heard
-    // above 20 kHz; Osc 1 holds the harmonics up to FREQUENCY_MAX, so that its mipmap is raised by -12 log2((SAMPLING_RATE - 20 kHz - f2) / FREQUENCY_MAX)
-    // semitones (f2: the frequency of Osc 2, at the top of its Note Number), 0 up to f2 of about 5 kHz (as without the Ring Mod)
-    for (uint32_t i = 0; i < 128; ++i) {
-      float f2    = 440.0f * powf(2.0f, ((static_cast<float>(i) + 0.5f) - 69.0f) / 12.0f);
-      float limit = static_cast<float>(SAMPLING_RATE) - 20000.0f - f2;
-      float semitones = (limit <= 0.0f) ? 127.0f : ceilf(-12.0f * log2f(limit / FREQUENCY_MAX));
-      m_ring_mipmap_offset[i] = static_cast<uint8_t>(clamp(static_cast<int32_t>(semitones), 0, 127));
-    }
 
     for (uint8_t i = 0; i < OSC_MIX_TABLE_LENGTH; ++i) {
       m_mix_table[i] = static_cast<int16_t>(sqrtf(static_cast<float>(i) /
@@ -619,8 +605,8 @@ public:
       update_osc1_morph<N>(lfo_level, eg_level);  // At 6 kHz, as the Morph itself is smoothed
     }
     update_osc1_shape_effective<N, RESTRICT_SQR_WT>();
-    update_freq_base<N + 4, RESTRICT_SQR_WT>(lfo_level, eg_level);  // Osc 2 first: the mipmap of Osc 1 follows it with the Ring Mod
-    update_freq_base<N + 0, RESTRICT_SQR_WT>(lfo_level, eg_level);
+    update_freq_base<N + 0>(lfo_level, eg_level);
+    update_freq_base<N + 4>(lfo_level, eg_level);
 
     switch (count & 0x07) {
     case ((N * 0x01) + 0x00):
@@ -938,8 +924,8 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
       int32_t wave_2 = get_wave_level(m_wave_table[N + 4], osc2_phase);
 if constexpr (RESTRICT_SQR_WT == false) {  // (none in the Lite, where Osc 2 RM is the Sine Wave)
       // Ring Mod (RM): Osc 1 as it sounds (with its Shape and Morph; not the Sub Osc nor the Noise) x the Sine Wave of Osc 2,
-      // the sidebands at n f1 + f2 and |n f1 - f2|; the mipmap of Osc 1 is raised (see update_freq_base()), so that the upper sidebands
-      // that fold back stay above 20 kHz (not with the Sine Wave of Osc 1, whose FM is not band-limited, as the FM itself)
+      // the sidebands at n f1 + f2 and |n f1 - f2|; not band-limited: the upper sidebands above the Nyquist frequency fold back,
+      // heard (below 20 kHz) with Osc 2 above about 5 kHz, a part of the sound (by design), as the FM of the Osc 1 Sin
       if (m_waveform[1] == WAVEFORM_2_RING) {
         wave_2 = (osc1_wave * wave_2) >> OSC_WAVE_TABLE_AMP_BITS;
       }
@@ -986,7 +972,7 @@ if constexpr (RESTRICT_SQR_WT == false) {  // (none in the Lite, where Osc 2 RM 
     return f0 + multiply_shift_right(f1 - f0, frac, 16);
   }
 
-  template <uint8_t N, boolean RESTRICT_SQR_WT = false>
+  template <uint8_t N>
   INLINE void update_freq_base(int32_t lfo_level_q23, int32_t eg_level_q23) {
     // 0. Round the Q23 control signals down to the resolution the Osc uses
     int32_t lfo_level = (lfo_level_q23 + (1 << 7)) >> 8;
@@ -1034,19 +1020,14 @@ if constexpr (RESTRICT_SQR_WT == false) {  // (none in the Lite, where Osc 2 RM 
     // the mipmaps differ the most
     if (N >= 4) {
       m_wave_table[N]      = get_wave_table(m_waveform[1], coarse);
-      m_osc2_coarse_note[N & 0x03] = coarse;
     } else {
-      // Ring Mod: the mipmap raised by the frequency of Osc 2 (see m_ring_mipmap_offset)
-      uint8_t coarse_ring = coarse;
-      if ((RESTRICT_SQR_WT == false) && (m_waveform[1] == WAVEFORM_2_RING)) {
-        coarse_ring = minimum(coarse + m_ring_mipmap_offset[m_osc2_coarse_note[N]], static_cast<int32_t>(NOTE_NUMBER_MAX));
-      }
-      m_wave_table[N]      = get_wave_table(m_waveform[0], coarse_ring);
-      m_wave_table[N + 16] = get_wave_table(WAVEFORM_SAW,  coarse_ring);
-      m_osc1_coarse[N]     = coarse_ring;  // (for the slave of the Osc 1 Tri)
+      m_wave_table[N]      = get_wave_table(m_waveform[0], coarse);
+      m_wave_table[N + 16] = get_wave_table(WAVEFORM_SAW,  coarse);
 
       int32_t coarse_sub = maximum((coarse - 12), NOTE_NUMBER_MIN);
       m_wave_table[N + 12] = get_wave_table(WAVEFORM_SINE, coarse_sub);
+
+      m_osc1_coarse[N] = coarse;
     }
   }
 

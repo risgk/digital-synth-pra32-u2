@@ -9,7 +9,7 @@
           the Presets use 0 (P) and 64-89 (2P), as before
     - **Osc 2 Wave: Ring Mod (RM) instead of Same as Osc 1 Wave (O1)**, as [Saw|Sqr|Tri|Sin|RM|Nos]
         - Osc 1 as it sounds (not the Sub Osc nor the Noise) x the Sine Wave of Osc 2; Mixer Osc Mix: the Ring Mod alone at 127
-        - With Osc 2 above about 5 kHz, Osc 1 loses its highest harmonics, so that the upper sidebands that fold back stay above 20 kHz
+        - Not band-limited: with Osc 2 above about 5 kHz, the upper sidebands fold back below 20 kHz, as the FM of the Osc 1 Sin
         - The Lite versions: the Sine Wave instead (the load the same as before); the others: about 1% more of the load (at most)
         - Not compatible: a user program with Osc 2 Wave of 90-115 (O1 before) changes; the Presets do not use it
     - Osc 1 Tri (Fold Gain): 2x oversampled

@@ -43,9 +43,8 @@ flowchart LR
   table, and the wave tables are band-limited (mipmapped) by the pitch, so that the waves do
   not alias
 - Osc 2 RM (Ring Mod) is Osc 1 (as it sounds, without the Sub Osc) times the Sine of Osc 2, the
-  sidebands at n f1 + f2 and |n f1 - f2|; with Osc 2 above about 5 kHz, the mipmap of Osc 1 (also
-  of the Osc 1 heard as it is) is raised by its frequency, so that the upper sidebands that fold
-  back stay above 20 kHz
+  sidebands at n f1 + f2 and |n f1 - f2|; not band-limited: with Osc 2 above about 5 kHz, the upper
+  sidebands fold back below 20 kHz, a part of the sound (by design), as the FM of the Osc 1 Sin
 - The Sub Osc is a sine wave read at half the phase of Osc 1, so that it stays locked to Osc 1
   one octave below; the Mixer Noise/Sub Osc sets the level of the Sub Osc on the plus side, and
   of the noise on the minus side, apart from the Mixer Osc Mix
