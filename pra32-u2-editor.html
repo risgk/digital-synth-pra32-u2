@@ -1359,7 +1359,7 @@ const PARAM_TOOLTIPS = [
   [MIXER_SUB_OSC  , "N: Noise, S: Sub Osc (e.g. N64: Noise 100%)"],
   [OSC_1_SHAPE    , "By Osc 1 Wave: Saw: the detune (cents), Sqr: the sync ratio, Tri: the fold gain, Sin: the FM depth (periods), WT: the Shape, Pls: the pulse width (%)"],
   [OSC_1_MORPH    , "By Osc 1 Wave: Saw, Sqr, and Tri: the mix (%), Sin: the FM ratio, WT: the table, Pls: P (Pulse) to 0 (Saw) to S (2nd Saw)"],
-  [OSC_2_WAVE     , "Saw: Saw, Sqr: Square, Tri: Triangle, Sin: Sine, O1: as Osc 1 Wave, Nos: Noise"],
+  [OSC_2_WAVE     , "Saw: Saw, Sqr: Square, Tri: Triangle, Sin: Sine, RM: Ring Mod (Osc 1 x the Sine Wave of Osc 2), Nos: Noise"],
   [MIXER_OSC_MIX  , "Osc 2 (%)"],
   [OSC_2_COARSE   , "Semitones"],
   [OSC_2_PITCH    , "Cents, and semitones above 50 cents (\".\": .5)"],
@@ -2538,7 +2538,7 @@ function shapeAmtDispValue(value) {
 // The tooltip of the value shown (e.g. "[LSw]" -> "Linear Switch", "[100]" -> "100 ms", "[2k4]" -> "2.4 kHz"): the
 // meaning of the choice, or the value with its unit (and its sign where it does not fit), at the least
 const VALUE_CHOICE_NAMES = {
-  "Saw": "Saw", "Sqr": "Square", "Tri": "Triangle", "Sin": "Sine", "WT": "Wave Tables", "Pls": "Pulse", "O1": "as Osc 1 Wave",
+  "Saw": "Saw", "Sqr": "Square", "Tri": "Triangle", "Sin": "Sine", "WT": "Wave Tables", "Pls": "Pulse", "RM": "Ring Mod",
   "Nos": "Noise", "P": "Osc 1 & 2 Pitch", "FR": "Filter Resonance", "1M": "Osc 1 Morph", "2P": "Osc 2 Pitch", "F": "Filter Cutoff",
   "1S": "Osc 1 Shape",
   "Pol": "Polyphonic", "Mon": "Monophonic", "LP": "Low Pass", "Lgt": "Legato", "S&H": "Sample & Hold",
@@ -2765,7 +2765,7 @@ function updateDisplayOfControl(number, value) {
     break;
   case OSC_2_WAVE      :
     {
-      var ary = ["Saw","Sqr","Tri","Sin","O1","Nos"];
+      var ary = ["Saw","Sqr","Tri","Sin","RM","Nos"];
       var index = Math.floor(((value * 10) + 128) >> 8);
       dispValue = ary[index];
     }
@@ -4405,7 +4405,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl soft-markers-6-c"><input  id="inputOSC_1_MORPH    "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(OSC_1_MORPH    , value)"><span    id="spanOSC_1_MORPH    " >-</span><span   id="span2OSC_1_MORPH    " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name"><b>Osc 2</b> Wave <span class="sup">[Saw|Sqr|Tri|Sin|O1|Nos]</span> <span class="cc">CC#104</span></div>
+  <div class="param-name"><b>Osc 2</b> Wave <span class="sup">[Saw|Sqr|Tri|Sin|RM|Nos]</span> <span class="cc">CC#104</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputOSC_2_WAVE     "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(OSC_2_WAVE     , value)"><span    id="spanOSC_2_WAVE     " >-</span><span   id="span2OSC_2_WAVE     " >-</span></div>
 </div>
 <div class="param">

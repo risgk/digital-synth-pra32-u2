@@ -37,7 +37,7 @@
 |                            47 | x             | o             | Osc 1 Shape                           |
 |                            20 | x             | o             | Osc 1 Morph                           |
 |                               |               |               |                                       |
-|                           104 | x             | o             | Osc 2 Wave [Saw|Sqr|Tri|Sin|O1|Nos]   |
+|                           104 | x             | o             | Osc 2 Wave [Saw|Sqr|Tri|Sin|RM|Nos]   |
 |                            21 | x             | o             | Mixer Osc Mix [1 to 2]                |
 |                            85 | x             | o             | Osc 2 Coarse [- to +]                 |
 |                            76 | x             | o             | Osc 2 Pitch [- to +]                  |

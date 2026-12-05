@@ -42,6 +42,7 @@ private:
   static const uint8_t WAVEFORM_1_PULSE       = 5;
   static const uint8_t WAVEFORM_2_NOISE       = 6;
   static const uint8_t WAVEFORM_SAW2          = 7;
+  static const uint8_t WAVEFORM_2_RING        = 8;  // Osc 2 Ring Mod: Osc 1 x the Sine Wave of Osc 2
 
   // The Osc output is the sum of each waveform times its gain times OSC_LEVEL / 2^8
   // (0.176, 1.25 times the 72 / 2^9 before v3.8.0; 0.25 for a Saw), so that the
@@ -103,6 +104,8 @@ private:
   uint16_t       m_osc1_phase_modulation_frequency_ratio[4];
   uint32_t       m_phase_shift_base[4];          // Osc 1 Saw: the phase shift of the Multi Saw, by the Voice and the Synth ID
   uint16_t       m_osc1_phase_modulation_frequency_ratio_candidate[4];  // By m_osc1_morph_current
+  uint8_t        m_osc2_coarse_note[4];          // Osc 2: the Note Number of its mipmap (for the Ring Mod)
+  uint8_t        m_ring_mipmap_offset[128];      // Ring Mod: the semitones that the mipmap of Osc 1 is raised by, by the Note Number of Osc 2
   uint8_t        m_osc1_coarse[4];               // Osc 1 Tri: the Note Number of the mipmap of Osc 1,
   int32_t        m_tri_fold_g[4];                // the gain g of the triangle fold (Q12, 1 to 9),
   int32_t        m_tri_fold_k[4];                // the jump of the slope at the peak of the Triangle Wave (per sub-sample, 2x oversampled),
@@ -186,6 +189,8 @@ public:
   , m_osc1_phase_modulation_frequency_ratio()
   , m_phase_shift_base()
   , m_osc1_phase_modulation_frequency_ratio_candidate()
+  , m_osc2_coarse_note()
+  , m_ring_mipmap_offset()
   , m_osc1_coarse()
   , m_tri_fold_g()
   , m_tri_fold_k()
@@ -300,6 +305,16 @@ public:
     set_synth_id(0);
     m_osc1_shape_base_stage_1 = m_osc1_shape_base_current = 0;
 
+    // Ring Mod: an upper sideband (n f1 + f2) above the Nyquist frequency folds back to SAMPLING_RATE - (n f1 + f2), which is not heard
+    // above 20 kHz; Osc 1 holds the harmonics up to FREQUENCY_MAX, so that its mipmap is raised by -12 log2((SAMPLING_RATE - 20 kHz - f2) / FREQUENCY_MAX)
+    // semitones (f2: the frequency of Osc 2, at the top of its Note Number), 0 up to f2 of about 5 kHz (as without the Ring Mod)
+    for (uint32_t i = 0; i < 128; ++i) {
+      float f2    = 440.0f * powf(2.0f, ((static_cast<float>(i) + 0.5f) - 69.0f) / 12.0f);
+      float limit = static_cast<float>(SAMPLING_RATE) - 20000.0f - f2;
+      float semitones = (limit <= 0.0f) ? 127.0f : ceilf(-12.0f * log2f(limit / FREQUENCY_MAX));
+      m_ring_mipmap_offset[i] = static_cast<uint8_t>(clamp(static_cast<int32_t>(semitones), 0, 127));
+    }
+
     for (uint8_t i = 0; i < OSC_MIX_TABLE_LENGTH; ++i) {
       m_mix_table[i] = static_cast<int16_t>(sqrtf(static_cast<float>(i) /
                                             (OSC_MIX_TABLE_LENGTH - 1)) * (1 << 10));
@@ -324,7 +339,7 @@ public:
         WAVEFORM_SQUARE,
         WAVEFORM_TRIANGLE,
         WAVEFORM_SINE,
-        WAVEFORM_2_NOISE,
+        WAVEFORM_2_RING,
         WAVEFORM_2_NOISE,
       },
       {
@@ -347,14 +362,6 @@ public:
         m_waveform[N] = WAVEFORM_SAW2;
       } else {
         m_waveform[N] = WAVEFORM_SAW;
-      }
-    }
-
-    if (m_waveform_index[1] == 4) { // Same as Osc 1 Wave
-      m_waveform[1] = waveform_tables[2][m_waveform_index[0]];
-
-      if ((m_waveform_index[0] == 0) && m_saw_wave_mode_curved) { // Saw Wave
-        m_waveform[1] = WAVEFORM_SAW2;
       }
     }
   }
@@ -523,8 +530,7 @@ public:
         }
       }
 
-      if ( (m_waveform_index[1] == 0) ||                                // Saw Wave
-          ((m_waveform_index[1] == 4) && (m_waveform_index[0] == 0))) { // Same as Osc 1 Wave (Saw Wave)
+      if (m_waveform_index[1] == 0) { // Saw Wave
         if (m_saw_wave_mode_curved) {
           m_waveform[1] = WAVEFORM_SAW2;
         } else {
@@ -613,8 +619,8 @@ public:
       update_osc1_morph<N>(lfo_level, eg_level);  // At 6 kHz, as the Morph itself is smoothed
     }
     update_osc1_shape_effective<N, RESTRICT_SQR_WT>();
-    update_freq_base<N + 0>(lfo_level, eg_level);
-    update_freq_base<N + 4>(lfo_level, eg_level);
+    update_freq_base<N + 4, RESTRICT_SQR_WT>(lfo_level, eg_level);  // Osc 2 first: the mipmap of Osc 1 follows it with the Ring Mod
+    update_freq_base<N + 0, RESTRICT_SQR_WT>(lfo_level, eg_level);
 
     switch (count & 0x07) {
     case ((N * 0x01) + 0x00):
@@ -678,7 +684,7 @@ public:
 
 private:
   INLINE const int16_t* get_wave_table(uint8_t waveform, uint8_t note_number) {
-    static int16_t** wave_table_table[8] = {
+    static int16_t** wave_table_table[9] = {
       g_osc_saw_wave_tables,       // WAVEFORM_SAW           = 0
       g_osc_square_wave_tables,    // WAVEFORM_SQUARE        = 1
       g_osc_triangle_wave_tables,  // WAVEFORM_TRIANGLE      = 2
@@ -687,6 +693,7 @@ private:
       g_osc_saw_wave_tables,       // WAVEFORM_1_PULSE       = 5
       g_osc_square_wave_tables,    // WAVEFORM_2_NOISE       = 6
       g_osc_saw2_wave_tables,      // WAVEFORM_SAW2          = 7
+      g_osc_sine_wave_tables,      // WAVEFORM_2_RING        = 8
     };
 
     return wave_table_table[waveform][note_number - NOTE_NUMBER_MIN];
@@ -748,6 +755,7 @@ private:
   template <uint8_t N, boolean RESTRICT_SAW = false, boolean RESTRICT_SQR_WT = false>
   INLINE int32_t process_osc(int32_t noise_int23) {
     int32_t result = 0;
+    int32_t osc1_wave;  // Osc 1 before its gain (for the Ring Mod)
 
     // Kept in a local: the stores to interp0 (volatile uint32_t) may alias
     // m_phase (uint32_t), which would otherwise make every table lookup reload it
@@ -771,7 +779,8 @@ private:
 
       uint32_t phase_0 = osc1_phase + ((wave_3 * osc1_phase_modulation_depth) >> 4);
       int32_t wave_0 = get_wave_level_of_bits(wave_table_sine, phase_0, OSC_WAVE_TABLE_SAMPLES_BITS);
-      result += (wave_0 * m_osc1_gain * OSC_LEVEL) >> 8;
+      osc1_wave = wave_0;
+      result += (osc1_wave * m_osc1_gain * OSC_LEVEL) >> 8;
 
       // The ratio by the Morph (see update_osc1_morph()), taken at the start of a period
       m_osc1_phase_modulation_frequency_ratio[N] = (m_osc1_phase_modulation_frequency_ratio[N] * (1 - new_period_osc1)) + (m_osc1_phase_modulation_frequency_ratio_candidate[N] * new_period_osc1);
@@ -793,11 +802,13 @@ if constexpr (RESTRICT_SAW == false) {
       int32_t wave_0_6 = get_wave_level(m_wave_table[N], osc1_phase + (phase_shape_morph * 5) + (phase_shift_base * 3));
 
       int32_t multi_saw_mix = m_osc1_morph_mix_q4[N];
-      result += (((  ( multi_saw_mix              * (((wave_0_0 + wave_0_1 + wave_0_2 + wave_0_3 + wave_0_4 + wave_0_5 + wave_0_6) << 1) / 5))
-                   + (((64 << 4) - multi_saw_mix) *    wave_0)) >> (6 + 4)) * m_osc1_gain * OSC_LEVEL) >> 8;
+      osc1_wave = (  ( multi_saw_mix              * (((wave_0_0 + wave_0_1 + wave_0_2 + wave_0_3 + wave_0_4 + wave_0_5 + wave_0_6) << 1) / 5))
+                   + (((64 << 4) - multi_saw_mix) *    wave_0)) >> (6 + 4);
+      result += (osc1_wave * m_osc1_gain * OSC_LEVEL) >> 8;
 } else {
       int32_t wave_0 = get_wave_level(m_wave_table[N], osc1_phase);
-      result += (wave_0 * m_osc1_gain * OSC_LEVEL) >> 8;
+      osc1_wave = wave_0;
+      result += (osc1_wave * m_osc1_gain * OSC_LEVEL) >> 8;
 }
     } else if (m_waveform[0] == WAVEFORM_SQUARE) {
 if constexpr (RESTRICT_SQR_WT == false) {
@@ -820,12 +831,14 @@ if constexpr (RESTRICT_SQR_WT == false) {
       int32_t wave_0_15 = -get_wave_level(m_wave_table[N + 16], osc1_phase - m_osc1_sqr_shape_offset[N][15]);
 
       int32_t sqr_sync_mix = m_osc1_morph_mix_q4[N];
-      result += (((  ( sqr_sync_mix              * (wave_0_0  + wave_0_1  + wave_0_2  + wave_0_3  + wave_0_4  + wave_0_5  + wave_0_6  + wave_0_7  +
+      osc1_wave = (  ( sqr_sync_mix              * (wave_0_0  + wave_0_1  + wave_0_2  + wave_0_3  + wave_0_4  + wave_0_5  + wave_0_6  + wave_0_7  +
                                                     wave_0_8  + wave_0_9  + wave_0_10 + wave_0_11 + wave_0_12 + wave_0_13 + wave_0_14 + wave_0_15))
-                   + (((64 << 4) - sqr_sync_mix) *  wave_0)) >> (6 + 4)) * m_osc1_gain * OSC_LEVEL) >> 8;
+                   + (((64 << 4) - sqr_sync_mix) *  wave_0)) >> (6 + 4);
+      result += (osc1_wave * m_osc1_gain * OSC_LEVEL) >> 8;
 } else {
       int32_t wave_0 = get_wave_level(m_wave_table[N], osc1_phase);
-      result += (wave_0 * m_osc1_gain * OSC_LEVEL) >> 8;
+      osc1_wave = wave_0;
+      result += (osc1_wave * m_osc1_gain * OSC_LEVEL) >> 8;
 }
     } else if (m_waveform[0] == WAVEFORM_1_WAVE_TABLE) {
 if constexpr (RESTRICT_SQR_WT == false) {
@@ -846,12 +859,14 @@ if constexpr (RESTRICT_SQR_WT == false) {
       int32_t wave_0_14 = +get_wave_level(m_wave_table[N + 16], osc1_phase - m_osc1_wt_shape_offset[N][14]);
       int32_t wave_0_15 = -get_wave_level(m_wave_table[N + 16], osc1_phase - m_osc1_wt_shape_offset[N][15]);
 
-      result += (((64 * (wave_0_0  + wave_0_1  + wave_0_2  + wave_0_3  + wave_0_4  + wave_0_5  + wave_0_6  + wave_0_7  +
+      osc1_wave = (64 * (wave_0_0  + wave_0_1  + wave_0_2  + wave_0_3  + wave_0_4  + wave_0_5  + wave_0_6  + wave_0_7  +
                          wave_0_8  + wave_0_9  + wave_0_10 + wave_0_11 + wave_0_12 + wave_0_13 + wave_0_14 + wave_0_15)
-                   ) >> 6) * m_osc1_gain * OSC_LEVEL) >> 8;
+                  ) >> 6;
+      result += (osc1_wave * m_osc1_gain * OSC_LEVEL) >> 8;
 } else {
       int32_t wave_0 = get_wave_level(m_wave_table[N], osc1_phase);
-      result += (wave_0 * m_osc1_gain * OSC_LEVEL) >> 8;
+      osc1_wave = wave_0;
+      result += (osc1_wave * m_osc1_gain * OSC_LEVEL) >> 8;
 }
     } else if (m_waveform[0] == WAVEFORM_TRIANGLE) {
       // Osc 1 Tri: the Triangle Wave folded, fold(g * x) (a triangle fold, at +1 and -1), made as
@@ -887,7 +902,8 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
 
         wave = x + (((y - x) * tri_mix) >> (6 + 4));
 }
-      result += (wave * m_osc1_gain * OSC_LEVEL) >> 8;
+      osc1_wave = wave;
+      result += (osc1_wave * m_osc1_gain * OSC_LEVEL) >> 8;
     } else if (m_waveform[0] == WAVEFORM_1_PULSE) {
       int32_t wave_0 = get_wave_level(m_wave_table[N + 16], osc1_phase);
       result += (wave_0 * m_osc1_gain * OSC_LEVEL) >> 8;
@@ -898,9 +914,11 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
       uint32_t phase_3 = osc1_phase - (shape << 9);  // (get_wave_level() takes the 24 LSBs)
       int16_t wave_3 = get_wave_level(m_wave_table[N + 16], phase_3);
       result += multiply_shift_right((wave_3 * m_osc1_gain * OSC_LEVEL) >> 8, m_osc1_morph_pulse_level_q4[N], 6 + 4);
+      osc1_wave = wave_0 + ((wave_3 * m_osc1_morph_pulse_level_q4[N]) >> (6 + 4));
     } else {
       int32_t wave_0 = get_wave_level(m_wave_table[N], osc1_phase);
-      result += (wave_0 * m_osc1_gain * OSC_LEVEL) >> 8;
+      osc1_wave = wave_0;
+      result += (osc1_wave * m_osc1_gain * OSC_LEVEL) >> 8;
     }
 
     if (m_mixer_noise_sub_osc_current >= 0) {
@@ -917,7 +935,15 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
 
     const uint32_t osc2_phase = m_phase[N + 4];
     if (m_waveform[1] != WAVEFORM_2_NOISE) {
-      int16_t wave_2 = get_wave_level(m_wave_table[N + 4], osc2_phase);
+      int32_t wave_2 = get_wave_level(m_wave_table[N + 4], osc2_phase);
+if constexpr (RESTRICT_SQR_WT == false) {  // (none in the Lite, where Osc 2 RM is the Sine Wave)
+      // Ring Mod (RM): Osc 1 as it sounds (with its Shape and Morph; not the Sub Osc nor the Noise) x the Sine Wave of Osc 2,
+      // the sidebands at n f1 + f2 and |n f1 - f2|; the mipmap of Osc 1 is raised (see update_freq_base()), so that the upper sidebands
+      // that fold back stay above 20 kHz (not with the Sine Wave of Osc 1, whose FM is not band-limited, as the FM itself)
+      if (m_waveform[1] == WAVEFORM_2_RING) {
+        wave_2 = (osc1_wave * wave_2) >> OSC_WAVE_TABLE_AMP_BITS;
+      }
+}
       result += (wave_2 * m_osc2_gain * OSC_LEVEL) >> 8;
     } else {
       // Noise (wave_2)
@@ -960,7 +986,7 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
     return f0 + multiply_shift_right(f1 - f0, frac, 16);
   }
 
-  template <uint8_t N>
+  template <uint8_t N, boolean RESTRICT_SQR_WT = false>
   INLINE void update_freq_base(int32_t lfo_level_q23, int32_t eg_level_q23) {
     // 0. Round the Q23 control signals down to the resolution the Osc uses
     int32_t lfo_level = (lfo_level_q23 + (1 << 7)) >> 8;
@@ -1008,14 +1034,19 @@ if constexpr (RESTRICT_SQR_WT == false) {  // the same load at any Morph, as the
     // the mipmaps differ the most
     if (N >= 4) {
       m_wave_table[N]      = get_wave_table(m_waveform[1], coarse);
+      m_osc2_coarse_note[N & 0x03] = coarse;
     } else {
-      m_wave_table[N]      = get_wave_table(m_waveform[0], coarse);
-      m_wave_table[N + 16] = get_wave_table(WAVEFORM_SAW,  coarse);
+      // Ring Mod: the mipmap raised by the frequency of Osc 2 (see m_ring_mipmap_offset)
+      uint8_t coarse_ring = coarse;
+      if ((RESTRICT_SQR_WT == false) && (m_waveform[1] == WAVEFORM_2_RING)) {
+        coarse_ring = minimum(coarse + m_ring_mipmap_offset[m_osc2_coarse_note[N]], static_cast<int32_t>(NOTE_NUMBER_MAX));
+      }
+      m_wave_table[N]      = get_wave_table(m_waveform[0], coarse_ring);
+      m_wave_table[N + 16] = get_wave_table(WAVEFORM_SAW,  coarse_ring);
+      m_osc1_coarse[N]     = coarse_ring;  // (for the slave of the Osc 1 Tri)
 
       int32_t coarse_sub = maximum((coarse - 12), NOTE_NUMBER_MIN);
       m_wave_table[N + 12] = get_wave_table(WAVEFORM_SINE, coarse_sub);
-
-      m_osc1_coarse[N] = coarse;
     }
   }
 

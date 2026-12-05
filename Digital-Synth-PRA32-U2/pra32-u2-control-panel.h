@@ -1580,7 +1580,7 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
     break;
   case OSC_2_WAVE      :
     {
-      static const char ary[6][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Saw","Sqr","Tri","Sin"," O1","Nos"};
+      static const char ary[6][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Saw","Sqr","Tri","Sin"," RM","Nos"};
       uint32_t index = ((controller_value * 10) + 128) >> 8;
       PRA32_U2_ControlPanel_copy_text(value_display_text, ary[index]);
       result = true;

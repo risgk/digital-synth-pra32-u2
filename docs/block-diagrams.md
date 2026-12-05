@@ -20,12 +20,13 @@ flowchart LR
     PT --> P1["EG / LFO Mod<br/>Dst: P"]
     PT --> P2["EG / LFO Mod<br/>Dst: P, 2P<br/>Osc 2 Coarse, Pitch"]
     P1 -.-> O1["Osc 1<br/>Saw / Sqr / Tri / Sin / WT / Pls"]
-    P2 -.-> O2["Osc 2<br/>Saw / Sqr / Tri / Sin / Noise"]
+    P2 -.-> O2["Osc 2<br/>Saw / Sqr / Tri / Sin / RM / Noise"]
     DR["Osc/Filter Drift<br/>each oscillator"] -.-> O1 & O2
     SH["Osc 1 Shape<br/>EG / LFO Mod, Dst: 1S"] -.-> O1
     MO["Osc 1 Morph<br/>EG / LFO Mod, Dst: 1M"] -.-> O1
     O1 -.->|"phase / 2"| SUB["Sub Osc<br/>Sine, 1 oct down"]
     O1 --> G1["× Osc 1 level"]
+    O1 -.->|"RM"| O2
     O2 --> G2["× Osc 2 level"]
     MIX["Mixer Osc Mix<br/>equal-power crossfade"] -.-> G1 & G2
     SUB --> NS["Mixer Noise/Sub Osc<br/>−: Noise, +: Sub Osc"]
@@ -41,6 +42,10 @@ flowchart LR
 - The pitch is followed by the frequency of each oscillator, by the linear interpolation of a
   table, and the wave tables are band-limited (mipmapped) by the pitch, so that the waves do
   not alias
+- Osc 2 RM (Ring Mod) is Osc 1 (as it sounds, without the Sub Osc) times the Sine of Osc 2, the
+  sidebands at n f1 + f2 and |n f1 - f2|; with Osc 2 above about 5 kHz, the mipmap of Osc 1 (also
+  of the Osc 1 heard as it is) is raised by its frequency, so that the upper sidebands that fold
+  back stay above 20 kHz
 - The Sub Osc is a sine wave read at half the phase of Osc 1, so that it stays locked to Osc 1
   one octave below; the Mixer Noise/Sub Osc sets the level of the Sub Osc on the plus side, and
   of the noise on the minus side, apart from the Mixer Osc Mix

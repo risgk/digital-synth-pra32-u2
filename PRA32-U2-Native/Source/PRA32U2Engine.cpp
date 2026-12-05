@@ -55,7 +55,7 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
   { OSC_1_SHAPE    , "Osc 1 Shape"                            },
   { OSC_1_MORPH    , "Osc 1 Morph"                            },
 
-  { OSC_2_WAVE     , "Osc 2 Wave [Saw|Sqr|Tri|Sin|O1|Nos]"    },
+  { OSC_2_WAVE     , "Osc 2 Wave [Saw|Sqr|Tri|Sin|RM|Nos]"    },
   { MIXER_OSC_MIX  , "Mixer Osc Mix [1 to 2]"                    },
   { OSC_2_COARSE   , "Osc 2 Coarse [- to +]"                     },
   { OSC_2_PITCH    , "Osc 2 Pitch [- to +]"                      },
@@ -313,7 +313,7 @@ std::string PRA32U2Engine::getValueText(uint8_t controlNumber, uint8_t value, ui
   auto select2 = [](int x, const char* const (&labels)[2]) { return std::string(labels[((x * 2) + 128) >> 8]); };
 
   static const char* const OSC_1_WAVES[6]  = { "Saw", "Sqr", "Tri", "Sin", "WT", "Pls" };
-  static const char* const OSC_2_WAVES[6]  = { "Saw", "Sqr", "Tri", "Sin", "O1", "Nos" };
+  static const char* const OSC_2_WAVES[6]  = { "Saw", "Sqr", "Tri", "Sin", "RM", "Nos" };
   static const char* const MOD_DSTS[6]     = { "P", "FR", "1M", "2P", "F", "1S" };
   static const char* const VOICE_MODES[6]  = { "Pol", "Pol", "Mon", "Mon", "LP", "Lgt" };
   static const char* const LFO_WAVES[6]    = { "Tri", "Sin", "Nos", "Saw", "S&H", "Sqr" };

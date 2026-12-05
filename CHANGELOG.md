@@ -7,6 +7,11 @@
         - 1M: the Morph of each voice; the Sine Wave (the ratio) and the Wave Tables switch step by step, as with the Morph itself
         - Not compatible: a user program with EG Mod Dst or LFO Mod Dst of 13-38 (P before) or 39-63 (2P before) changes;
           the Presets use 0 (P) and 64-89 (2P), as before
+    - **Osc 2 Wave: Ring Mod (RM) instead of Same as Osc 1 Wave (O1)**, as [Saw|Sqr|Tri|Sin|RM|Nos]
+        - Osc 1 as it sounds (not the Sub Osc nor the Noise) x the Sine Wave of Osc 2; Mixer Osc Mix: the Ring Mod alone at 127
+        - With Osc 2 above about 5 kHz, Osc 1 loses its highest harmonics, so that the upper sidebands that fold back stay above 20 kHz
+        - The Lite versions: the Sine Wave instead (the load the same as before); the others: about 1% more of the load (at most)
+        - Not compatible: a user program with Osc 2 Wave of 90-115 (O1 before) changes; the Presets do not use it
     - Osc 1 Tri (Fold Gain): 2x oversampled
         - The gain times the frequency capped at 18 kHz instead of 12 kHz (e.g. x8.6 at C7; x5.7 before)
         - Brighter at a high pitch, with about the same aliasing
