@@ -2,26 +2,24 @@
 
 - v3.28.0 (2026-??-??):
     - **EG Mod Dst and LFO Mod Dst: Filter Resonance (FR) and Osc 1 Morph (1M) added**, as [P|FR|1M|2P|F|1S]
-        - EG Mod Amt and LFO Mod Amt to them as to Osc 1 Shape (1S): the whole range at the full EG, half of it on each side by the LFO
-        - FR: up to 122 (Q = 256), or the Filter Resonance itself if it is higher, so that it does not start the self-oscillation
-        - 1M: the Morph of each voice; the Sine Wave (the ratio) and the Wave Tables switch step by step, as with the Morph itself
-        - Not compatible: a user program with EG Mod Dst or LFO Mod Dst of 13-38 (P before) or 39-63 (2P before) changes;
-          the Presets use 0 (P) and 64-89 (2P), as before
+        - EG Mod Amt and LFO Mod Amt as with 1S: the whole range at the full EG, and half of it on each side by the LFO
+        - FR: up to 122 (Q = 256), or the Filter Resonance if higher, so that it does not start the self-oscillation
+        - 1M: the Morph of each voice (the Sine Wave and the Wave Tables switch step by step, as by the Morph itself)
+        - Not compatible: user programs with EG/LFO Mod Dst 13-38 (P before) or 39-63 (2P before) change (not the Presets)
     - **Osc 2 Wave: Ring Mod (RM) instead of Same as Osc 1 Wave (O1)**, as [Saw|Sqr|Tri|Sin|RM|Nos]
-        - Osc 1 as it sounds (not the Sub Osc nor the Noise) x the Sine Wave of Osc 2; Mixer Osc Mix: the Ring Mod alone at 127
-        - Not band-limited: with Osc 2 above about 5 kHz, the upper sidebands fold back below 20 kHz, as the FM of the Osc 1 Sin
-        - The Lite versions: the Sine Wave instead (the load the same as before); the others: about 1% more of the load (at most)
-        - Not compatible: a user program with Osc 2 Wave of 90-115 (O1 before) changes; the Presets do not use it
-    - Osc 1 Tri (Fold Gain): 2x oversampled
+        - Osc 1 (as it sounds, without the Sub Osc and the Noise) x the Sine Wave of Osc 2; the Ring Mod alone at Mixer Osc Mix 127
+        - Not band-limited, as the FM of the Osc 1 Sin: folding back with Osc 2 above about 5 kHz
+        - About 1% more of the load at most; the Lite versions: the Sine Wave instead (the load the same)
+        - Not compatible: user programs with Osc 2 Wave 90-115 (O1 before) change (not the Presets)
+    - Osc 1 Tri (Fold Gain): 2x oversampled, brighter at a high pitch with about the same aliasing
         - The gain times the frequency capped at 18 kHz instead of 12 kHz (e.g. x8.6 at C7; x5.7 before)
-        - Brighter at a high pitch, with about the same aliasing
     - Chorus: the 4-point cubic interpolation of the delayed sound instead of the linear one
-        - The high frequencies less affected by the delay time sweep (about 1 dB at 12 kHz; up to 3 dB before)
-    - PRA32-U2/M: About 50 KB more of the RAM free (also the Lite), with the code of the Sub Synths shared; the sound the same
-    - PWM Audio: the 3rd-order noise shaping instead of the 1st order
-        - The noise lower below 13 kHz (by about 3 dB)
-    - Block Diagrams: Filter: the saturation of the low pass by the Drive (across C2), the same at any cutoff up to about 1.9 kHz
-    - Docs: the after touch as a direct modulation (by LFO Wave Sqr at LFO Rate 0), and a unison of 4 on PRA32-U2/M (by the Layering)
+        - Less loss of the high frequencies by the delay time sweep (about 1 dB at 12 kHz; up to 3 dB before)
+    - PWM Audio: the 3rd-order noise shaping instead of the 1st order (the noise about 3 dB lower below 13 kHz)
+    - PRA32-U2/M: about 50 KB more of the RAM free (also the Lite), with the code of the Sub Synths shared (the sound the same)
+    - Docs:
+        - Block Diagrams: Filter: the saturation of the low pass by the Drive (across C2), the same at any cutoff up to about 1.9 kHz
+        - The after touch as a direct modulation (by LFO Wave Sqr at LFO Rate 0), and a unison of 4 on PRA32-U2/M (by the Layering)
     - Tested with Arduino-Pico version 6.4.0
 - v3.27.2 (2026-12-02):
     - PRA32-U2 Editor: Panel & Step Sequencer: the operations on the Panel Channel from MIDI In (e.g. a MIDI controller) taken as PRA32-U2 takes them,

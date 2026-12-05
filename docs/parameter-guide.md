@@ -95,12 +95,12 @@
     - 51 (39-63): Triangle Wave
     - 77 (64-89): Sine Wave
     - 102 (90-115): Ring Mod (RM), Osc 1 x the Sine Wave of Osc 2
-        - Osc 1 as it sounds (with its Shape and Morph, and their EG and LFO modulations), but not the Sub Osc nor the Noise
-        - The sidebands at n x f1 + f2 and |n x f1 - f2| (f1: Osc 1 and its harmonics, f2: Osc 2), set by Osc 2 Coarse/Pitch
-          (and EG Mod Dst and LFO Mod Dst 2P): e.g. bells and metallic sounds by a ratio not in whole numbers
-        - Mixer Osc Mix: Osc 1 at 0, and the Ring Mod alone at 127 (mixed in between)
-        - Not band-limited: with Osc 2 above about 5 kHz (e.g. Osc 2 Coarse +39 or more at C5), the upper sidebands above 24 kHz fold back
-          below 20 kHz, a part of the sound (by design), as the FM of the Osc 1 Sin
+        - Osc 1 as it sounds (with Osc 1 Shape and Morph), but not the Sub Osc nor the Noise
+        - The sidebands at n x f1 + f2 and |n x f1 - f2| (f1: Osc 1 and its harmonics, f2: Osc 2), by Osc 2 Coarse/Pitch (and EG/LFO Mod Dst 2P):
+          e.g. bells and metallic sounds by a ratio not in whole numbers
+        - Mixer Osc Mix: Osc 1 alone at 0, and the Ring Mod alone at 127
+        - Not band-limited, as the FM of the Osc 1 Sin (by design): with Osc 2 above about 5 kHz (e.g. Osc 2 Coarse +39 or more at C5),
+          the upper sidebands fold back below 20 kHz
         - In the Lite versions: the Sine Wave (not the Ring Mod)
     - 127 (116-127): White Noise
 - Mixer Osc Mix [1 to 2]: The power of the two, 2 values a step
