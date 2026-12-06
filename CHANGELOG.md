@@ -2,20 +2,21 @@
 
 - v3.28.0 (2026-??-??):
     - **EG Mod Dst and LFO Mod Dst: Filter Resonance (FR) and Osc 1 Morph (1M) added**, as [P|FR|1M|2P|F|1S]
-        - EG Mod Amt and LFO Mod Amt as with 1S: the whole range at the full EG, and half of it on each side by the LFO
+        - EG Mod Amt and LFO Mod Amt as with 1S: the whole range at the full EG, and half of it each way by the LFO
         - FR: up to 122 (Q = 256), or the Filter Resonance if higher, so that it does not start the self-oscillation
-        - 1M: the Morph of each voice (the Sine Wave and the Wave Tables switch step by step, as by the Morph itself)
-        - Not compatible: user programs with EG/LFO Mod Dst 13-38 (P before) or 39-63 (2P before) change (not the Presets)
+        - 1M: the Morph of each voice (Sin and WT switch step by step, as by the Morph itself)
     - **Osc 2 Wave: Ring Mod (RM) instead of Same as Osc 1 Wave (O1)**, as [Saw|Sqr|Tri|Sin|RM|Nos]
-        - Osc 1 (as it sounds, without the Sub Osc and the Noise) x the Sine Wave of Osc 2; the Ring Mod alone at Mixer Osc Mix 127
-        - Not band-limited, as the FM of the Osc 1 Sin: folding back with Osc 2 above about 5 kHz
-        - About 1% more of the load at most; the Lite versions: the Sine Wave instead (the load the same)
-        - Not compatible: user programs with Osc 2 Wave 90-115 (O1 before) change (not the Presets)
-    - Osc 1 Tri (Fold Gain): 2x oversampled, brighter at a high pitch with about the same aliasing
-        - The gain times the frequency capped at 18 kHz instead of 12 kHz (e.g. x8.6 at C7; x5.7 before)
-    - Chorus: the 4-point cubic interpolation of the delayed sound instead of the linear one
-        - Less loss of the high frequencies by the delay time sweep (about 1 dB at 12 kHz; up to 3 dB before)
-    - PWM Audio: the 3rd-order noise shaping instead of the 1st order (the noise about 3 dB lower below 13 kHz)
+        - Osc 1 as it sounds (without the Sub Osc and the Noise) x the Sine Wave of Osc 2; the Ring Mod alone at Mixer Osc Mix 127
+        - Not band-limited, as the FM of the Osc 1 Sin: it folds back with Osc 2 above about 5 kHz
+        - The Lite versions: the Sine Wave instead
+    - Not compatible: user programs with EG/LFO Mod Dst 13-38 or 39-63 (P and 2P before), or Osc 2 Wave 90-115 (O1 before), change (not the Presets)
+    - Sound quality:
+        - Osc 1 Tri (Fold Gain): 2x oversampled, brighter at a high pitch with about the same aliasing
+          (the gain times the frequency capped at 18 kHz, 12 kHz before: e.g. x8.6 at C7, x5.7 before)
+        - Chorus: the 4-point cubic interpolation of the delayed sound (the linear one before), less loss of the high frequencies
+          by the delay time sweep (about 1 dB at 12 kHz; up to 3 dB before)
+        - PWM Audio: the 3rd-order noise shaping (the 1st order before), the noise about 3 dB lower below 13 kHz
+    - The load: about 3-4% more at the most (the Chorus, FR and 1M, and RM), also in the Lite versions
     - PRA32-U2/M: about 50 KB more of the RAM free (also the Lite), with the code of the Sub Synths shared (the sound the same)
     - Docs:
         - Block Diagrams: Filter: the saturation of the low pass by the Drive (across C2), the same at any cutoff up to about 1.9 kHz
