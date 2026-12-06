@@ -15,7 +15,6 @@
         - The gain times the frequency capped at 18 kHz instead of 12 kHz (e.g. x8.6 at C7; x5.7 before)
     - Chorus: the 4-point cubic interpolation of the delayed sound instead of the linear one
         - Less loss of the high frequencies by the delay time sweep (about 1 dB at 12 kHz; up to 3 dB before)
-        - The Lite versions: the linear one as before, for the load (`PRA32_U2_USE_LINEAR_CHORUS_INTERPOLATION`)
     - PWM Audio: the 3rd-order noise shaping instead of the 1st order (the noise about 3 dB lower below 13 kHz)
     - PRA32-U2/M: about 50 KB more of the RAM free (also the Lite), with the code of the Sub Synths shared (the sound the same)
     - Docs:
