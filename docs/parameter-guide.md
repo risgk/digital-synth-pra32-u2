@@ -99,8 +99,9 @@
         - The sidebands at n x f1 + f2 and |n x f1 - f2| (f1: Osc 1 and its harmonics, f2: Osc 2), by Osc 2 Coarse/Pitch (and EG/LFO Mod Dst 2P):
           e.g. bells and metallic sounds by a ratio not in whole numbers
         - Mixer Osc Mix: Osc 1 alone at 0, and the Ring Mod alone at 127
-        - Not band-limited, as the FM of the Osc 1 Sin (by design): with Osc 2 above about 5 kHz (e.g. Osc 2 Coarse +39 or more at C5),
-          the upper sidebands fold back below 20 kHz
+        - Not band-limited, as the FM of the Osc 1 Sin (by design): the upper sidebands (n f1 + f2) above about 28 kHz fold back below 20 kHz,
+          so with Osc 1 rich in harmonics up to about 20 kHz (e.g. Saw, Sqr, and Pls), with Osc 2 above about 5 kHz (e.g. Osc 2 Coarse +39 or more at C5),
+          but with Osc 1 Sin only when the two add up to above about 28 kHz (Tri in between, its harmonics falling fast)
         - In the Lite versions: the Sine Wave (not the Ring Mod)
     - 127 (116-127): White Noise
 - Mixer Osc Mix [1 to 2]: The power of the two, 2 values a step

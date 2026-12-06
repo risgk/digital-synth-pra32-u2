@@ -44,7 +44,8 @@ flowchart LR
   not alias
 - Osc 2 RM (Ring Mod) is Osc 1 (as it sounds, without the Sub Osc and the Noise) times the Sine
   of Osc 2, the sidebands at n f1 + f2 and |n f1 - f2|; not band-limited, as the FM of the Osc 1 Sin
-  (by design): with Osc 2 above about 5 kHz, the upper sidebands fold back below 20 kHz
+  (by design): the upper sidebands above about 28 kHz fold back below 20 kHz, with Osc 2 above about 5 kHz
+  for an Osc 1 rich in harmonics (e.g. Saw), but only above about 28 kHz less f1 for Osc 1 Sin
 - The Sub Osc is a sine wave read at half the phase of Osc 1, so that it stays locked to Osc 1
   one octave below; the Mixer Noise/Sub Osc sets the level of the Sub Osc on the plus side, and
   of the noise on the minus side, apart from the Mixer Osc Mix

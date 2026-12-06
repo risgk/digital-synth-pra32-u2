@@ -7,7 +7,8 @@
         - 1M: the Morph of each voice (Sin and WT switch step by step, as by the Morph itself)
     - **Osc 2 Wave: Ring Mod (RM) instead of Same as Osc 1 Wave (O1)**, as [Saw|Sqr|Tri|Sin|RM|Nos]
         - Osc 1 as it sounds (without the Sub Osc and the Noise) x the Sine Wave of Osc 2; the Ring Mod alone at Mixer Osc Mix 127
-        - Not band-limited, as the FM of the Osc 1 Sin: it folds back with Osc 2 above about 5 kHz
+        - Not band-limited, as the FM of the Osc 1 Sin: with Osc 1 rich in harmonics (e.g. Saw), it folds back with Osc 2 above about 5 kHz;
+          with Osc 1 Sin, only when the two add up to above about 28 kHz
         - The Lite versions: the Sine Wave instead
     - Not compatible: user programs with EG/LFO Mod Dst 13-38 or 39-63 (P and 2P before), or Osc 2 Wave 90-115 (O1 before), change (not the Presets)
     - Sound quality:
