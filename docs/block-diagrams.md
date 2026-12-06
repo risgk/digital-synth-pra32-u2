@@ -222,7 +222,7 @@ flowchart LR
     LFO["Triangle LFO<br/>Chorus Rate, Chorus Depth"] -.-> DL & DR
 ```
 
-The delay lines are read between the samples by the 4-point cubic interpolation (since v3.28.0; the linear one before),
+The delay lines are read between the samples by the 4-point cubic interpolation (since v3.28.0; the linear one before, and in the Lite versions),
 which keeps the high frequencies of the delayed signals as the delay times sweep (about 1 dB down at 12 kHz at most; up to 3 dB before),
 and the delay times are interpolated over the samples between the control updates, so that the pitch bends smoothly.
 
