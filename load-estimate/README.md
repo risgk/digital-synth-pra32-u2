@@ -111,6 +111,8 @@ and "Other" is the rest (e.g. Debug Print).
 | :-- | --: | --: | --: | --: | --: | --: |
 | | 391584 (74%) | 487720 (93%) | 412668 (78%) | 509700 (97%) | 345688 (65%) | 421508 (80%) |
 
+On the device on the way to v3.28.0 (2f4be36d, with the Ring Mod, the 2x oversampled Tri, and the cubic Chorus, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes, 1118 us (84%; `min(loop)` 1086 us; `max(audio)` 1098 us; `underruns` 0; 1115 us with Osc 2 Wave RM), against the estimate (83% / 81%)
+
 On the device on the way to v3.27.0 (24416745, with the products of the Filter, the Panner, and the Distortion FX as the high words, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes, 1083 us (81%; `min(loop)` 1047 us; `max(audio)` 1053 us; `underruns` 0), against the estimate (80% / 78%)
 
 On the device on the way to v3.26.0 (e22bc7c4, with the sums in the loop of the Filter saturated, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes, 1125 us (84%; `min(loop)` 1094 us; `max(audio)` 1105 us; `underruns` 0), against the estimate (83% / 80%)
