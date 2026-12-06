@@ -67,7 +67,9 @@
 
 The maximum of core 0 / core 1, of 1333 us. A maximum over 100% is marked with "⚠", and one over 95% with "△"
 (and shown as a warning in the workflow): check such a case on the device with Debug Print.
-On the device, it is measured basically in "4 Synths" (#5 Sync Lead with Delay Mode Rev, 4 notes) on PRA32-U2/M/P, and in the others (e.g. the Lite) as needed.
+On the device, it is measured basically in "4 Synths" (#5 Sync Lead with Delay Mode Rev) on PRA32-U2/M/P, and in the others (e.g. the Lite) as needed,
+without notes since v3.28.0: all the voices are processed whether they sound or not, so the load is the same (as estimated: 4 notes, 1 note, or none),
+and `max(loop)` is read at its second report after the last message (the first can have the processing of the messages).
 The load of each module is the average of core 0 / core 1 (`--modules`), in "Poly" for PRA32-U2 and in "4 Synths" for PRA32-U2/M/P:
 "Synth" is the rest of the synth (the voices, the parameters, and the mixing), "Sketch" is `loop()` and `loop1()` (MIDI and the panel),
 and "Other" is the rest (e.g. Debug Print).
