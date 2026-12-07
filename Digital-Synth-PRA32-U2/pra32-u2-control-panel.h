@@ -816,19 +816,18 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   // Seq On Steps by the step 0-7 (Step 0 always On), also with Seq Pattern 4x4 (Step 4-7: the pattern again in a shift)
   uint32_t on_index = s_seq_step & 0x07;
   boolean  step_on  = (on_index == 0) || (((1 << (on_index - 1)) & s_seq_on_steps) != 0);
-  if (!step_on && (s_seq_prm_mode == SEQ_PRM_MODE_VEL)) {
-    new_velocity = 0;
-  }
 
   int32_t shift_ofst = 0;
   if (s_seq_pattern_4x4) {
-    // The shift of Seq Velo/Prm -63 to +63 (0 and 1: -63), to 1-127; a step of the value 0 (or not On) stays as it is
-    // with Vel and Prb (silent, and never), but not with Gat (1/6, as 1) (computed whichever, so that the steps take the
-    // same time)
+    // The shift of Seq Velo/Prm -63 to +63 (0 and 1: -63), to 0-127, whichever Seq Prm Mode: 0 (Vel: silent, Prb:
+    // never) is shifted too, as the others (the rests are by Seq Pitch 0 and Seq On Steps)
     shift_ofst = g_synth.current_controller_value(SEQ_PITCH_4 + s_seq_shift) - 64;
-    int32_t velo_shift   = maximum(static_cast<int32_t>(g_synth.current_controller_value(SEQ_VELO_4 + s_seq_shift)) - 64, -63);
-    int32_t shifted_velo = clamp(new_velocity + velo_shift, 1, 127);
-    new_velocity = ((new_velocity > 0) || (s_seq_prm_mode == SEQ_PRM_MODE_GAT)) ? shifted_velo : 0;
+    int32_t velo_shift = maximum(static_cast<int32_t>(g_synth.current_controller_value(SEQ_VELO_4 + s_seq_shift)) - 64, -63);
+    new_velocity = clamp(new_velocity + velo_shift, 0, 127);
+  }
+
+  if (!step_on && (s_seq_prm_mode == SEQ_PRM_MODE_VEL)) {  // (silent, also with a shift)
+    new_velocity = 0;
   }
 
   new_pitch = PRA32_U2_ControlPanel_calc_scaled_pitch(s_index_scale, new_pitch, s_panel_pit_ofst, s_seq_pit_ofst, shift_ofst);

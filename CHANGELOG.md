@@ -4,6 +4,9 @@
     - **PRA32-U2/P: Seq Prm Mode [Vel|Prb|Gat] added** (Page B-8, CC #63 of the Panel Channel), and Seq Velo 0-7 are now Seq Velo/Prm 0-7:
       the velocity (Vel, as before), the probability (Prb, 0/64-64/64), or the gate time (Gat, 1/6-6/6) of each step; the velocity is Panel Play Velo with Prb and Gat
         - Prb: a step not played is a rest (the note before off at its start, also with Seq Gate Time 6/6)
+    - PRA32-U2/P: Seq Pattern 4x4: Seq Velo/Prm 4-7 shift 0 too, to 0-127 (1-127 before, and 0 stayed 0), so that a step can be played
+      with a shift alone (e.g. Vel 0 shifted by +40: the velocity 40); the steps not On by Seq On Steps stay silent
+        - **Not compatible**: a step of Seq Velo 0 is played with a shift up, and one shifted to 0 or below is silent; Seq Pitch 0 for the rests
     - PRA32-U2/P: Seq Rand Velo is now Seq Rand V/P, which randomizes Seq Velo/Prm 0-3 (the pattern) alone with Seq Pattern 4x4, as Seq Rand Pitch
     - PRA32-U2/M/P: Seq Rand Pitch and V/P by the noise of the Main Synth, which always runs (that of a Sub Synth selected stopped
       while the Main Synth was in Poly, and could give the same values)

@@ -282,7 +282,7 @@ static void test_prb() {
   panel_cc(93, 127);
 }
 
-// Seq Pattern 4x4: Seq Velo/Prm 4-7 added to 0-3 (64 as 0); 0 stays 0 (never with Prb)
+// Seq Pattern 4x4: Seq Velo/Prm 4-7 added to 0-3 (64 as 0), to 0-127 (0 shifted too)
 static void test_4x4() {
   panel_cc(62, 127);  // 4x4
   panel_cc(88, 16);   // Seq Num Steps: 4 (each shift)
@@ -307,27 +307,82 @@ static void test_4x4() {
           std::to_string(notes[i].off_clock - notes[i].on_clock) + ")");
   }
 
+  // Vel: 0 (silent) shifted too, to 0-127; the steps not On stay silent
+  panel_cc(63, 0);    // Vel
+  panel_cc(88, 32);   // Seq Num Steps: 8 (each shift: the pattern twice, the steps 4-7 for Seq On Steps)
+  static const uint8_t vel_values[4] = { 0, 30, 100, 127 };
+  for (int i = 0; i < 4; ++i) {
+    panel_cc(70 + i, vel_values[i]);
+  }
+  static const uint8_t vel_shifts[4] = { 64 + 40, 0, 64, 127 };  // +40, -63, +0, +63
+  for (int i = 0; i < 4; ++i) {
+    panel_cc(74 + i, vel_shifts[i]);
+  }
+  panel_cc(93, 127 & ~(1 << (4 - 1)));  // Seq On Steps: the step 4 (the step 0 of the pattern, again) not On
+  seq_restart();
+  run_steps(32);
+  {
+    // [the shift][the step of the pattern]: the velocity (0: silent), the step 0 of the first half (On) alone
+    static const int expected[4][4] = { { 40, 70, 127, 127 }, { 0, 0, 37, 64 }, { 0, 30, 100, 127 }, { 63, 93, 127, 127 } };
+    std::vector<TxNote> ons;
+    for (const TxNote& e : s_tx_notes) {
+      if (e.on) { ons.push_back(e); }
+    }
+    bool vel_ok = true;
+    int  count  = 0;
+    for (int shift = 0; shift < 4; ++shift) {
+      for (int step = 0; step < 8; ++step) {
+        int clock = shift * 48 + step * 6;
+        int want  = (step == 4) ? 0 : expected[shift][step & 3];
+        int got   = 0;
+        for (const TxNote& e : ons) {
+          if (e.clock == clock) { got = e.velocity; }
+        }
+        if (got != want) {
+          vel_ok = false;
+          std::printf("  Vel: the shift %d, the step %d: %d (%d expected)\n", shift, step, got, want);
+        }
+        count += (want > 0) ? 1 : 0;
+      }
+    }
+    check(vel_ok, "4x4 Vel: 0 shifted too (e.g. by +40: 40), to 0 or below silent, and the step not On silent");
+    check(static_cast<int>(ons.size()) == count, "4x4 Vel: " + std::to_string(count) + " notes (" + std::to_string(ons.size()) + ")");
+  }
+  panel_cc(93, 127);
+  panel_cc(88, 16);
+
+  // Prb: 0 (never) shifted too, as the others (to 0-127: a shift below 0 is never)
   panel_cc(63, 64);   // Prb
   panel_cc(87, 51);
-  panel_cc(70, 0);    // never, whatever the shift
-  for (int i = 1; i < 4; ++i) {
-    panel_cc(70 + i, 127);  // always
-  }
+  panel_cc(70, 0);    // never, but 63 (32/64) with the shift +63
+  panel_cc(71, 2);    // 1/64, but 0 (never) with the shift -63
+  panel_cc(72, 127);  // always
+  panel_cc(73, 127);
+  static const uint8_t prb_shifts[4] = { 127, 0, 127, 0 };  // +63, -63, +63, -63
   for (int i = 0; i < 4; ++i) {
-    panel_cc(74 + i, 0);    // -63
+    panel_cc(74 + i, prb_shifts[i]);
   }
   seq_restart();
-  run_steps(64);
+  run_steps(512);     // each of the pattern 128 times, 64 times with each shift
   notes = played_notes();
-  bool step_0_never = true;
+  int step_0_played = 0, step_1_played = 0, step_2_played = 0;
   for (const PlayedNote& n : notes) {
-    if (((n.on_clock / 6) % 4) == 0) {
-      step_0_never = false;
-    }
+    int step  = (n.on_clock / 6) % 4;
+    int shift = (n.on_clock / 24) % 4;
+    if (step == 0) { ++step_0_played; }
+    if (step == 1) { ++step_1_played; }
+    if ((step == 2) && ((shift & 1) == 0)) { ++step_2_played; }
   }
-  check(step_0_never, "4x4 Prb: 0 stays 0 (never), with the shift");
-  // 127 - 63 = 64: 32/64, about half of the 48 steps
-  check((notes.size() > 8) && (notes.size() < 40), "4x4 Prb: 127 shifted by -63, about half (" + std::to_string(notes.size()) + " of 48)");
+  // 0 + 63 = 63: 32/64, about half of the 64 times with +63 (never with -63)
+  check((step_0_played > 16) && (step_0_played < 48), "4x4 Prb: 0 shifted by +63, about half (" + std::to_string(step_0_played) + " of 64)");
+  // 2 - 63: 0 (never); 2 + 63 = 65: 33/64
+  check((step_1_played > 16) && (step_1_played < 50), "4x4 Prb: 2 shifted by -63, never; by +63, about half (" + std::to_string(step_1_played) + " of 64)");
+  check(step_2_played == 64, "4x4 Prb: 127 shifted by +63, always (" + std::to_string(step_2_played) + " of 64)");
+  bool step_1_never = true;
+  for (const PlayedNote& n : notes) {
+    if ((((n.on_clock / 6) % 4) == 1) && (((n.on_clock / 24) % 4) & 1)) { step_1_never = false; }
+  }
+  check(step_1_never, "4x4 Prb: 2 shifted by -63, never (to 0, not 1)");
 
   panel_cc(62, 0);
   panel_cc(88, 32);
