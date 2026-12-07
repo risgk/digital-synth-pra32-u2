@@ -17,6 +17,7 @@
         - Chorus: the 4-point cubic interpolation of the delayed sound (the linear one before), less loss of the high frequencies
           by the delay time sweep (about 1 dB at 12 kHz; up to 3 dB before)
         - PWM Audio: the 3rd-order noise shaping (the 1st order before), the noise about 3 dB lower below 13 kHz
+    - PWM Audio: `PRA32_U2_PWM_AUDIO_SUBPERIODS` removed (an error if defined), the carrier fixed at 192 kHz, so that the load does not depend on it
     - The load: about 3-4% more at the most (the Chorus, FR and 1M, and RM), also in the Lite versions
     - PRA32-U2/M: about 50 KB more of the RAM free (also the Lite), with the code of the Sub Synths shared (the sound the same)
     - Docs:

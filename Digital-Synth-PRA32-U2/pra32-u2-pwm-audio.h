@@ -2,12 +2,12 @@
 
 // PWM Audio Output (independent of the Arduino-Pico PWMAudio library)
 //
-// - The sample period is (sys_clk / sampling rate) cycles, and it is divided into PRA32_U2_PWM_AUDIO_SUBPERIODS PWM periods
-//   (the PWM carrier is sampling rate * PRA32_U2_PWM_AUDIO_SUBPERIODS)
+// - The sample period is (sys_clk / sampling rate) cycles, and it is divided into 4 PWM periods (subperiods)
+//   (the PWM carrier is sampling rate * 4; fixed, so that the load does not depend on a setting)
 //   - Each PWM slice paces its DMA by its own wrap DREQ, so exactly one subperiod level is latched at each PWM wrap
 //     (no sample drops or repeats due to clock or phase mismatch)
 // - setSysClk(48000) sets sys_clk to 153.6 MHz (the same as I2S), so the sample period is exactly 3200 cycles
-//   - With 4 subperiods (default), the PWM period is 800 cycles (carrier: 192 kHz instead of 48 kHz)
+//   - The PWM period is 800 cycles (carrier: 192 kHz instead of 48 kHz)
 // - The level of a sample (3200 steps) is split into the subperiods (e.g. 801 = 201 + 200 + 200 + 200),
 //   so the sum (the average) is exact, and the resolution is the same as with 1 subperiod
 //   - Each subperiod gets the level's quotient by the subperiods, and the remainder is spread as one
@@ -40,11 +40,14 @@
 #include <hardware/clocks.h>
 #include <hardware/gpio.h>
 
-#if !defined(PRA32_U2_PWM_AUDIO_SUBPERIODS)
-#define PRA32_U2_PWM_AUDIO_SUBPERIODS (4)  // 1, 2, 4, or 8 (PWM carrier: 48, 96, 192, or 384 kHz)
+#if defined(PRA32_U2_PWM_AUDIO_SUBPERIODS)
+#error "PRA32_U2_PWM_AUDIO_SUBPERIODS is not supported any more (the PWM carrier is fixed at 192 kHz)"
 #endif
 
 class PRA32_U2_PWMAudioOutput : public PRA32_U2_AudioRingBuffer {
+  static constexpr uint32_t SUBPERIODS      = 4;  // PWM periods a sample (PWM carrier: 192 kHz)
+  static constexpr uint32_t SUBPERIOD_SHIFT = 2;
+
   uint32_t  m_pin[2];
   uint32_t  m_slice[2];
   uint32_t  m_shift[2];
@@ -56,12 +59,10 @@ class PRA32_U2_PWMAudioOutput : public PRA32_U2_AudioRingBuffer {
   // The words that add one more to a subperiod, by the remainders of L and R ((l << shift) | r),
   // for ring 0 (both channels on one slice: L and R; on two slices: L alone, A and B alike) and
   // ring 1 (R alone, on two slices)
-  uint32_t  m_inc_0[PRA32_U2_PWM_AUDIO_SUBPERIODS * PRA32_U2_PWM_AUDIO_SUBPERIODS][PRA32_U2_PWM_AUDIO_SUBPERIODS];
-  uint32_t  m_inc_1[PRA32_U2_PWM_AUDIO_SUBPERIODS * PRA32_U2_PWM_AUDIO_SUBPERIODS][PRA32_U2_PWM_AUDIO_SUBPERIODS];
+  uint32_t  m_inc_0[SUBPERIODS * SUBPERIODS][SUBPERIODS];
+  uint32_t  m_inc_1[SUBPERIODS * SUBPERIODS][SUBPERIODS];
   int32_t   m_error[3][2];  // Q16 errors of the PWM level of the last 3 samples (the last first), L and R
   uint32_t  m_dither_seed;
-
-  static constexpr uint32_t SUBPERIOD_SHIFT = (PRA32_U2_PWM_AUDIO_SUBPERIODS == 8) ? 3 : (PRA32_U2_PWM_AUDIO_SUBPERIODS == 4) ? 2 : (PRA32_U2_PWM_AUDIO_SUBPERIODS == 2) ? 1 : 0;
 
 public:
   PRA32_U2_PWMAudioOutput(uint32_t pin_l, uint32_t pin_r)
@@ -88,9 +89,7 @@ public:
   }
 
   bool begin(uint32_t sampling_rate) {
-    const uint32_t subperiods = PRA32_U2_PWM_AUDIO_SUBPERIODS;
-    static_assert((subperiods == 1) || (subperiods == 2) || (subperiods == 4) || (subperiods == 8),
-                  "PRA32_U2_PWM_AUDIO_SUBPERIODS must be 1, 2, 4, or 8");
+    const uint32_t subperiods = SUBPERIODS;
 
     m_subperiod = (clock_get_hz(clk_sys) + (sampling_rate * subperiods / 2)) / (sampling_rate * subperiods);
     if (m_subperiod * subperiods > 16384) {
@@ -112,7 +111,7 @@ public:
 
     // If L and R are on the same slice, 1 ring (1 word per frame) has both L (CC A or B) and R (CC B or A)
     // Otherwise, 2 rings for each slice are used (both CC A and B have the same level)
-    // 1 frame = PRA32_U2_PWM_AUDIO_SUBPERIODS words
+    // 1 frame = SUBPERIODS words
     bool one_ring = (m_slice[0] == m_slice[1]);
     ring_allocate(one_ring ? 1 : 2, subperiods, mid_level | (mid_level << 16));
 
@@ -199,7 +198,7 @@ public:
     m_error[0][1] = level_r_q16 - static_cast<int32_t>(level_r << 16);
 
     // The subperiod words: the quotients, then one more from the table where the remainders say so
-    const uint32_t subperiods = PRA32_U2_PWM_AUDIO_SUBPERIODS;
+    const uint32_t subperiods = SUBPERIODS;
     const uint32_t mask = subperiods - 1;
     uint32_t index = ((level_l & mask) << SUBPERIOD_SHIFT) | (level_r & mask);
     uint32_t base_0 = (level_l >> SUBPERIOD_SHIFT) * m_base_mul[0] + (level_r >> SUBPERIOD_SHIFT) * m_base_mul[1];

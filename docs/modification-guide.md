@@ -146,7 +146,6 @@
     - Each sample is output as 4 PWM periods of 800 cycles (PWM carrier: 192 kHz), and the level is split into them (e.g. 801 = 201 + 200 + 200 + 200)
         - The resolution is the same as 1 PWM period of 3200 cycles (48 kHz carrier), but the carrier is easier to filter out
         - This reduces the beeps or whines of some active speakers (especially ones with an ADC/DSP) when the RC filters are omitted
-        - Define `PRA32_U2_PWM_AUDIO_SUBPERIODS` as 1, 2, 4 (default), or 8 before including "pra32-u2-pwm-audio.h" to change it (carrier: 48, 96, 192, or 384 kHz)
     - NOTE: Probably smaller output volume than I2S DAC boards
     - The parameters are written to the flash after fading out the output (about 4 ms), and the output is silent while writing (about 50-100 ms)
     - We recommend adding RC filter (post LPF) circuits to reduce the PWM ripples
