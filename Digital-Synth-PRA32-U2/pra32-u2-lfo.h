@@ -48,7 +48,8 @@ private:
   uint8_t  m_pressure[4];
   uint8_t  m_lfo_trig_mode;
   uint8_t  m_lfo_voice_mask;  // 0 (the LFO of all the Voices, that of Voice 0) or 3 (one for each Voice)
-  uint8_t  m_lfo_phase_quarter;  // the start phase of Voice 0 in quarters (SYNTH_ID, see set_synth_id())
+  uint8_t  m_lfo_phase_quarter;  // the start phase of Voice 0 in quarters (the Synth ID, see set_synth_id())
+  uint8_t  m_lfo_rate_offset;    // the Synth ID (see set_synth_id())
 
 public:
   PRA32_U2_LFO()
@@ -73,6 +74,7 @@ public:
   , m_lfo_trig_mode()
   , m_lfo_voice_mask()
   , m_lfo_phase_quarter()
+  , m_lfo_rate_offset()
   {
     m_lfo_waveform = LFO_WAVEFORM_TRIANGLE;
     m_lfo_fade_coef = LFO_FADE_COEF_OFF;
@@ -100,10 +102,9 @@ public:
     m_lfo_waveform = lfo_waveform_table[index];
   }
 
-  template <uint32_t LFO_RATE_OFFSET = 0>
   INLINE void set_lfo_rate(uint8_t controller_value) {
     m_lfo_rate = g_lfo_rate_table[controller_value];
-    m_lfo_rate += (m_lfo_rate > 0) * LFO_RATE_OFFSET;
+    m_lfo_rate += (m_lfo_rate > 0) * m_lfo_rate_offset;
 
     m_red_noise_coef = g_lfo_red_noise_coef_table[controller_value];
     m_red_noise_gain = g_lfo_red_noise_gain_table[controller_value];
@@ -198,11 +199,11 @@ public:
   }
 
   // The Synths of PRA32-U2/M start a quarter apart (Synth n at n / 4), as the Voices of a Synth do
-  // (Voice n of the Main Synth at n / 4), and run a little faster by SYNTH_ID (see set_lfo_rate()),
+  // (Voice n of the Main Synth at n / 4), and run a little faster by the Synth ID (see set_lfo_rate()),
   // as Voice n by n; so Sub Synth n and Voice n of the Main Synth run alike
-  template <uint32_t SYNTH_ID>
-  INLINE void set_synth_id() {
-    m_lfo_phase_quarter = SYNTH_ID & 3;
+  INLINE void set_synth_id(uint32_t synth_id) {
+    m_lfo_phase_quarter = synth_id & 3;
+    m_lfo_rate_offset   = synth_id;
     reset();
   }
 
@@ -312,7 +313,7 @@ private:
 
     // The phase is advanced after the current level is output, and a crossing
     // detected by this advance takes effect from the next update. The LFO of Voice n runs a little
-    // faster, by n (about 0.0007 Hz each, as the Synths of PRA32-U2/M by SYNTH_ID), so that the
+    // faster, by n (about 0.0007 Hz each, as the Synths of PRA32-U2/M by the Synth ID), so that the
     // LFOs of the Voices (VOf and VAu, Triangle and Sine) drift apart over minutes rather than stay
     // a quarter apart; Voice 0, which the LFO of all the Voices is, as before
     const uint32_t lfo_rate = m_lfo_rate + ((m_lfo_rate > 0) * n);

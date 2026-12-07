@@ -20,12 +20,13 @@ flowchart LR
     PT --> P1["EG / LFO Mod<br/>Dst: P"]
     PT --> P2["EG / LFO Mod<br/>Dst: P, 2P<br/>Osc 2 Coarse, Pitch"]
     P1 -.-> O1["Osc 1<br/>Saw / Sqr / Tri / Sin / WT / Pls"]
-    P2 -.-> O2["Osc 2<br/>Saw / Sqr / Tri / Sin / Noise"]
+    P2 -.-> O2["Osc 2<br/>Saw / Sqr / Tri / Sin / RM / Noise"]
     DR["Osc/Filter Drift<br/>each oscillator"] -.-> O1 & O2
     SH["Osc 1 Shape<br/>EG / LFO Mod, Dst: 1S"] -.-> O1
-    MO["Osc 1 Morph"] -.-> O1
+    MO["Osc 1 Morph<br/>EG / LFO Mod, Dst: 1M"] -.-> O1
     O1 -.->|"phase / 2"| SUB["Sub Osc<br/>Sine, 1 oct down"]
     O1 --> G1["× Osc 1 level"]
+    O1 -.->|"RM"| O2
     O2 --> G2["× Osc 2 level"]
     MIX["Mixer Osc Mix<br/>equal-power crossfade"] -.-> G1 & G2
     SUB --> NS["Mixer Noise/Sub Osc<br/>−: Noise, +: Sub Osc"]
@@ -41,6 +42,10 @@ flowchart LR
 - The pitch is followed by the frequency of each oscillator, by the linear interpolation of a
   table, and the wave tables are band-limited (mipmapped) by the pitch, so that the waves do
   not alias
+- Osc 2 RM (Ring Mod) is Osc 1 (as it sounds, without the Sub Osc and the Noise) times the Sine
+  of Osc 2, the sidebands at n f1 + f2 and |n f1 - f2|; not band-limited, as the FM of the Osc 1 Sin
+  (by design): the upper sidebands above about 28 kHz fold back below 20 kHz, with Osc 2 above about 5 kHz
+  for an Osc 1 rich in harmonics (e.g. Saw), but only above about 28 kHz less f1 for Osc 1 Sin
 - The Sub Osc is a sine wave read at half the phase of Osc 1, so that it stays locked to Osc 1
   one octave below; the Mixer Noise/Sub Osc sets the level of the Sub Osc on the plus side, and
   of the noise on the minus side, apart from the Mixer Osc Mix
@@ -61,7 +66,8 @@ How each Osc 1 Wave is made, and what the Osc 1 Shape and the Osc 1 Morph do:
 
 The fold of Tri: folding at +1 and -1 is itself a Triangle of the input (a period of 4), so the Triangle x folded by a gain g
 is the Triangle read at the phase g x / 4, which turns back at each peak of x (a reverse sync); the Triangle Wave tables
-band-limit the folds, and only the 2 turns a period are corrected (the polyBLAMP, and the 3rd derivative)
+band-limit the folds, and only the 2 turns a period are corrected (the polyBLAMP, and the 3rd derivative), 2x oversampled
+(taken back by a half-band filter), so that the corrections hold with the gain times the frequency up to 18 kHz (since v3.28.0; 12 kHz before)
 
 
 ## Filter
@@ -74,13 +80,17 @@ loop equation, leak included, is solved every sample by the one-step simplified 
 which needs no division and lands close to the root. The leak's rate is fixed in time, so the sound
 does not change with the sampling rate. The low pass integrator leaks too (since v3.25.0), by the
 same curve with a bias that grows with the level the Drive brings into the loop ((gain - 1) / 64,
-0 at the Drive 0, 0.48 at 120: the 2nd harmonic about 6 dB below the 3rd; (gain - 1) / 16 in v3.25.0, the 2nd as much as the 3rd), at a step in proportion to the cutoff (4 * g, 0.5 at most, as what the
-integrator takes in, so that it saturates about the same at any cutoff, as the OTA of an analog
+0 at the Drive 0, 0.48 at 120: the 2nd harmonic about 6 dB below the 3rd; (gain - 1) / 16 in v3.25.0, the 2nd as much as the 3rd), at a step in proportion to the cutoff (4 * g, as what the
+integrator takes in, so that it saturates about the same at any cutoff up to about 1.9 kHz, as the OTA of an analog
 filter does: at a fixed step it would be far stronger at a low cutoff), so that it saturates as
 Filter Drive goes up (next to nothing at 0): within the integrator, what the leak adds
 (mostly the 2nd and 3rd harmonics of the low pass, already rounded off by the cutoff) comes out integrated,
 rolled off by the cutoff again, which keeps the aliasing low, and it fades down to a quarter at a high cutoff as
 the self-oscillation fades out (to 0 before v3.27.0; kappa raised to make up for what it takes out of the self-oscillation).
+Above about 1.9 kHz (Cutoff 87), the step is held at 0.5 (the step of the leak of the band pass), so the saturation gets milder
+as the cutoff goes up from there (the step a half of 4 * g at 4 kHz, Cutoff 99), before the fade from f_s / 6 (8 kHz).
+At a low cutoff, the step is small (0.0034 at Cutoff 0), and what it rounds stays far below the output
+(the inharmonic part -118 dBFS or lower at Cutoff 0-16, with any Drive).
 Both states have a clamp at 16 as a guard that ordinary use never reaches. The curve is biased by 1/4 (and a little more with the
 Drive, an eighth of the low pass's, 0.5 at most, since v3.25.0), so that the leak adds even
 harmonics as the band pass is driven (at a high Resonance or near the cutoff), with its
@@ -106,7 +116,7 @@ self-oscillation down, as a limiter (e.g. diodes) across the capacitor of an ana
 follow the cutoff: its rate fixed in time keeps the self-oscillation steady and the loop light (a shift at 48 kHz), and it
 bends sooner the lower the cutoff (about 6 dB more of the harmonics an octave down: a resonant bass at a low cutoff gets a
 little rough). The leak of the low pass makes the tone of the Drive, as the saturation of the OTAs whose gain sets the
-cutoff, in proportion to it, so that the Drive sounds about the same at any cutoff (at the fixed rate of the band pass, it
+cutoff, in proportion to it, so that the Drive sounds about the same at any cutoff up to about 1.9 kHz (at the fixed rate of the band pass, it
 would be far stronger at a low cutoff, the level and the tone changing with the cutoff, and fold back more).
 
 ```mermaid
@@ -123,15 +133,15 @@ flowchart LR
     DIV --> OC["Output clip<br/>soft, linear up to 0.75"]
     OC --> OUT([Output])
     SC["Nonlinear leak<br/>biased 1/4, ceiling 8.0, one-step simplified Newton"] -.- I1
-    L2["Nonlinear leak (since v3.25.0)<br/>biased by the Drive, step 4g (0.5 at most)"] -.- I2
+    L2["Nonlinear leak (since v3.25.0)<br/>biased by the Drive, step 4g (0.5 at most),<br/>faded to 1/4 at a high cutoff"] -.- I2
     I1 -->|"−k·BP"| SUM
     I2 -->|"−LP"| SUM
     classDef nl fill:#FAECE7,stroke:#D85A30,color:#712B13
-    class SC,OC nl
+    class SC,L2,OC nl
 ```
 
-The same structure redrawn as an op-amp integrator filter. The asymmetric diode pair stands for
-the biased nonlinear leak, the coupling capacitor for the DC blocker, and the output clipper for the
+The same structure redrawn as an op-amp integrator filter. The asymmetric diode pairs stand for
+the biased nonlinear leaks (the one across C2, since v3.25.0, for the saturation of the low pass by the Drive), the coupling capacitor for the DC blocker, and the output clipper for the
 output clip. It is an interpretation, not a reproduction of an actual circuit.
 
 ```mermaid
@@ -140,7 +150,8 @@ flowchart LR
     IA --> A1["Summing amp Σ"]
     A1 -->|HP| A2["Integrator ∫<br/>C1"]
     D["Diode pair<br/>asymmetric"] -.-|across C1| A2
-    A2 -->|BP| A3["Integrator ∫<br/>C2, linear"]
+    A2 -->|BP| A3["Integrator ∫<br/>C2"]
+    D2["Diode pair<br/>biased by the Drive, scaled by the cutoff"] -.-|across C2| A3
     A1 -->|HP| MS["Filter Mode<br/>LP / BR / HP / BP, crossfaded"]
     A2 -->|BP| MS
     A3 -->|LP| MS
@@ -151,7 +162,7 @@ flowchart LR
     A2 -->|"R/k (resonance)"| A1
     A3 -->|R| A1
     classDef nl fill:#FAECE7,stroke:#D85A30,color:#712B13
-    class D,LIM nl
+    class D,D2,LIM nl
 ```
 
 
@@ -212,8 +223,10 @@ flowchart LR
     LFO["Triangle LFO<br/>Chorus Rate, Chorus Depth"] -.-> DL & DR
 ```
 
-The delay lines are read between two samples (linear interpolation), and the delay times are
-interpolated over the samples between the control updates, so that the pitch bends smoothly.
+The delay lines are read between the samples by the 4-point cubic interpolation (since v3.28.0; the linear one before),
+which keeps the high frequencies of the delayed signals from wavering as the delay times sweep (about 1 dB at 12 kHz at most; 0 to -3 dB before;
+the fixed low pass filter on the delayed signals, about -3 dB at 12 kHz, does not change it),
+and the delay times are interpolated over the samples between the control updates, so that the pitch bends smoothly.
 
 
 ## Delay FX

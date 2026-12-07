@@ -1,5 +1,29 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.28.0 (2026-12-07):
+    - **EG Mod Dst and LFO Mod Dst: Filter Resonance (FR) and Osc 1 Morph (1M) added**, as [P|FR|1M|2P|F|1S]
+        - EG Mod Amt and LFO Mod Amt as with 1S: the whole range at the full EG, and half of it each way by the LFO
+        - FR: up to 122 (Q = 256), or the Filter Resonance if higher, so that it does not start the self-oscillation
+        - 1M: the Morph of each voice (Sin and WT switch step by step, as by the Morph itself)
+    - **Osc 2 Wave: Ring Mod (RM) instead of Same as Osc 1 Wave (O1)**, as [Saw|Sqr|Tri|Sin|RM|Nos]
+        - Osc 1 as it sounds (without the Sub Osc and the Noise) x the Sine Wave of Osc 2; the Ring Mod alone at Mixer Osc Mix 127
+        - Not band-limited, as the FM of the Osc 1 Sin: with Osc 1 rich in harmonics (e.g. Saw), it folds back with Osc 2 above about 5 kHz;
+          with Osc 1 Sin, only when the two add up to above about 28 kHz
+        - The Lite versions: the Sine Wave instead
+    - Not compatible: user programs with EG/LFO Mod Dst 13-38 or 39-63 (P and 2P before), or Osc 2 Wave 90-115 (O1 before), change (not the Presets)
+    - Sound quality:
+        - Osc 1 Tri (Fold Gain): 2x oversampled, brighter at a high pitch with about the same aliasing
+          (the gain times the frequency capped at 18 kHz, 12 kHz before: e.g. x8.6 at C7, x5.7 before)
+        - Chorus: the 4-point cubic interpolation of the delayed sound (the linear one before), less of the high frequencies
+          wavering with the delay time sweep (about 1 dB at 12 kHz; 0 to -3 dB before)
+        - PWM Audio: the 3rd-order noise shaping (the 1st order before), the noise about 3 dB lower below 13 kHz
+    - PWM Audio: `PRA32_U2_PWM_AUDIO_SUBPERIODS` removed (an error if defined), the carrier fixed at 192 kHz, so that the load does not depend on it
+    - The load: about 3-4% more at the most (the Chorus, FR and 1M, and RM), also in the Lite versions
+    - PRA32-U2/M: about 50 KB more of the RAM free (also the Lite), with the code of the Sub Synths shared (the sound the same)
+    - Docs:
+        - Block Diagrams: Filter: the saturation of the low pass by the Drive (across C2), the same at any cutoff up to about 1.9 kHz
+        - The after touch as a direct modulation (by LFO Wave Sqr at LFO Rate 0), and a unison of 4 on PRA32-U2/M (by the Layering)
+    - Tested with Arduino-Pico version 6.4.0
 - v3.27.2 (2026-12-02):
     - PRA32-U2 Editor: Panel & Step Sequencer: the operations on the Panel Channel from MIDI In (e.g. a MIDI controller) taken as PRA32-U2 takes them,
       so that the editor and PRA32-U2 keep the same values: Seq Rand Pitch and Velo (CC 112, 113) and Init Panel Prms (CC 104) done by the editor

@@ -428,8 +428,13 @@ static __attribute__((noinline)) uint8_t __not_in_flash_func(PRA32_U2_general_pu
   return 0;
 }
 
-template <boolean NO_FX = false, boolean EXT_INPUT = false, boolean EXT_OUTPUT = false, uint32_t SYNTH_ID = 0, boolean RESTRICT_POLY_AND_CORES = false>
-class PRA32_U2_Synth {
+// The Synth, by PRA32_U2_Synth below; the Synth ID (0 for the Main Synth, and 1-3 for the Sub Synths of PRA32-U2/M) is
+// a value of each, not a template parameter, so that the Sub Synths, the same but for it, share one copy of the code
+// (in the RAM)
+template <boolean NO_FX = false, boolean EXT_INPUT = false, boolean EXT_OUTPUT = false, boolean RESTRICT_POLY_AND_CORES = false>
+class PRA32_U2_SynthBase {
+  const uint32_t    m_synth_id;
+
   PRA32_U2_Osc      m_osc;
   PRA32_U2_Filter   m_filter[4];
   PRA32_U2_Amp      m_amp[4];
@@ -498,14 +503,15 @@ class PRA32_U2_Synth {
   volatile int32_t  m_secondary_core_processing_result;
 
 public:
-  PRA32_U2_Synth()
+  explicit PRA32_U2_SynthBase(uint32_t synth_id)
 
-  : m_osc()
+  : m_synth_id(synth_id)
+  , m_osc()
   , m_filter()
   , m_amp()
   , m_panner()
-  , m_noise_gen(SYNTH_ID)
-  , m_drift_noise_gen(84 + SYNTH_ID)
+  , m_noise_gen(synth_id)
+  , m_drift_noise_gen(84 + synth_id)
   , m_lfo()
   , m_eg()
   , m_distortion_fx()
@@ -513,7 +519,7 @@ public:
   , m_delay_fx()
   , m_output_dynamics()
 
-  , m_count(0xFFFFFFFFu + SYNTH_ID)
+  , m_count(0xFFFFFFFFu + synth_id)
 
   , m_note_queue()
   , m_note_on_number()
@@ -589,10 +595,10 @@ public:
     // The drifts start from random values (see PRA32_U2_Osc::start_drift()) and go on by a generator
     // of their own (not the noise of the synth), which goes back to the same state at every start and
     // at All Sound Off, so that the drifts go the same way from there, whenever the synth was started.
-    // The seed is apart from those of the synths: 84 + SYNTH_ID, with which the start values of the
+    // The seed is apart from those of the synths: 84 + the Synth ID, with which the start values of the
     // 4 synths are as spread as the drift (about 1.3 cent RMS at 32) and none of them far out (within
     // 2.6 cent at 32), those of the 1st voice within 0.7 cent (the voice of the Mono modes)
-    m_drift_noise_gen = PRA32_U2_NoiseGen(84 + SYNTH_ID);
+    m_drift_noise_gen = PRA32_U2_NoiseGen(84 + m_synth_id);
     m_osc.start_drift(m_drift_noise_gen);
     m_filter[0].start_drift(PRA32_U2_Osc::random_drift_noise(m_drift_noise_gen));
     m_filter[1].start_drift(PRA32_U2_Osc::random_drift_noise(m_drift_noise_gen));
@@ -603,12 +609,13 @@ public:
   // The phases of the Osc from random values, the same at every start and at All Sound Off (see
   // PRA32_U2_Osc::start_phases()), by a generator of their own (apart from that of the drifts)
   __attribute__((noinline)) void start_osc_phases() {
-    PRA32_U2_NoiseGen phase_noise_gen(92 + SYNTH_ID);
+    PRA32_U2_NoiseGen phase_noise_gen(92 + m_synth_id);
     m_osc.start_phases(phase_noise_gen);
   }
 
   /* INLINE */ void __not_in_flash_func(initialize)() {
-    m_lfo.set_synth_id<SYNTH_ID>();
+    m_lfo.set_synth_id(m_synth_id);
+    m_osc.set_synth_id(m_synth_id);
     start_drifts();
     start_osc_phases();
 
@@ -670,11 +677,11 @@ public:
 #if defined(ARDUINO_ARCH_RP2040)
 #if defined(PRA32_U2_USE_EMULATED_EEPROM)
     // Read directly from the flash (the shared program table again by each synth, with the same values)
-    PRA32_U2_ProgramFlash_load(m_program_table, m_program_table_panel[0], SYNTH_ID == 0);
+    PRA32_U2_ProgramFlash_load(m_program_table, m_program_table_panel[0], m_synth_id == 0);
 #endif  // defined(PRA32_U2_USE_EMULATED_EEPROM)
 #endif  // defined(ARDUINO_ARCH_RP2040)
 
-    program_change((PROGRAM_NUMBER_DEFAULT + SYNTH_ID) & USER_PROGRAM_NUMBER_MAX);
+    program_change((PROGRAM_NUMBER_DEFAULT + m_synth_id) & USER_PROGRAM_NUMBER_MAX);
 
     reset_all_controllers();
 
@@ -1254,7 +1261,7 @@ public:
       break;
 
     case LFO_RATE       :
-      m_lfo.set_lfo_rate<SYNTH_ID>(controller_value);
+      m_lfo.set_lfo_rate(controller_value);
       break;
     case LFO_DEPTH      :
       m_lfo.set_lfo_depth<0>(controller_value);
@@ -1739,7 +1746,7 @@ if constexpr (NO_FX == false) {
 
 #if defined(PRA32_U2_USE_CONTROL_PANEL)
     if (part == 0) {
-      PRA32_U2_ControlPanel_on_program_change(SYNTH_ID, program_number);
+      PRA32_U2_ControlPanel_on_program_change(m_synth_id, program_number);
     }
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
 
@@ -2030,14 +2037,14 @@ if ((SECONDARY_CORE_IN_POLY_ONLY == false) || (m_voice_mode == VOICE_POLYPHONIC)
 }
 #endif  // defined(PRA32_U2_USE_2_CORES_FOR_SIGNAL_PROCESSING) || defined(PRA32_U2_ENABLE_POLY_ON_1_CORE)
 
-    osc_output   [0] = m_osc      .process<0, SYNTH_ID, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
+    osc_output   [0] = m_osc      .process<0, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
     filter_output[0] = m_filter[0].process(osc_output   [0]);
     amp_output   [0] = m_amp   [0].process(filter_output[0]);
 
 #if defined(PRA32_U2_USE_2_CORES_FOR_SIGNAL_PROCESSING) || defined(PRA32_U2_ENABLE_POLY_ON_1_CORE)
 if constexpr (RESTRICT_POLY_AND_CORES == false) {
 if (m_voice_mode == VOICE_POLYPHONIC) {
-    osc_output   [1] = m_osc      .process<1, SYNTH_ID, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
+    osc_output   [1] = m_osc      .process<1, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
     filter_output[1] = m_filter[1].process(osc_output   [1]);
     amp_output   [1] = m_amp   [1].process(filter_output[1]);
 } else {
@@ -2219,11 +2226,11 @@ public:
       int32_t amp_output   [4];
 
 if (m_voice_mode == VOICE_POLYPHONIC) {
-      osc_output   [2] = m_osc      .process<2, SYNTH_ID, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
+      osc_output   [2] = m_osc      .process<2, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
       filter_output[2] = m_filter[2].process(osc_output   [2]);
       amp_output   [2] = m_amp   [2].process(filter_output[2]);
 
-      osc_output   [3] = m_osc      .process<3, SYNTH_ID, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
+      osc_output   [3] = m_osc      .process<3, RESTRICT_SAW, RESTRICT_SQR_WT>(noise_int23);
       filter_output[3] = m_filter[3].process(osc_output   [3]);
       amp_output   [3] = m_amp   [3].process(filter_output[3]);
 } else {
@@ -2426,77 +2433,46 @@ if constexpr (RESTRICT_POLY_AND_CORES == false) {
     }
   }
 
+  // EG Mod Dst and LFO Mod Dst [P|FR|1M|2P|F|1S], as the other 6-way parameters: Osc 1 & 2 Pitch, Filter Resonance,
+  // Osc 1 Morph, Osc 2 Pitch, Filter Cutoff, and Osc 1 Shape; the Amt of the others is 0 (64)
+  static const int32_t MOD_DST_INDEX_PITCH     = 0;
+  static const int32_t MOD_DST_INDEX_RESONANCE = 1;
+  static const int32_t MOD_DST_INDEX_MORPH_1   = 2;
+  static const int32_t MOD_DST_INDEX_PITCH_2   = 3;
+  static const int32_t MOD_DST_INDEX_CUTOFF    = 4;
+  static const int32_t MOD_DST_INDEX_SHAPE_1   = 5;
+
   INLINE void update_eg_osc_mod() {
-    const int32_t index = ((m_eg_osc_dst * 10) + 128) >> 8;  // [P|P|2P|2P|F|1S], as the other 6-way parameters
-    if        (index >= 5) {  /* MOD_DST_SHAPE_1 */
-      m_osc.set_pitch_eg_amt<0>(64);
-      m_osc.set_pitch_eg_amt<1>(64);
-      m_osc.set_shape_eg_amt(m_eg_osc_amt);
-      m_filter[0].set_cutoff_eg_amt(1, 64);
-      m_filter[1].set_cutoff_eg_amt(1, 64);
-      m_filter[2].set_cutoff_eg_amt(1, 64);
-      m_filter[3].set_cutoff_eg_amt(1, 64);
-    } else if (index >= 4) {  /* MOD_DST_CUTOFF */
-      m_osc.set_pitch_eg_amt<0>(64);
-      m_osc.set_pitch_eg_amt<1>(64);
-      m_osc.set_shape_eg_amt(64);
-      m_filter[0].set_cutoff_eg_amt(1, m_eg_osc_amt);
-      m_filter[1].set_cutoff_eg_amt(1, m_eg_osc_amt);
-      m_filter[2].set_cutoff_eg_amt(1, m_eg_osc_amt);
-      m_filter[3].set_cutoff_eg_amt(1, m_eg_osc_amt);
-    } else if (index >= 2) {  /* MOD_DST_PITCH_2 */
-      m_osc.set_pitch_eg_amt<0>(64);
-      m_osc.set_pitch_eg_amt<1>(m_eg_osc_amt);
-      m_osc.set_shape_eg_amt(64);
-      m_filter[0].set_cutoff_eg_amt(1, 64);
-      m_filter[1].set_cutoff_eg_amt(1, 64);
-      m_filter[2].set_cutoff_eg_amt(1, 64);
-      m_filter[3].set_cutoff_eg_amt(1, 64);
-    } else {                          /* MOD_DST_PITCH */
-      m_osc.set_pitch_eg_amt<0>(m_eg_osc_amt);
-      m_osc.set_pitch_eg_amt<1>(m_eg_osc_amt);
-      m_osc.set_shape_eg_amt(64);
-      m_filter[0].set_cutoff_eg_amt(1, 64);
-      m_filter[1].set_cutoff_eg_amt(1, 64);
-      m_filter[2].set_cutoff_eg_amt(1, 64);
-      m_filter[3].set_cutoff_eg_amt(1, 64);
+    const int32_t index = ((m_eg_osc_dst * 10) + 128) >> 8;
+    const uint8_t amt   = m_eg_osc_amt;
+    m_osc.set_pitch_eg_amt<0>((index == MOD_DST_INDEX_PITCH)                                     ? amt : 64);
+    m_osc.set_pitch_eg_amt<1>(((index == MOD_DST_INDEX_PITCH) || (index == MOD_DST_INDEX_PITCH_2)) ? amt : 64);
+    m_osc.set_shape_eg_amt((index == MOD_DST_INDEX_SHAPE_1) ? amt : 64);
+    m_osc.set_morph_eg_amt((index == MOD_DST_INDEX_MORPH_1) ? amt : 64);
+    for (uint32_t i = 0; i < 4; ++i) {
+      m_filter[i].set_cutoff_eg_amt(1, (index == MOD_DST_INDEX_CUTOFF) ? amt : 64);
+      m_filter[i].set_resonance_eg_amt((index == MOD_DST_INDEX_RESONANCE) ? amt : 64);
     }
   }
 
   INLINE void update_lfo_osc_mod() {
-    const int32_t index = ((m_lfo_osc_dst * 10) + 128) >> 8;  // [P|P|2P|2P|F|1S], as the other 6-way parameters
-    if        (index >= 5) {  /* MOD_DST_SHAPE_1 */
-      m_osc.set_pitch_lfo_amt<0>(64);
-      m_osc.set_pitch_lfo_amt<1>(64);
-      m_osc.set_shape_lfo_amt(m_lfo_osc_amt);
-      m_filter[0].set_cutoff_lfo_amt(1, 64);
-      m_filter[1].set_cutoff_lfo_amt(1, 64);
-      m_filter[2].set_cutoff_lfo_amt(1, 64);
-      m_filter[3].set_cutoff_lfo_amt(1, 64);
-    } else if (index >= 4) {  /* MOD_DST_CUTOFF */
-      m_osc.set_pitch_lfo_amt<0>(64);
-      m_osc.set_pitch_lfo_amt<1>(64);
-      m_osc.set_shape_lfo_amt(64);
-      m_filter[0].set_cutoff_lfo_amt(1, m_lfo_osc_amt);
-      m_filter[1].set_cutoff_lfo_amt(1, m_lfo_osc_amt);
-      m_filter[2].set_cutoff_lfo_amt(1, m_lfo_osc_amt);
-      m_filter[3].set_cutoff_lfo_amt(1, m_lfo_osc_amt);
-    } else if (index >= 2) {  /* MOD_DST_PITCH_2 */
-      m_osc.set_pitch_lfo_amt<0>(64);
-      m_osc.set_pitch_lfo_amt<1>(m_lfo_osc_amt);
-      m_osc.set_shape_lfo_amt(64);
-      m_filter[0].set_cutoff_lfo_amt(1, 64);
-      m_filter[1].set_cutoff_lfo_amt(1, 64);
-      m_filter[2].set_cutoff_lfo_amt(1, 64);
-      m_filter[3].set_cutoff_lfo_amt(1, 64);
-    } else {                           /* MOD_DST_PITCH */
-      m_osc.set_pitch_lfo_amt<0>(m_lfo_osc_amt);
-      m_osc.set_pitch_lfo_amt<1>(m_lfo_osc_amt);
-      m_osc.set_shape_lfo_amt(64);
-      m_filter[0].set_cutoff_lfo_amt(1, 64);
-      m_filter[1].set_cutoff_lfo_amt(1, 64);
-      m_filter[2].set_cutoff_lfo_amt(1, 64);
-      m_filter[3].set_cutoff_lfo_amt(1, 64);
+    const int32_t index = ((m_lfo_osc_dst * 10) + 128) >> 8;
+    const uint8_t amt   = m_lfo_osc_amt;
+    m_osc.set_pitch_lfo_amt<0>((index == MOD_DST_INDEX_PITCH)                                     ? amt : 64);
+    m_osc.set_pitch_lfo_amt<1>(((index == MOD_DST_INDEX_PITCH) || (index == MOD_DST_INDEX_PITCH_2)) ? amt : 64);
+    m_osc.set_shape_lfo_amt((index == MOD_DST_INDEX_SHAPE_1) ? amt : 64);
+    m_osc.set_morph_lfo_amt((index == MOD_DST_INDEX_MORPH_1) ? amt : 64);
+    for (uint32_t i = 0; i < 4; ++i) {
+      m_filter[i].set_cutoff_lfo_amt(1, (index == MOD_DST_INDEX_CUTOFF) ? amt : 64);
+      m_filter[i].set_resonance_lfo_amt((index == MOD_DST_INDEX_RESONANCE) ? amt : 64);
     }
   }
+};
+
+// The Synth, as before: SYNTH_ID is given to PRA32_U2_SynthBase, so that the Synths that differ only in it are the same
+// class (e.g. the Sub Synths of PRA32-U2/M)
+template <boolean NO_FX = false, boolean EXT_INPUT = false, boolean EXT_OUTPUT = false, uint32_t SYNTH_ID = 0, boolean RESTRICT_POLY_AND_CORES = false>
+class PRA32_U2_Synth : public PRA32_U2_SynthBase<NO_FX, EXT_INPUT, EXT_OUTPUT, RESTRICT_POLY_AND_CORES> {
+public:
+  PRA32_U2_Synth() : PRA32_U2_SynthBase<NO_FX, EXT_INPUT, EXT_OUTPUT, RESTRICT_POLY_AND_CORES>(SYNTH_ID) {}
 };

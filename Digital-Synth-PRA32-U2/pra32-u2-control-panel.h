@@ -1486,10 +1486,11 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
   case EG_OSC_AMT      :
   case LFO_OSC_AMT     :
     {
-      // By EG Mod Dst or LFO Mod Dst: the pitch (P and 2P), the Cutoff as Filter EG Amt (F), and the Shape (1S)
+      // By EG Mod Dst or LFO Mod Dst [P|FR|1M|2P|F|1S]: the pitch (P and 2P), the Cutoff as Filter EG Amt (F),
+      // and the Resonance, the Morph, and the Shape (FR, 1M, and 1S), as the Shape
       uint8_t  mod_dst = getCurrentControllerValue(getTargetMIDICh(s_current_synth), (control_target == EG_OSC_AMT) ? EG_OSC_DST : LFO_OSC_DST);
       uint32_t index   = ((mod_dst * 10) + 128) >> 8;
-      if (index <= 3) {
+      if ((index == 0) || (index == 3)) {
         PRA32_U2_ControlPanel_calc_value_display_pitch(controller_value, false, value_display_text);
       } else if (index == 4) {
         PRA32_U2_ControlPanel_calc_value_display_filter_tune(FILTER_EG_AMT, controller_value, value_display_text);
@@ -1579,7 +1580,7 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
     break;
   case OSC_2_WAVE      :
     {
-      static const char ary[6][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Saw","Sqr","Tri","Sin"," O1","Nos"};
+      static const char ary[6][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Saw","Sqr","Tri","Sin"," RM","Nos"};
       uint32_t index = ((controller_value * 10) + 128) >> 8;
       PRA32_U2_ControlPanel_copy_text(value_display_text, ary[index]);
       result = true;
@@ -1588,7 +1589,7 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
   case EG_OSC_DST      :
   case LFO_OSC_DST     :
     {
-      static const char ary[6][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"  P","  P"," 2P"," 2P","  F"," 1S"};
+      static const char ary[6][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"  P"," FR"," 1M"," 2P","  F"," 1S"};
       uint32_t index = ((controller_value * 10) + 128) >> 8;
       PRA32_U2_ControlPanel_copy_text(value_display_text, ary[index]);
       result = true;

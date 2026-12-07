@@ -1,6 +1,6 @@
-# Digital Synth PRA32-U2 v3.27.2
+# Digital Synth PRA32-U2 v3.28.0
 
-- 2026-12-02 ISGK Instruments
+- 2026-12-07 ISGK Instruments
 - <https://github.com/risgk/digital-synth-pra32-u2>
 - [日本語版 README (抄訳)](./README.ja.md)
 
@@ -245,6 +245,8 @@ graph LR
           (with Voice Group Mode not Off)
         - The Program Change sets the Main Synth too, and so Voice Group Mode (that of #n): keep it not Off in #n to use + 1 to + 5 and + 15 after it;
           (while the Main Synth is in Poly too)
+        - E.g. a unison of 4: the same sound in the 4 programs, with Fine Tune (the detune) and Pan a little different in each,
+          and Voice Mode Mon, LP, or Lgt (the Sub Synths sound only then), played on the Basic Channel + 15
     - Round Robin: the notes go to the synths of the channel in turn, as the voices of a polyphonic synth (the other messages go to all of them)
         - The synths are assigned by the Voice Assign Mode of the first synth, as the voices of the Polyphonic Mode, and kept by the Sustain Pedal
         - Unlike the Polyphonic Mode, each synth has its own LFO, and a note is as loud as a voice of the Polyphonic Mode
@@ -281,7 +283,7 @@ graph LR
     - "Digital-Synth-PRA32-U2.ino.Lite-Core-1-Only.txt" and "Digital-Synth-PRA32-U2-M.ino.Lite-Core-1-Only.txt":
       only the synth and the audio output, without MIDI, the panel, and Debug Print (no sound as it is): a base to play the synth from code of your own, at `// TODO` in `loop()`
     - PRA32-U2/M (Lite): with the 4 synths of heavy sounds (e.g. #18 FM Piano), the load is near the limit
-      (about 89% on the device, and below 100% even with Program Changes back to back: up to 93% estimated)
+      (about 92% on the device, with no notes; up to 92% estimated, with Program Changes back to back)
 
 
 ## Troubleshooting
@@ -313,11 +315,11 @@ graph LR
 
 ![CC0](http://i.creativecommons.org/p/zero/1.0/88x31.png)
 
-**Digital Synth PRA32-U2 v3.27.2 by ISGK Instruments (Ryo Ishigaki)**
+**Digital Synth PRA32-U2 v3.28.0 by ISGK Instruments (Ryo Ishigaki)**
 
 To the extent possible under law, ISGK Instruments (Ryo Ishigaki)
 has waived all copyright and related or neighboring rights
-to Digital Synth PRA32-U2 v3.27.2.
+to Digital Synth PRA32-U2 v3.28.0.
 
 You should have received a copy of the CC0 legalcode along with this
 work.  If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.

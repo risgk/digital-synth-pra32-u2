@@ -109,7 +109,7 @@
       HP at a high cutoff leaves the Osc's own aliasing near 24 kHz as it is
     - The Distortion FX (ADAA): Sin -85 dB or lower below 5 kHz with any Distortion Drive; Saw -52 dB at the most (127)
     - The Osc alone (all the waves but the Multi Saw and Sin with its modulation, the FM, whose aliasing is a part of the sound): -57 dB or lower;
-      Tri folded -76 dB or lower below 5 kHz, with a little more above 12 kHz at a high note with a high Fold Gain (C7: -47 dB)
+      Tri folded -82 dB or lower below 5 kHz, with a little more above 12 kHz at a high note with a high Fold Gain (C7: -45 dB, near 24 kHz)
     - The self-oscillation: its 3rd harmonic folding back -88 dB or lower, as it fades out from Cutoff 111 to 116
     - A high Resonance at Cutoff 127 into a high Distortion Drive (120-127) folds back the most: -34 dB below 5 kHz (as v3.24.0)
 

@@ -192,8 +192,10 @@ const uint8_t   OSC_WAVE_1_PULSE   = 127;
 const uint8_t   OSC_WAVE_2_NOISE   = 127;
 
 const uint8_t   MOD_DST_PITCH      = 0;
-const uint8_t   MOD_DST_CUTOFF     = 26;
+const uint8_t   MOD_DST_RESONANCE  = 26;
+const uint8_t   MOD_DST_MORPH_1    = 51;
 const uint8_t   MOD_DST_PITCH_2    = 77;
+const uint8_t   MOD_DST_CUTOFF     = 102;
 const uint8_t   MOD_DST_SHAPE_1    = 127;
 
 const uint8_t   LFO_WAVE_TRIANGLE  = 0;

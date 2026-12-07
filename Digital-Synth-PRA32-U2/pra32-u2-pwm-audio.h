@@ -2,12 +2,12 @@
 
 // PWM Audio Output (independent of the Arduino-Pico PWMAudio library)
 //
-// - The sample period is (sys_clk / sampling rate) cycles, and it is divided into PRA32_U2_PWM_AUDIO_SUBPERIODS PWM periods
-//   (the PWM carrier is sampling rate * PRA32_U2_PWM_AUDIO_SUBPERIODS)
+// - The sample period is (sys_clk / sampling rate) cycles, and it is divided into 4 PWM periods (subperiods)
+//   (the PWM carrier is sampling rate * 4; fixed, so that the load does not depend on a setting)
 //   - Each PWM slice paces its DMA by its own wrap DREQ, so exactly one subperiod level is latched at each PWM wrap
 //     (no sample drops or repeats due to clock or phase mismatch)
 // - setSysClk(48000) sets sys_clk to 153.6 MHz (the same as I2S), so the sample period is exactly 3200 cycles
-//   - With 4 subperiods (default), the PWM period is 800 cycles (carrier: 192 kHz instead of 48 kHz)
+//   - The PWM period is 800 cycles (carrier: 192 kHz instead of 48 kHz)
 // - The level of a sample (3200 steps) is split into the subperiods (e.g. 801 = 201 + 200 + 200 + 200),
 //   so the sum (the average) is exact, and the resolution is the same as with 1 subperiod
 //   - Each subperiod gets the level's quotient by the subperiods, and the remainder is spread as one
@@ -19,16 +19,20 @@
 //   - The extra CPU load is only a few additions and writes per sample (the noise shaping is still once per sample)
 // - See "pra32-u2-audio-ring-buffer.h" for the transmit buffer (setBufferFrames())
 // - write24() takes the same 32-bit (left-justified 24-bit) samples as PRA32_U2_I2SOutput::write24(), and blocks while the buffer is full
-// - The quantization error of the PWM level (3200 steps) is fed back to the next sample (1st-order noise shaping),
-//   which moves the quantization noise from the low frequencies to the high frequencies (-8 dB at 3 kHz, +3 dB at 12 kHz)
+// - The quantization errors of the PWM level (3200 steps) of the last 3 samples are fed back (3rd-order noise shaping,
+//   the noise transfer function (1 - z^-1)(1 - 0.5 z^-1 + 0.25 z^-2), the products by shifts), which moves the quantization
+//   noise from the low frequencies to the high frequencies: against no noise shaping, -20 dB at 1 kHz, -11 dB at 3 kHz,
+//   -6 dB at 6 kHz, -1 dB at 10 kHz, and +2 dB at 12 kHz to +10 dB at 20 kHz (the 1st order, 1 - z^-1, before:
+//   -18, -8, -2, +2, +3, and +6 dB), lower than the 1st order below 13 kHz (by 2.5 to 3.7 dB), where the ear is
+//   more sensitive to it (ITU-R 468 weighted: -2.9 dB against the 1st order; A-weighted: about the same)
 // - TPDF dither (-1 to +1 step, the sum of 2 uniform random values) is added before the quantization,
 //   so that the quantization error does not depend on the signal (no distortion or idle tones in quiet sounds)
-//   - The dither is included in the fed back error, so it is also noise shaped (the total noise is +4.8 dB, -3.4 dB at 3 kHz without noise shaping and dither)
+//   - The dither is included in the fed back errors, so it is also noise shaped
 //   - The 4 uniform values of a sample (2 a channel) are the 4 bytes of one xorshift32 step, in 1/256 of a step
-// - The level is scaled to 5 steps less than the period and raised by 3, so that the dither and the fed
-//   back error, less than 2 steps down and 3 up together, keep it in 0 to period without a clamp;
-//   the 0.16% of level and the half step of offset this costs are below anything the output shows
-// - What a sample costs: about 70 instructions in a row, no calls, from about 110 with the subperiods
+// - The level is scaled to 10 steps less than the period and raised by 5, so that the dither and the fed
+//   back errors (each -1 to +2 steps, 1.5 e1 - 0.75 e2 + 0.25 e3: -3.25 to +4.25 steps), within -4.25 and +5.25 steps together,
+//   keep it in 0 to period without a clamp; the 0.3% of level and the half step of offset this costs are below anything the output shows
+// - What a sample costs: about 75 instructions in a row, no calls, from about 110 with the subperiods
 //   each worked out from the level, 2 xorshift steps for 16-bit dither, and the level clamped
 
 #include "pra32-u2-audio-ring-buffer.h"
@@ -36,28 +40,29 @@
 #include <hardware/clocks.h>
 #include <hardware/gpio.h>
 
-#if !defined(PRA32_U2_PWM_AUDIO_SUBPERIODS)
-#define PRA32_U2_PWM_AUDIO_SUBPERIODS (4)  // 1, 2, 4, or 8 (PWM carrier: 48, 96, 192, or 384 kHz)
+#if defined(PRA32_U2_PWM_AUDIO_SUBPERIODS)
+#error "PRA32_U2_PWM_AUDIO_SUBPERIODS is not supported any more (the PWM carrier is fixed at 192 kHz)"
 #endif
 
 class PRA32_U2_PWMAudioOutput : public PRA32_U2_AudioRingBuffer {
+  static constexpr uint32_t SUBPERIODS      = 4;  // PWM periods a sample (PWM carrier: 192 kHz)
+  static constexpr uint32_t SUBPERIOD_SHIFT = 2;
+
   uint32_t  m_pin[2];
   uint32_t  m_slice[2];
   uint32_t  m_shift[2];
   uint32_t  m_period;     // Sample period
   uint32_t  m_subperiod;  // PWM period
-  uint32_t  m_level_scale;  // period - 5: what a 16-bit sample is multiplied by
-  int32_t   m_level_bias;   // 3 steps, Q16
+  uint32_t  m_level_scale;  // period - 10: what a 16-bit sample is multiplied by
+  int32_t   m_level_bias;   // 5 steps, Q16
   uint32_t  m_base_mul[2];  // What the quotients of L and R are multiplied by, for the word of ring 0
   // The words that add one more to a subperiod, by the remainders of L and R ((l << shift) | r),
   // for ring 0 (both channels on one slice: L and R; on two slices: L alone, A and B alike) and
   // ring 1 (R alone, on two slices)
-  uint32_t  m_inc_0[PRA32_U2_PWM_AUDIO_SUBPERIODS * PRA32_U2_PWM_AUDIO_SUBPERIODS][PRA32_U2_PWM_AUDIO_SUBPERIODS];
-  uint32_t  m_inc_1[PRA32_U2_PWM_AUDIO_SUBPERIODS * PRA32_U2_PWM_AUDIO_SUBPERIODS][PRA32_U2_PWM_AUDIO_SUBPERIODS];
-  int32_t   m_error[2];  // Q16 error of the PWM level
+  uint32_t  m_inc_0[SUBPERIODS * SUBPERIODS][SUBPERIODS];
+  uint32_t  m_inc_1[SUBPERIODS * SUBPERIODS][SUBPERIODS];
+  int32_t   m_error[3][2];  // Q16 errors of the PWM level of the last 3 samples (the last first), L and R
   uint32_t  m_dither_seed;
-
-  static constexpr uint32_t SUBPERIOD_SHIFT = (PRA32_U2_PWM_AUDIO_SUBPERIODS == 8) ? 3 : (PRA32_U2_PWM_AUDIO_SUBPERIODS == 4) ? 2 : (PRA32_U2_PWM_AUDIO_SUBPERIODS == 2) ? 1 : 0;
 
 public:
   PRA32_U2_PWMAudioOutput(uint32_t pin_l, uint32_t pin_r)
@@ -84,20 +89,20 @@ public:
   }
 
   bool begin(uint32_t sampling_rate) {
-    const uint32_t subperiods = PRA32_U2_PWM_AUDIO_SUBPERIODS;
-    static_assert((subperiods == 1) || (subperiods == 2) || (subperiods == 4) || (subperiods == 8),
-                  "PRA32_U2_PWM_AUDIO_SUBPERIODS must be 1, 2, 4, or 8");
+    const uint32_t subperiods = SUBPERIODS;
 
     m_subperiod = (clock_get_hz(clk_sys) + (sampling_rate * subperiods / 2)) / (sampling_rate * subperiods);
     if (m_subperiod * subperiods > 16384) {
       m_subperiod = 16384 / subperiods;  // So that the Q16 level fits in int32_t
     }
     m_period = m_subperiod * subperiods;
-    m_level_scale = m_period - 5;
-    m_level_bias = 3 << 16;
+    m_level_scale = m_period - 10;
+    m_level_bias = 5 << 16;
     uint32_t mid_level = m_subperiod / 2;
-    m_error[0] = 0;
-    m_error[1] = 0;
+    for (uint32_t i = 0; i < 3; ++i) {
+      m_error[i][0] = 0;
+      m_error[i][1] = 0;
+    }
 
     for (uint32_t ch = 0; ch < 2; ++ch) {
       m_slice[ch] = pwm_gpio_to_slice_num(m_pin[ch]);
@@ -106,7 +111,7 @@ public:
 
     // If L and R are on the same slice, 1 ring (1 word per frame) has both L (CC A or B) and R (CC B or A)
     // Otherwise, 2 rings for each slice are used (both CC A and B have the same level)
-    // 1 frame = PRA32_U2_PWM_AUDIO_SUBPERIODS words
+    // 1 frame = SUBPERIODS words
     bool one_ring = (m_slice[0] == m_slice[1]);
     ring_allocate(one_ring ? 1 : 2, subperiods, mid_level | (mid_level << 16));
 
@@ -176,16 +181,24 @@ public:
     int32_t dither_l = static_cast<int32_t>((((seed >> 24) & 0xFFu) + ((seed >> 16) & 0xFFu)) << 8) - 65280;
     int32_t dither_r = static_cast<int32_t>((((seed >> 8)  & 0xFFu) + (seed & 0xFFu))         << 8) - 65280;
 
-    // The level in Q16, 3 to (period - 2) steps for the sample's range, plus the fed back error
-    int32_t level_l_q16 = static_cast<int32_t>(((static_cast<uint32_t>(left)  ^ 0x80000000u) >> 16) * m_level_scale) + m_level_bias + m_error[0];
-    int32_t level_r_q16 = static_cast<int32_t>(((static_cast<uint32_t>(right) ^ 0x80000000u) >> 16) * m_level_scale) + m_level_bias + m_error[1];
+    // The fed back errors: 1.5 e1 - 0.75 e2 + 0.25 e3 (the noise transfer function (1 - z^-1)(1 - 0.5 z^-1 + 0.25 z^-2))
+    int32_t feedback_l = m_error[0][0] + (m_error[0][0] >> 1) - ((m_error[1][0] * 3) >> 2) + (m_error[2][0] >> 2);
+    int32_t feedback_r = m_error[0][1] + (m_error[0][1] >> 1) - ((m_error[1][1] * 3) >> 2) + (m_error[2][1] >> 2);
+
+    // The level in Q16, 5 to (period - 5) steps for the sample's range, plus the fed back errors
+    int32_t level_l_q16 = static_cast<int32_t>(((static_cast<uint32_t>(left)  ^ 0x80000000u) >> 16) * m_level_scale) + m_level_bias + feedback_l;
+    int32_t level_r_q16 = static_cast<int32_t>(((static_cast<uint32_t>(right) ^ 0x80000000u) >> 16) * m_level_scale) + m_level_bias + feedback_r;
     uint32_t level_l = static_cast<uint32_t>((level_l_q16 + dither_l) >> 16);  // 0 to period, no clamp needed
     uint32_t level_r = static_cast<uint32_t>((level_r_q16 + dither_r) >> 16);
-    m_error[0] = level_l_q16 - static_cast<int32_t>(level_l << 16);  // Includes the dither
-    m_error[1] = level_r_q16 - static_cast<int32_t>(level_r << 16);
+    m_error[2][0] = m_error[1][0];
+    m_error[2][1] = m_error[1][1];
+    m_error[1][0] = m_error[0][0];
+    m_error[1][1] = m_error[0][1];
+    m_error[0][0] = level_l_q16 - static_cast<int32_t>(level_l << 16);  // Includes the dither
+    m_error[0][1] = level_r_q16 - static_cast<int32_t>(level_r << 16);
 
     // The subperiod words: the quotients, then one more from the table where the remainders say so
-    const uint32_t subperiods = PRA32_U2_PWM_AUDIO_SUBPERIODS;
+    const uint32_t subperiods = SUBPERIODS;
     const uint32_t mask = subperiods - 1;
     uint32_t index = ((level_l & mask) << SUBPERIOD_SHIFT) | (level_r & mask);
     uint32_t base_0 = (level_l >> SUBPERIOD_SHIFT) * m_base_mul[0] + (level_r >> SUBPERIOD_SHIFT) * m_base_mul[1];

@@ -918,7 +918,7 @@ span.cc {
 }
 </style>
 <script>
-const APP_NAME_VERSION = "PRA32-U2 Editor v3.27.2";
+const APP_NAME_VERSION = "PRA32-U2 Editor v3.28.0";
 
 // localStorage that throws (e.g. disabled by the Web browser) is replaced by one in memory, as the start of the page
 // reads it without try / catch. The settings are then kept only until the page is closed
@@ -1359,7 +1359,7 @@ const PARAM_TOOLTIPS = [
   [MIXER_SUB_OSC  , "N: Noise, S: Sub Osc (e.g. N64: Noise 100%)"],
   [OSC_1_SHAPE    , "By Osc 1 Wave: Saw: the detune (cents), Sqr: the sync ratio, Tri: the fold gain, Sin: the FM depth (periods), WT: the Shape, Pls: the pulse width (%)"],
   [OSC_1_MORPH    , "By Osc 1 Wave: Saw, Sqr, and Tri: the mix (%), Sin: the FM ratio, WT: the table, Pls: P (Pulse) to 0 (Saw) to S (2nd Saw)"],
-  [OSC_2_WAVE     , "Saw: Saw, Sqr: Square, Tri: Triangle, Sin: Sine, O1: as Osc 1 Wave, Nos: Noise"],
+  [OSC_2_WAVE     , "Saw: Saw, Sqr: Square, Tri: Triangle, Sin: Sine, RM: Ring Mod (Osc 1 x the Sine Wave of Osc 2), Nos: Noise"],
   [MIXER_OSC_MIX  , "Osc 2 (%)"],
   [OSC_2_COARSE   , "Semitones"],
   [OSC_2_PITCH    , "Cents, and semitones above 50 cents (\".\": .5)"],
@@ -1371,16 +1371,16 @@ const PARAM_TOOLTIPS = [
   [EG_DECAY       , "ms (s with \".\")"],
   [EG_SUSTAIN     , "%"],
   [EG_RELEASE     , "ms (s with \".\")"],
-  [EG_OSC_AMT     , "By EG Mod Dst, at the full EG: P and 2P: cents, and semitones from 1, F: semitones of the cutoff, 1S: the Shape"],
-  [EG_OSC_DST     , "P: Osc 1 & 2 Pitch, 2P: Osc 2 Pitch, F: Filter Cutoff, 1S: Osc 1 Shape"],
+  [EG_OSC_AMT     , "By EG Mod Dst, at the full EG: P and 2P: cents, and semitones from 1, F: semitones of the cutoff, FR, 1M, and 1S: the Resonance, the Morph, and the Shape"],
+  [EG_OSC_DST     , "P: Osc 1 & 2 Pitch, FR: Filter Resonance, 1M: Osc 1 Morph, 2P: Osc 2 Pitch, F: Filter Cutoff, 1S: Osc 1 Shape"],
   [VOICE_MODE     , "Pol: Polyphonic, Mon: Monophonic, LP: Legato Portamento, Lgt: Legato"],
   [PORTAMENTO     , "ms (s with \".\"); with Portamento Mode LSw and LAu, of an octave"],
   [LFO_WAVE       , "Tri: Triangle, Sin: Sine, Nos: Red Noise, Saw: Saw, S&H: Sample & Hold, Sqr: Square"],
   [LFO_FADE_TIME  , "ms (s with \".\")"],
   [LFO_RATE       , "Hz (with LFO Wave Nos: the cutoff of the noise, Off: none)"],
   [LFO_DEPTH      , "%"],
-  [LFO_OSC_AMT    , "By LFO Mod Dst, at the full LFO: P and 2P: cents, and semitones from 1, F: semitones of the cutoff, 1S: the Shape"],
-  [LFO_OSC_DST    , "P: Osc 1 & 2 Pitch, 2P: Osc 2 Pitch, F: Filter Cutoff, 1S: Osc 1 Shape"],
+  [LFO_OSC_AMT    , "By LFO Mod Dst, at the full LFO: P and 2P: cents, and semitones from 1, F: semitones of the cutoff, FR, 1M, and 1S: the Resonance, the Morph, and the Shape"],
+  [LFO_OSC_DST    , "P: Osc 1 & 2 Pitch, FR: Filter Resonance, 1M: Osc 1 Morph, 2P: Osc 2 Pitch, F: Filter Cutoff, 1S: Osc 1 Shape"],
   [LFO_FILTER_AMT , "Semitones of the cutoff, at the full LFO"],
   [AMP_GAIN       , "dB (Off: silent)"],
   [FILTER_MODE    , "LP: Low Pass, BR: Band Reject, HP: High Pass, BP: Band Pass; L-R, R-H, H-B, B-L: in between"],
@@ -2525,7 +2525,8 @@ function ampGainDispValue(value) {
   return (v == 0) ? "Off" : (v == 127) ? "0" : ("-" + String(AMP_GAIN_MINUS_DB[v]));
 }
 
-// EG Mod Amt and LFO Mod Amt to Osc 1 Shape (1S), as the panel and PRA32-U2 Native: the Shape at the full EG, 2 a value,
+// EG Mod Amt and LFO Mod Amt to Osc 1 Shape (1S), and to Filter Resonance (FR) and Osc 1 Morph (1M) as it, as the panel and
+// PRA32-U2 Native: the Shape (the Resonance, the Morph) at the full EG, 2 a value,
 // -128 (0 and 1) to +128 (127, as 128), with the sign but where it does not fit (e.g. "+2", "-62", and "128" for +-128)
 function shapeAmtDispValue(value) {
   var v = Math.min(parseInt(value), 127);
@@ -2537,8 +2538,9 @@ function shapeAmtDispValue(value) {
 // The tooltip of the value shown (e.g. "[LSw]" -> "Linear Switch", "[100]" -> "100 ms", "[2k4]" -> "2.4 kHz"): the
 // meaning of the choice, or the value with its unit (and its sign where it does not fit), at the least
 const VALUE_CHOICE_NAMES = {
-  "Saw": "Saw", "Sqr": "Square", "Tri": "Triangle", "Sin": "Sine", "WT": "Wave Tables", "Pls": "Pulse", "O1": "as Osc 1 Wave",
-  "Nos": "Noise", "P": "Osc 1 & 2 Pitch", "2P": "Osc 2 Pitch", "F": "Filter Cutoff", "1S": "Osc 1 Shape",
+  "Saw": "Saw", "Sqr": "Square", "Tri": "Triangle", "Sin": "Sine", "WT": "Wave Tables", "Pls": "Pulse", "RM": "Ring Mod",
+  "Nos": "Noise", "P": "Osc 1 & 2 Pitch", "FR": "Filter Resonance", "1M": "Osc 1 Morph", "2P": "Osc 2 Pitch", "F": "Filter Cutoff",
+  "1S": "Osc 1 Shape",
   "Pol": "Polyphonic", "Mon": "Monophonic", "LP": "Low Pass", "Lgt": "Legato", "S&H": "Sample & Hold",
   "BR": "Band Reject", "HP": "High Pass", "BP": "Band Pass", "L-R": "Low Pass to Band Reject", "R-H": "Band Reject to High Pass",
   "H-B": "High Pass to Band Pass", "B-L": "Band Pass to Low Pass",
@@ -2604,8 +2606,8 @@ function valueTooltip(number, value, disp) {
   case EG_OSC_AMT: case LFO_OSC_AMT:
     {
       var dst = wave((number == EG_OSC_AMT) ? EG_OSC_DST : LFO_OSC_DST);
-      if (dst <= 3) { return (Math.abs(v - 64) <= 31) ? d + " cents" : signed(d) + " semitones"; }
-      return signed(d) + ((dst == 4) ? " semitones of the cutoff" : " (the Shape)");
+      if ((dst == 0) || (dst == 3)) { return (Math.abs(v - 64) <= 31) ? d + " cents" : signed(d) + " semitones"; }
+      return signed(d) + [" (the Resonance)", " (the Morph)", "", " semitones of the cutoff", " (the Shape)"][dst - 1];
     }
   case EG_SUSTAIN: case AMP_SUSTAIN: case LFO_DEPTH: case CHORUS_MIX: case DELAY_LEVEL: case DELAY_FEEDBACK:
   case EG_VEL_SENS: case AMP_VEL_SENS:
@@ -2659,10 +2661,11 @@ function updateDisplayOfControl(number, value) {
   case EG_OSC_AMT      :
   case LFO_OSC_AMT     :
     {
-      // By EG Mod Dst or LFO Mod Dst: the pitch (P and 2P), the Cutoff as Filter EG Amt (F), and the Shape (1S)
+      // By EG Mod Dst or LFO Mod Dst [P|FR|1M|2P|F|1S]: the pitch (P and 2P), the Cutoff as Filter EG Amt (F), and the
+      // Resonance, the Morph, and the Shape (FR, 1M, and 1S), as the Shape
       var modDst = parseInt(localStorage.getItem("key" + controlNumberToStringMap.get((number == EG_OSC_AMT) ? EG_OSC_DST : LFO_OSC_DST))) || 0;
       var index = ((modDst * 10) + 128) >> 8;
-      dispValue = (index <= 3) ? pitchDispValue(value, false) : (index == 4) ? filterTuneDispValue(FILTER_EG_AMT, value) : shapeAmtDispValue(value);
+      dispValue = ((index == 0) || (index == 3)) ? pitchDispValue(value, false) : (index == 4) ? filterTuneDispValue(FILTER_EG_AMT, value) : shapeAmtDispValue(value);
       alwaysShown = true;
     }
     break;
@@ -2762,7 +2765,7 @@ function updateDisplayOfControl(number, value) {
     break;
   case OSC_2_WAVE      :
     {
-      var ary = ["Saw","Sqr","Tri","Sin","O1","Nos"];
+      var ary = ["Saw","Sqr","Tri","Sin","RM","Nos"];
       var index = Math.floor(((value * 10) + 128) >> 8);
       dispValue = ary[index];
     }
@@ -2770,7 +2773,7 @@ function updateDisplayOfControl(number, value) {
   case EG_OSC_DST      :
   case LFO_OSC_DST     :
     {
-      var ary = ["P","P","2P","2P","F","1S"];
+      var ary = ["P","FR","1M","2P","F","1S"];
       var index = Math.floor(((value * 10) + 128) >> 8);
       dispValue = ary[index];
     }
@@ -4402,7 +4405,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl soft-markers-6-c"><input  id="inputOSC_1_MORPH    "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(OSC_1_MORPH    , value)"><span    id="spanOSC_1_MORPH    " >-</span><span   id="span2OSC_1_MORPH    " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name"><b>Osc 2</b> Wave <span class="sup">[Saw|Sqr|Tri|Sin|O1|Nos]</span> <span class="cc">CC#104</span></div>
+  <div class="param-name"><b>Osc 2</b> Wave <span class="sup">[Saw|Sqr|Tri|Sin|RM|Nos]</span> <span class="cc">CC#104</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputOSC_2_WAVE     "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(OSC_2_WAVE     , value)"><span    id="spanOSC_2_WAVE     " >-</span><span   id="span2OSC_2_WAVE     " >-</span></div>
 </div>
 <div class="param">
@@ -4456,7 +4459,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl soft-marker-c"><input  id="inputEG_OSC_AMT     "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(EG_OSC_AMT     , value)"><span    id="spanEG_OSC_AMT     " >-</span><span   id="span2EG_OSC_AMT     " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name"><b>EG</b> Mod Dst <span class="sup">[P|P|2P|2P|F|1S]</span> <span class="cc">CC#8</span></div>
+  <div class="param-name"><b>EG</b> Mod Dst <span class="sup">[P|FR|1M|2P|F|1S]</span> <span class="cc">CC#8</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputEG_OSC_DST     "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(EG_OSC_DST     , value)"><span    id="spanEG_OSC_DST     " >-</span><span   id="span2EG_OSC_DST     " >-</span></div>
 </div>
 <div class="param">
@@ -4488,7 +4491,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl soft-marker-c"><input  id="inputLFO_OSC_AMT    "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(LFO_OSC_AMT    , value)"><span    id="spanLFO_OSC_AMT    " >-</span><span   id="span2LFO_OSC_AMT    " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name"><b>LFO</b> Mod Dst <span class="sup">[P|P|2P|2P|F|1S]</span> <span class="cc">CC#103</span></div>
+  <div class="param-name"><b>LFO</b> Mod Dst <span class="sup">[P|FR|1M|2P|F|1S]</span> <span class="cc">CC#103</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputLFO_OSC_DST    "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(LFO_OSC_DST    , value)"><span    id="spanLFO_OSC_DST    " >-</span><span   id="span2LFO_OSC_DST    " >-</span></div>
 </div>
 <div class="param">

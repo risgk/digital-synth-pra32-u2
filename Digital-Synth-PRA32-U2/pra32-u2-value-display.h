@@ -268,8 +268,8 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   PRA32_U2_ControlPanel_copy_right_aligned(value_display_text, buff, length);
 }
 
-// EG Mod Amt and LFO Mod Amt to Osc 1 Shape (1S), as they work (the same as shapeAmtDispValue() of PRA32-U2 Editor): the
-// Shape at the full EG (the LFO swings it by half of it on each side), 2 a value: -128 (0 and 1, the same) to +128 (127,
+// EG Mod Amt and LFO Mod Amt to Osc 1 Shape (1S), and to Filter Resonance (FR) and Osc 1 Morph (1M) as it, as they work
+// (the same as shapeAmtDispValue() of PRA32-U2 Editor): the Shape (the Resonance, the Morph) at the full EG (the LFO swings it by half of it on each side), 2 a value: -128 (0 and 1, the same) to +128 (127,
 // as 128), with the sign but where it does not fit (e.g. "+2", "-62", and "128" for +-128)
 static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_calc_value_display_shape_amt)(uint8_t controller_value, char value_display_text[5]) {
   uint32_t v = minimum(controller_value, 127);

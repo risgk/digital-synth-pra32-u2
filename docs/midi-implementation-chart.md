@@ -1,6 +1,6 @@
 ```
-  [Polyphonic Synthesizer]                                        Date: 2026-12-02                       
-  Model: Digital Synth PRA32-U2   MIDI Implementation Chart       Version: 3.27.2                        
+  [Polyphonic Synthesizer]                                        Date: 2026-12-07                       
+  Model: Digital Synth PRA32-U2   MIDI Implementation Chart       Version: 3.28.0                        
 +-------------------------------+---------------+---------------+---------------------------------------+
 | Function...                   | Transmitted   | Recognized    | Remarks                               |
 +-------------------------------+---------------+---------------+---------------------------------------+
@@ -37,7 +37,7 @@
 |                            47 | x             | o             | Osc 1 Shape                           |
 |                            20 | x             | o             | Osc 1 Morph                           |
 |                               |               |               |                                       |
-|                           104 | x             | o             | Osc 2 Wave [Saw|Sqr|Tri|Sin|O1|Nos]   |
+|                           104 | x             | o             | Osc 2 Wave [Saw|Sqr|Tri|Sin|RM|Nos]   |
 |                            21 | x             | o             | Mixer Osc Mix [1 to 2]                |
 |                            85 | x             | o             | Osc 2 Coarse [- to +]                 |
 |                            76 | x             | o             | Osc 2 Pitch [- to +]                  |
@@ -53,7 +53,7 @@
 |                            72 | x             | o             | EG Release                            |
 |                               |               |               |                                       |
 |                            89 | x             | o             | EG Mod Amt [- to +]                   |
-|                             8 | x             | o             | EG Mod Dst [P|P|2P|2P|F|1S]           |
+|                             8 | x             | o             | EG Mod Dst [P|FR|1M|2P|F|1S]          |
 |                            46 | x             | o             | Voice Mode [Pol|Pol|Mon|Mon|LP|Lgt]   |
 |                             5 | x             | o             | Portamento Time                       |
 |                               |               |               |                                       |
@@ -63,7 +63,7 @@
 |                            45 | x             | o             | LFO Depth                             |
 |                               |               |               |                                       |
 |                            13 | x             | o             | LFO Mod Amt [- to +]                  |
-|                           103 | x             | o             | LFO Mod Dst [P|P|2P|2P|F|1S]          |
+|                           103 | x             | o             | LFO Mod Dst [P|FR|1M|2P|F|1S]         |
 |                            25 | x             | o             | LFO Filter Amt [- to +]               |
 |                            15 | x             | o             | Amp Gain                              |
 |                               |               |               |                                       |

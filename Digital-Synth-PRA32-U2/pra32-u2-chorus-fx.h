@@ -172,17 +172,30 @@ private:
     m_delay_buff[lr][m_delay_wp[lr]] = audio_input_int24;
   }
 
+  // The delayed sample at a fractional delay (Q8), by the 4-point cubic Hermite (Catmull-Rom) interpolation of the samples
+  // at the delays D - 1, D, D + 1, and D + 2 (D the integer part): unlike the linear interpolation, which takes the high frequencies
+  // down by the fraction (by up to 6 dB at 16 kHz, at a half), and so modulates them as the delay time sweeps, it keeps them
+  // within about 1 dB up to 12 kHz; at D 0, where the sample at D - 1 is not written yet, that at D is used instead
   INLINE int32_t delay_buff_get(uint32_t lr, int32_t sample_delay) {
-    uint16_t curr_index  = (m_delay_wp[lr] - (sample_delay >> 8)) & (DELAY_BUFF_SIZE - 1);
-    uint16_t next_index  = (curr_index - 1) & (DELAY_BUFF_SIZE - 1);
-    uint16_t next_weight = (sample_delay & 0xFF);
-    int32_t  curr_data   = m_delay_buff[lr][curr_index];
-    int32_t  next_data   = m_delay_buff[lr][next_index];
+    const int32_t* buff      = m_delay_buff[lr];
+    const uint32_t delay_int = static_cast<uint32_t>(sample_delay) >> 8;
+    const uint32_t index_0   = (m_delay_wp[lr] - delay_int) & (DELAY_BUFF_SIZE - 1);
+    const int32_t  x_m1      = buff[(index_0 + (delay_int != 0)) & (DELAY_BUFF_SIZE - 1)];
+    const int32_t  x_0       = buff[index_0];
+    const int32_t  x_1       = buff[(index_0 - 1) & (DELAY_BUFF_SIZE - 1)];
+    const int32_t  x_2       = buff[(index_0 - 2) & (DELAY_BUFF_SIZE - 1)];
+    const int32_t  t_q31     = (sample_delay & 0xFF) << 23;
 
-    // lerp
-    int32_t result = curr_data + multiply_shift_right(next_data - curr_data, next_weight << 8, 16);
-
-    return result;
+    // ((a * t - b) * t + c) * t + x_0, with a, b, and c doubled (so that the high words of the products by t in Q31 are
+    // a * t, and so on): c = (x_1 - x_m1) / 2, a = c + 2 (x_0 - x_1) + (x_2 - x_0) / 2, b = c + (x_0 - x_1) + a
+    const int32_t c2 = x_1 - x_m1;
+    const int32_t v2 = (x_0 - x_1) << 1;
+    const int32_t w2 = c2 + v2;
+    const int32_t a2 = w2 + v2 + (x_2 - x_0);
+    const int32_t b2 = w2 + a2;
+    int32_t result = (multiply_high(a2, t_q31) << 1) - b2;
+    result = (multiply_high(result, t_q31) << 1) + c2;
+    return multiply_high(result, t_q31) + x_0;
   }
 
   INLINE int32_t get_chorus_lfo_wave_level(uint32_t phase) {
