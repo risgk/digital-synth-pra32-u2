@@ -224,7 +224,8 @@ flowchart LR
 ```
 
 The delay lines are read between the samples by the 4-point cubic interpolation (since v3.28.0; the linear one before),
-which keeps the high frequencies of the delayed signals as the delay times sweep (about 1 dB down at 12 kHz at most; up to 3 dB before),
+which keeps the high frequencies of the delayed signals from wavering as the delay times sweep (about 1 dB at 12 kHz at most; 0 to -3 dB before;
+the fixed low pass filter on the delayed signals, about -3 dB at 12 kHz, does not change it),
 and the delay times are interpolated over the samples between the control updates, so that the pitch bends smoothly.
 
 
