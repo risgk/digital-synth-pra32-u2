@@ -223,7 +223,7 @@ static void test_prb_rate(uint8_t value) {
   const int steps = 4096;
   run_steps(steps);
   std::vector<PlayedNote> notes = played_notes();
-  double expected = ((value + 1) >> 1) / 64.0;
+  double expected = ((value + 4) >> 3) / 16.0;
   double rate     = static_cast<double>(notes.size()) / steps;
   // About 4 sigma of the binomial distribution (and 0 or all at 0 and 127)
   double tolerance = 4.0 * std::sqrt(expected * (1.0 - expected) / steps);
@@ -242,14 +242,14 @@ static void test_prb_rate(uint8_t value) {
 static void test_prb() {
   panel_cc(63, 64);   // Seq Prm Mode: Prb
   panel_cc(87, 51);   // Seq Gate Time: 3/6
-  for (uint8_t value : { 0, 1, 32, 64, 100, 126, 127 }) {
+  for (uint8_t value : { 0, 3, 4, 32, 64, 100, 123, 124, 127 }) {
     test_prb_rate(value);
   }
 
   // Seq Gate Time 6/6: a step not played is a rest (the note before off at its start), and the notes played next to each
   // other legato
   panel_cc(87, 127);  // 6/6
-  set_all_velo_prm(64);  // 32/64
+  set_all_velo_prm(64);  // 8/16
   seq_restart();
   run_steps(512);
   std::vector<PlayedNote> notes = played_notes();
@@ -354,8 +354,8 @@ static void test_4x4() {
   // Prb: 0 (never) shifted too, as the others (to 0-127: a shift below 0 is never)
   panel_cc(63, 64);   // Prb
   panel_cc(87, 51);
-  panel_cc(70, 0);    // never, but 63 (32/64) with the shift +63
-  panel_cc(71, 2);    // 1/64, but 0 (never) with the shift -63
+  panel_cc(70, 0);    // never, but 63 (8/16) with the shift +63
+  panel_cc(71, 4);    // 1/16, but 0 (never) with the shift -63
   panel_cc(72, 127);  // always
   panel_cc(73, 127);
   static const uint8_t prb_shifts[4] = { 127, 0, 127, 0 };  // +63, -63, +63, -63
@@ -373,16 +373,16 @@ static void test_4x4() {
     if (step == 1) { ++step_1_played; }
     if ((step == 2) && ((shift & 1) == 0)) { ++step_2_played; }
   }
-  // 0 + 63 = 63: 32/64, about half of the 64 times with +63 (never with -63)
+  // 0 + 63 = 63: 8/16, about half of the 64 times with +63 (never with -63)
   check((step_0_played > 16) && (step_0_played < 48), "4x4 Prb: 0 shifted by +63, about half (" + std::to_string(step_0_played) + " of 64)");
-  // 2 - 63: 0 (never); 2 + 63 = 65: 33/64
-  check((step_1_played > 16) && (step_1_played < 50), "4x4 Prb: 2 shifted by -63, never; by +63, about half (" + std::to_string(step_1_played) + " of 64)");
+  // 4 - 63: 0 (never); 4 + 63 = 67: 8/16
+  check((step_1_played > 16) && (step_1_played < 50), "4x4 Prb: 4 shifted by -63, never; by +63, about half (" + std::to_string(step_1_played) + " of 64)");
   check(step_2_played == 64, "4x4 Prb: 127 shifted by +63, always (" + std::to_string(step_2_played) + " of 64)");
   bool step_1_never = true;
   for (const PlayedNote& n : notes) {
     if ((((n.on_clock / 6) % 4) == 1) && (((n.on_clock / 24) % 4) & 1)) { step_1_never = false; }
   }
-  check(step_1_never, "4x4 Prb: 2 shifted by -63, never (to 0, not 1)");
+  check(step_1_never, "4x4 Prb: 4 shifted by -63, never (to 0)");
 
   panel_cc(62, 0);
   panel_cc(88, 32);
@@ -438,7 +438,7 @@ static void test_display() {
   panel_cc(63, 64);
   bool prb_ok = true;
   for (int v = 0; v < 128; ++v) {
-    int percent = (((v + 1) >> 1) * 100) / 64;
+    int percent = (((v + 4) >> 3) * 100 + 8) / 16;  // rounded
     char expected[8];
     if (percent >= 100) {
       std::snprintf(expected, sizeof(expected), "100");
@@ -452,8 +452,9 @@ static void test_display() {
     }
   }
   check(prb_ok, "Display: Prb, in %");
-  check(display_text(SEQ_VELO_0, 100) == "78%" && display_text(SEQ_VELO_0, 126) == "98%" && display_text(SEQ_VELO_0, 0) == " 0%",
-        "Display: Prb, e.g. 100 as 78%");
+  check(display_text(SEQ_VELO_0, 100) == "81%" && display_text(SEQ_VELO_0, 12) == "13%" && display_text(SEQ_VELO_0, 123) == "94%" &&
+        display_text(SEQ_VELO_0, 124) == "100" && display_text(SEQ_VELO_0, 3) == " 0%" && display_text(SEQ_VELO_0, 4) == " 6%",
+        "Display: Prb, e.g. 100 as 81% (13/16)");
 
   panel_cc(63, 127);
   bool gat_ok = true;

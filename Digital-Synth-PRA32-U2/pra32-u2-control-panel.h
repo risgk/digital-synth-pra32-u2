@@ -53,8 +53,8 @@ static          uint8_t  s_seq_mode                 = 0;  // Seq Direction: 0: F
 // added to the offsets, and to Seq Velo/Prm); Seq Num Steps is the length of each shift
 static          boolean  s_seq_pattern_4x4          = false;
 static          uint8_t  s_seq_shift                = 3;  // 0-3: the shift by Seq Pitch/Velo 4-7 (4x4)
-// Seq Prm Mode [Vel|Prb|Gat]: what Seq Velo/Prm 0-7 are, the velocity (Vel), or the probability (Prb, 0/64-64/64, by
-// (the value + 1) >> 1) or the gate time (Gat, 1/6-6/6, as Seq Gate Time) of each step, with the velocity of Panel Play
+// Seq Prm Mode [Vel|Prb|Gat]: what Seq Velo/Prm 0-7 are, the velocity (Vel), or the probability (Prb, 0/16-16/16, by
+// (the value + 4) >> 3) or the gate time (Gat, 1/6-6/6, as Seq Gate Time) of each step, with the velocity of Panel Play
 // Velo then; read as the choices of 0, 64, and 127 (as the 3 of 6 at 0, 64, and 127 later: Vel, -, -, Prb, -, and Gat)
 static const    uint8_t  SEQ_PRM_MODE_VEL           = 0;
 static const    uint8_t  SEQ_PRM_MODE_PRB           = 1;
@@ -848,7 +848,7 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
       // (by the noise of the Main Synth, which always runs; that of a Sub Synth stops while the Main Synth is in Poly)
       uint8_t array[8] = {};
       getRandUint8Rrray(getTargetMIDICh(0), array);
-      if ((array[0] & 0x3Fu) >= ((static_cast<uint32_t>(prm) + 1) >> 1)) {
+      if ((array[0] & 0x3Fu) >= (((static_cast<uint32_t>(prm) + 4) >> 3) << 2)) {  // n/16 as (n * 4)/64
         s_panel_play_note_gate[NOTE_SEQ] = false;
         return;
       }
@@ -1861,8 +1861,8 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
     if (s_seq_pattern_4x4 && (control_target >= SEQ_VELO_4)) {  // the shifts, added to Seq Velo/Prm (-63 to +63; 0 and 1: -63)
       PRA32_U2_ControlPanel_format_decimal(value_display_text, maximum(static_cast<int32_t>(controller_value) - 64, -63), true);
       result = true;
-    } else if (s_seq_prm_mode == SEQ_PRM_MODE_PRB) {  // the probability in % (rounded down: 100 only at 64/64), as "nn%"
-      uint32_t percent = ((((static_cast<uint32_t>(controller_value) + 1) >> 1) * 100) >> 6);
+    } else if (s_seq_prm_mode == SEQ_PRM_MODE_PRB) {  // the probability in % (rounded: 100 only at 16/16), as "nn%"
+      uint32_t percent = ((((static_cast<uint32_t>(controller_value) + 4) >> 3) * 25) + 2) >> 2;
       if (percent >= 100) {
         PRA32_U2_ControlPanel_format_decimal(value_display_text, percent);
       } else {

@@ -4832,11 +4832,11 @@ const PANEL_PLAY_MODES = ["Key", "Key", "K+S", "K+S", "Drn", "Seq"];
 // Seq Prm Mode (#63): what Seq Velo/Prm 0-7 are, as PRA32-U2/P (0, 64, and 127; later the 3 of 6: Vel, -, -, Prb, -, Gat)
 const PANEL_PRM_MODES = ["Vel", "Prb", "Gat"];
 function panelPrmMode() { return PANEL_PRM_MODES[((panelValues[63] || 0) * 4 + 128) >> 8]; }
-// Seq Velo/Prm as PRA32-U2/P shows it: the velocity (Vel), the probability in % (Prb, (the value + 1) >> 1 of 64, rounded
-// down; PRA32-U2/P shows 100% as "100", in 3 letters), or the gate time (Gat, as Seq Gate Time)
+// Seq Velo/Prm as PRA32-U2/P shows it: the velocity (Vel), the probability in % (Prb, (the value + 4) >> 3 of 16,
+// rounded; PRA32-U2/P shows 100% as "100", in 3 letters), or the gate time (Gat, as Seq Gate Time)
 function panelVeloPrmText(v) {
   switch (panelPrmMode()) {
-  case "Prb": { const percent = (((v + 1) >> 1) * 100) >> 6; return percent + "%"; }
+  case "Prb": { const percent = (((v + 4) >> 3) * 25 + 2) >> 2; return percent + "%"; }
   case "Gat": return ((v * 10 + 128) >> 8) + 1 + "/6";
   }
   return String(v);
@@ -5222,7 +5222,7 @@ function panelValueTooltip(cc, value, text) {
   }
   if ((cc >= 20 && cc <= 23) && panelPattern4x4()) { return "The shift " + text; }
   if ((cc >= 74 && cc <= 77) && panelPattern4x4()) { return "The shift " + text + " of Velo/Prm"; }
-  if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Prb")) { return "The probability (" + ((value + 1) >> 1) + "/64)"; }
+  if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Prb")) { return "The probability (" + ((value + 4) >> 3) + "/16)"; }
   if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Gat")) { return text + " of a step"; }
   if ((cc >= 16 && cc <= 23) || (cc == 54)) { return (text == "Off") ? "No note" : ""; }
   return "";
