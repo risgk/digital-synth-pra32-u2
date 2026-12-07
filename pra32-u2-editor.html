@@ -581,7 +581,8 @@ span.cc {
 /* Markers below a slider: drawn as the background of the slider cell (the input is at 3px, and a marker of the value v
    is at the center of the thumb for v, 1px wide and 4px high, just below the thumb; e.g. 74px for 64 in a 149px slider cell).
    The center (64) for [- to +] and [N to S]; the 2 ends for [Off|On]; the 2 ends and the center; the 6 values of a 6-way
-   switch; the 5 values of Filter Mode (LP, BR, HP, BP, and LP); and the 6 values and the center for Osc 1 Morph, which can be used as a 6-way switch */
+   switch; the 5 values of Filter Mode (LP, BR, HP, BP, and LP); and the 6 values and the center for Osc 1 Morph, which can be used as a 6-way switch,
+   and for Seq Velo/Prm 0-7 (the 6 of the gate time, and the center: the velocity 64, the probability 50%, and the shift 0) */
 .param-ctrl {
   --marker-0: calc(2px + var(--thumb-size) / 2);                     /* the left of the marker for 0 */
   --marker-span: calc(var(--slider-width) - 6px - var(--thumb-size));  /* the travel of the thumb */
@@ -4873,7 +4874,7 @@ const PANEL_PARAM_GROUPS = [
   [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [["Seq", "Pitch " + i, "", 16 + i, [4, 22, 37, 57, 72, 89, 107, 124][i],
                                           v => ((i >= 4) && panelPattern4x4()) ? panelSigned(panelClamp(v - 64, -60, 60)) : panelPitchName(v), ""],
                                          ["Seq", "Velo/Prm " + i,  "", 70 + i, 64,
-                                          v => ((i >= 4) && panelPattern4x4()) ? panelSigned(Math.max(v - 64, -63)) : panelVeloPrmText(v), ""]]),
+                                          v => ((i >= 4) && panelPattern4x4()) ? panelSigned(Math.max(v - 64, -63)) : panelVeloPrmText(v), "soft-markers-6-c"]]),
 ];
 const PANEL_PARAMS = PANEL_PARAM_GROUPS.flat().filter(p => p);
 const PANEL_ON_STEPS_CC = 93, PANEL_ACT_STEPS_CC = 90;
