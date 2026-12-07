@@ -141,7 +141,7 @@
     - Seq Pattern [Std|4x4]: Standard (0-63, the default), 4x4 (64-127)
         - 4x4: Seq Pitch 0-7 and Seq Velo/Prm 0-7 as the pattern (0-3) and the shifts (4-7): the pattern is played again and again,
           shifted by Seq Pitch 4, 5, 6, and 7 in turn (each added to the offsets, as Seq Pitch Ofst, -60 to +60), and Seq Velo/Prm 4-7 (each added to
-          Seq Velo/Prm 0-3, 64 as 0, -63 to +63; 1-127, and 0 stays 0, with any Seq Prm Mode); Seq Num Steps is the length of each shift (e.g. 8 for the pattern twice)
+          Seq Velo/Prm 0-3, 64 as 0, -63 to +63; 1-127, and 0 stays 0 with Seq Prm Mode Vel and Prb); Seq Num Steps is the length of each shift (e.g. 8 for the pattern twice)
         - 4x4: Seq On Steps works on the steps as Std (current step mod 8: Step 4-7 are the pattern again, with Seq Num Steps 5 or more);
           Seq Act Steps (Step 1-3) works on the pattern, and (Step 5-7) on the shifts (the shift by Seq Pitch 4 is always Active);
           Seq Direction works on the pattern; Panel Scale, Panel Pitch Ofst, Panel Transpose, Seq Pitch Ofst, and Seq Transpose take effect at each shift;

@@ -823,11 +823,12 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   int32_t shift_ofst = 0;
   if (s_seq_pattern_4x4) {
     // The shift of Seq Velo/Prm -63 to +63 (0 and 1: -63), to 1-127; a step of the value 0 (or not On) stays as it is
-    // (silent with Vel, and never with Prb) (computed whichever, so that the steps take the same time)
+    // with Vel and Prb (silent, and never), but not with Gat (1/6, as 1) (computed whichever, so that the steps take the
+    // same time)
     shift_ofst = g_synth.current_controller_value(SEQ_PITCH_4 + s_seq_shift) - 64;
     int32_t velo_shift   = maximum(static_cast<int32_t>(g_synth.current_controller_value(SEQ_VELO_4 + s_seq_shift)) - 64, -63);
     int32_t shifted_velo = clamp(new_velocity + velo_shift, 1, 127);
-    new_velocity = (new_velocity > 0) ? shifted_velo : 0;
+    new_velocity = ((new_velocity > 0) || (s_seq_prm_mode == SEQ_PRM_MODE_GAT)) ? shifted_velo : 0;
   }
 
   new_pitch = PRA32_U2_ControlPanel_calc_scaled_pitch(s_index_scale, new_pitch, s_panel_pit_ofst, s_seq_pit_ofst, shift_ofst);
@@ -845,8 +846,9 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
       s_seq_step_gate_time = (((prm * 10) + 128) >> 8) + 1;
     } else if (step_on && progress_seq_step) {  // Prb: a step that would play, played or not now; if not, a rest
       // (the note before off, at the start of the step, also after a gate time of 6/6, which lasts to the next step)
+      // (by the noise of the Main Synth, which always runs; that of a Sub Synth stops while the Main Synth is in Poly)
       uint8_t array[8] = {};
-      getRandUint8Rrray(getTargetMIDICh(s_current_synth), array);
+      getRandUint8Rrray(getTargetMIDICh(0), array);
       if ((array[0] & 0x3Fu) >= ((static_cast<uint32_t>(prm) + 1) >> 1)) {
         s_panel_play_note_gate[NOTE_SEQ] = false;
         return;
@@ -1187,15 +1189,15 @@ static __attribute__((noinline, unused)) void PRA32_U2_ControlPanel_execute_oper
     PRA32_U2_ControlPanel_undo_read();
   } else if (control_target == UNDO_WRITE) {
     PRA32_U2_ControlPanel_undo_write();
-  } else if (control_target == SEQ_RAND_PITCH) {
+  } else if (control_target == SEQ_RAND_PITCH) {  // (by the noise of the Main Synth, as the probability of Seq Prm Mode Prb)
     uint8_t array[8] = {};
-    getRandUint8Rrray(getTargetMIDICh(s_current_synth), array);
+    getRandUint8Rrray(getTargetMIDICh(0), array);
     for (uint32_t i = 0; i < (s_seq_pattern_4x4 ? 4u : 8u); ++i) {  // 4x4: the pattern (0-3), not the shifts
       g_synth.control_change(SEQ_PITCH_0 + i, array[i] & 0x7Fu);
     }
   } else if (control_target == SEQ_RAND_VELO) {
     uint8_t array[8] = {};
-    getRandUint8Rrray(getTargetMIDICh(s_current_synth), array);
+    getRandUint8Rrray(getTargetMIDICh(0), array);
     for (uint32_t i = 0; i < (s_seq_pattern_4x4 ? 4u : 8u); ++i) {  // 4x4: the pattern (0-3), not the shifts
       g_synth.control_change(SEQ_VELO_0  + i, array[i] & 0x7Fu);
     }
