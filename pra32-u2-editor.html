@@ -5298,8 +5298,8 @@ function panelInitValues() {
 // Randomizes Seq Pitch 0-7 (16) or Seq Velo/Prm 0-7 (70) in the editor, and sends them, so that the editor shows the values
 function panelRandomizeSteps(firstCC) {
   panelPushUndo();
-  // Seq Pattern 4x4 (#62 at 64 and more): Seq Pitch 0-3 only (the pattern; 4-7 are the shifts), as PRA32-U2
-  const steps = ((firstCC == 16) && (panelValues[62] >= 64)) ? 4 : 8;
+  // Seq Pattern 4x4 (#62 at 64 and more): Seq Pitch/Velo/Prm 0-3 only (the pattern; 4-7 are the shifts), as PRA32-U2
+  const steps = (panelValues[62] >= 64) ? 4 : 8;
   for (let i = 0; i < steps; i++) {
     panelValues[firstCC + i] = Math.floor(Math.random() * 128);
     panelSendCC(firstCC + i, panelValues[firstCC + i]);

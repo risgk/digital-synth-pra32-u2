@@ -1196,7 +1196,7 @@ static __attribute__((noinline, unused)) void PRA32_U2_ControlPanel_execute_oper
   } else if (control_target == SEQ_RAND_VELO) {
     uint8_t array[8] = {};
     getRandUint8Rrray(getTargetMIDICh(s_current_synth), array);
-    for (uint32_t i = 0; i < 8; ++i) {
+    for (uint32_t i = 0; i < (s_seq_pattern_4x4 ? 4u : 8u); ++i) {  // 4x4: the pattern (0-3), not the shifts
       g_synth.control_change(SEQ_VELO_0  + i, array[i] & 0x7Fu);
     }
   } else if (control_target == PANIC_OP) {

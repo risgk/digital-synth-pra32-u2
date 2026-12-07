@@ -145,7 +145,7 @@
         - 4x4: Seq On Steps works on the steps as Std (current step mod 8: Step 4-7 are the pattern again, with Seq Num Steps 5 or more);
           Seq Act Steps (Step 1-3) works on the pattern, and (Step 5-7) on the shifts (the shift by Seq Pitch 4 is always Active);
           Seq Direction works on the pattern; Panel Scale, Panel Pitch Ofst, Panel Transpose, Seq Pitch Ofst, and Seq Transpose take effect at each shift;
-          Seq Rand Pitch randomizes Seq Pitch 0-3 (the pattern) alone
+          Seq Rand Pitch and Seq Rand V/P randomize Seq Pitch 0-3 and Seq Velo/Prm 0-3 (the pattern) alone
         - NOTE: The shifts move the pitches of the pattern in the steps of the pitch values (as Panel Pitch Ofst), not by the degrees of the scale:
           a chord of the pattern is not kept (e.g. C, E, G, and C shifted by -30 in Maj are G, A, C, and G)
     - Seq Prm Mode (Parameter Mode) [Vel|Prb|Gat]: what Seq Velo/Prm 0-7 are: Velocity (0-31, the default), Probability (32-95), Gate Time (96-127)
@@ -166,7 +166,7 @@
     - Seq Velo/Prm 0-7 (Velocity/Parameter 0-7): the velocity, the probability, or the gate time, by Seq Prm Mode (Seq Velo 0-7 before)
 - Step Sequencer Operations
     - Seq Rand Pitch (Randomize Pitch 0-7, or 0-3 with Seq Pattern 4x4): Change the value from 0-31 [Rdy] to 96-127 [Exe]
-    - Seq Rand V/P (Randomize Velo/Prm 0-7, Seq Rand Velo before): Change the value from 0-31 [Rdy] to 96-127 [Exe]
+    - Seq Rand V/P (Randomize Velo/Prm 0-7, or 0-3 with Seq Pattern 4x4; Seq Rand Velo before): Change the value from 0-31 [Rdy] to 96-127 [Exe]
 - Control Parameters (see [Performance Controllers](./docs/parameter-guide.md#performance-controllers) in the Parameter Guide)
     - Pitch Bend: the MSB only (64 is the center, and 127 is the max, +8191)
     - Modulation Wheel

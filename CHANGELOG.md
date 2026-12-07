@@ -4,7 +4,7 @@
     - **PRA32-U2/P: Seq Prm Mode [Vel|Prb|Gat] added** (Page B-8, CC #63 of the Panel Channel), and Seq Velo 0-7 are now Seq Velo/Prm 0-7:
       the velocity (Vel, as before), the probability (Prb, 0/64-64/64), or the gate time (Gat, 1/6-6/6) of each step; the velocity is Panel Play Velo with Prb and Gat
         - Prb: a step not played is a rest (the note before off at its start, also with Seq Gate Time 6/6)
-    - PRA32-U2/P: Seq Rand Velo is now Seq Rand V/P
+    - PRA32-U2/P: Seq Rand Velo is now Seq Rand V/P, which randomizes Seq Velo/Prm 0-3 (the pattern) alone with Seq Pattern 4x4, as Seq Rand Pitch
     - PRA32-U2 Editor: the markers of Seq Velo/Prm 0-7 (the 6 of the gate time, and the center)
     - Tested with Arduino-Pico version 6.4.0
 - v3.28.0 (2026-12-07):
