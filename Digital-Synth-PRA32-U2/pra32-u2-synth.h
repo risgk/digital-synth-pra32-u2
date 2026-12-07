@@ -171,6 +171,7 @@ static uint8_t s_program_table_panel_parameters[] = {
   SEQ_CH_OFST    ,
   SEQ_TRANSPOSE  ,
   SEQ_PATTERN    ,
+  SEQ_PRM_MODE   ,
 
 
 };
@@ -226,6 +227,7 @@ const uint8_t   DEFAULT_PANEL_MIDI_TX   = 26 ;  // Clk
 const uint8_t   DEFAULT_SEQ_CH_OFST     = 0  ;  // +0
 const uint8_t   DEFAULT_SEQ_TRANSPOSE   = 64 ;  // 0
 const uint8_t   DEFAULT_SEQ_PATTERN     = 0  ;  // Std
+const uint8_t   DEFAULT_SEQ_PRM_MODE    = 0  ;  // Vel
 
 
 
@@ -670,6 +672,7 @@ public:
       m_program_table_panel[i][SEQ_CH_OFST    ] = DEFAULT_SEQ_CH_OFST    ;
       m_program_table_panel[i][SEQ_TRANSPOSE  ] = DEFAULT_SEQ_TRANSPOSE  ;
       m_program_table_panel[i][SEQ_PATTERN    ] = DEFAULT_SEQ_PATTERN    ;
+      m_program_table_panel[i][SEQ_PRM_MODE   ] = DEFAULT_SEQ_PRM_MODE   ;
 
 
     }

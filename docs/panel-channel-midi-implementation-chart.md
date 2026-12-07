@@ -37,8 +37,9 @@
 |                            60 | x             | o             | Seq Ch Ofst [+0 to +15]               |
 |                            61 | x             | o             | Seq Transpose [- to +]                |
 |                            62 | x             | o             | Seq Pattern [Std|4x4]                 |
+|                            63 | x             | o             | Seq Prm Mode [Vel|Prb|Gat]            |
 |                               |               |               |                                       |
-|                         70-77 | x             | o             | Seq Velo 0-7                          |
+|                         70-77 | x             | o             | Seq Velo/Prm 0-7                      |
 |                               |               |               |                                       |
 |                            85 | x             | o             | Seq Tempo                             |
 |                            86 | x             | o             | Seq Clock Src [Aut|Int|Ext]           |
@@ -60,7 +61,7 @@
 |                           110 | x             | o             | Panel Key [Off|On] $7                 |
 |                           111 | x             | o             | Panel Play [Off|On] $4                |
 |                           112 | x             | o             | Seq Rand Pitch $3                     |
-|                           113 | x             | o             | Seq Rand Velo $3                      |
+|                           113 | x             | o             | Seq Rand V/P $3                       |
 |                           114 | x             | o             | Set Basic Ch $3 $5                    |
 |                           115 | x             | o             | Dump Synth $10                        |
 |                           116 | x             | o             | Dump Panel $10                        |

@@ -50,9 +50,17 @@ static          uint8_t  s_seq_gate_time            = 6;
 static          int32_t  s_seq_last_step            = 7;
 static          uint8_t  s_seq_mode                 = 0;  // Seq Direction: 0: Forward, 1: Reverse, 2: Bounce
 // Seq Pattern [Std|4x4]: 4x4 plays Seq Pitch/Velo 0-3 (the pattern), shifted by Seq Pitch/Velo 4-7 in turn (the shifts,
-// added to the offsets, and to the velocity); Seq Num Steps is the length of each shift
+// added to the offsets, and to Seq Velo/Prm); Seq Num Steps is the length of each shift
 static          boolean  s_seq_pattern_4x4          = false;
 static          uint8_t  s_seq_shift                = 3;  // 0-3: the shift by Seq Pitch/Velo 4-7 (4x4)
+// Seq Prm Mode [Vel|Prb|Gat]: what Seq Velo/Prm 0-7 are, the velocity (Vel), or the probability (Prb, 0/64-64/64, by
+// (the value + 1) >> 1) or the gate time (Gat, 1/6-6/6, as Seq Gate Time) of each step, with the velocity of Panel Play
+// Velo then; read as the choices of 0, 64, and 127 (as the 3 of 6 at 0, 64, and 127 later: Vel, -, -, Prb, -, and Gat)
+static const    uint8_t  SEQ_PRM_MODE_VEL           = 0;
+static const    uint8_t  SEQ_PRM_MODE_PRB           = 1;
+static const    uint8_t  SEQ_PRM_MODE_GAT           = 2;
+static          uint8_t  s_seq_prm_mode             = SEQ_PRM_MODE_VEL;
+static          uint8_t  s_seq_step_gate_time       = 6;  // the gate time of the step (Gat), 1-6 as s_seq_gate_time
 static          int8_t   s_seq_mode_dir             = +1;
 static          uint8_t  s_seq_on_steps             = 127;
 static          uint8_t  s_seq_act_steps            = 127;
@@ -804,17 +812,18 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
 static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_update_seq_pitch)(bool progress_seq_step) {
   uint32_t index = s_seq_step & (s_seq_pattern_4x4 ? 0x03 : 0x07);
   uint8_t new_pitch    = g_synth.current_controller_value(SEQ_PITCH_0      + index);
-  int32_t new_velocity = g_synth.current_controller_value(SEQ_VELO_0       + index);
+  int32_t new_velocity = g_synth.current_controller_value(SEQ_VELO_0       + index);  // Seq Velo/Prm (the velocity in Vel)
   // Seq On Steps by the step 0-7 (Step 0 always On), also with Seq Pattern 4x4 (Step 4-7: the pattern again in a shift)
   uint32_t on_index = s_seq_step & 0x07;
-  if ((on_index != 0) && ((1 << (on_index - 1)) & s_seq_on_steps) == 0) {
+  boolean  step_on  = (on_index == 0) || (((1 << (on_index - 1)) & s_seq_on_steps) != 0);
+  if (!step_on && (s_seq_prm_mode == SEQ_PRM_MODE_VEL)) {
     new_velocity = 0;
   }
 
   int32_t shift_ofst = 0;
   if (s_seq_pattern_4x4) {
-    // The shift of the velocity -63 to +63 (0 and 1: -63), to 1-127; a step of the velocity 0 (or not On) stays silent
-    // (computed whichever, so that the steps take the same time)
+    // The shift of Seq Velo/Prm -63 to +63 (0 and 1: -63), to 1-127; a step of the value 0 (or not On) stays as it is
+    // (silent with Vel, and never with Prb) (computed whichever, so that the steps take the same time)
     shift_ofst = g_synth.current_controller_value(SEQ_PITCH_4 + s_seq_shift) - 64;
     int32_t velo_shift   = maximum(static_cast<int32_t>(g_synth.current_controller_value(SEQ_VELO_4 + s_seq_shift)) - 64, -63);
     int32_t shifted_velo = clamp(new_velocity + velo_shift, 1, 127);
@@ -823,10 +832,26 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
 
   new_pitch = PRA32_U2_ControlPanel_calc_scaled_pitch(s_index_scale, new_pitch, s_panel_pit_ofst, s_seq_pit_ofst, shift_ofst);
 
-  if (new_pitch == 0xFF) {
+  if (new_pitch == 0xFF) {  // Seq Pitch 0 (Off): a rest, whichever Seq Prm Mode
     s_panel_play_note_pitch[NOTE_SEQ] = 0xFF;
     s_panel_play_note_gate[NOTE_SEQ]  = false;
     return;
+  }
+
+  if (s_seq_prm_mode != SEQ_PRM_MODE_VEL) {
+    int32_t prm = new_velocity;
+    new_velocity = step_on ? g_synth.current_controller_value(PANEL_PLAY_VELO) : 0;  // (0: silent, as with Vel)
+    if (s_seq_prm_mode == SEQ_PRM_MODE_GAT) {
+      s_seq_step_gate_time = (((prm * 10) + 128) >> 8) + 1;
+    } else if (step_on && progress_seq_step) {  // Prb: a step that would play, played or not now; if not, a rest
+      // (the note before off, at the start of the step, also after a gate time of 6/6, which lasts to the next step)
+      uint8_t array[8] = {};
+      getRandUint8Rrray(getTargetMIDICh(s_current_synth), array);
+      if ((array[0] & 0x3Fu) >= ((static_cast<uint32_t>(prm) + 1) >> 1)) {
+        s_panel_play_note_gate[NOTE_SEQ] = false;
+        return;
+      }
+    }
   }
 
   new_pitch = PRA32_U2_ControlPanel_calc_transposed_pitch(new_pitch, s_panel_transpose + s_seq_transpose);
@@ -940,16 +965,17 @@ static INLINE void PRA32_U2_ControlPanel_seq_clock() {
 
     PRA32_U2_ControlPanel_update_pitch(true);
   } else {
-    uint32_t seq_gate_time_corrected = static_cast<uint32_t>(s_seq_gate_time) << 0;
+    uint32_t seq_gate_time = (s_seq_prm_mode == SEQ_PRM_MODE_GAT) ? s_seq_step_gate_time : s_seq_gate_time;
+    uint32_t seq_gate_time_corrected = seq_gate_time << 0;
 
     switch (s_seq_step_clock) {
     case 6:
       break;
     case 12:
-      seq_gate_time_corrected = static_cast<uint32_t>(s_seq_gate_time) << 1;
+      seq_gate_time_corrected = seq_gate_time << 1;
       break;
     case 24:
-      seq_gate_time_corrected = static_cast<uint32_t>(s_seq_gate_time) << 2;
+      seq_gate_time_corrected = seq_gate_time << 2;
       break;
     }
 
@@ -1051,7 +1077,7 @@ static          uint8_t  s_dump_channel = 1;
 static          uint8_t  s_dump_index   = 0;
 
 static const uint8_t s_dump_panel_numbers[] = {  // in the order that PRA32-U2 Editor sends them (Send Panel)
-  57, 58, 51, 52, 53, 54, 55, 56, 59, 60, 61, 62, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95,
+  57, 58, 51, 52, 53, 54, 55, 56, 59, 60, 61, 62, 63, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95,
   16, 17, 18, 19, 20, 21, 22, 23, 70, 71, 72, 73, 74, 75, 76, 77,
 };
 
@@ -1823,12 +1849,33 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
     }
     result = true;
     break;
+  case  SEQ_VELO_0     :
+  case  SEQ_VELO_1     :
+  case  SEQ_VELO_2     :
+  case  SEQ_VELO_3     :
   case  SEQ_VELO_4     :
   case  SEQ_VELO_5     :
   case  SEQ_VELO_6     :
   case  SEQ_VELO_7     :
-    if (s_seq_pattern_4x4) {  // the shifts, added to the velocity (-63 to +63; 0 and 1: -63)
+    if (s_seq_pattern_4x4 && (control_target >= SEQ_VELO_4)) {  // the shifts, added to Seq Velo/Prm (-63 to +63; 0 and 1: -63)
       PRA32_U2_ControlPanel_format_decimal(value_display_text, maximum(static_cast<int32_t>(controller_value) - 64, -63), true);
+      result = true;
+    } else if (s_seq_prm_mode == SEQ_PRM_MODE_PRB) {  // the probability in % (rounded down: 100 only at 64/64), as "nn%"
+      uint32_t percent = ((((static_cast<uint32_t>(controller_value) + 1) >> 1) * 100) >> 6);
+      if (percent >= 100) {
+        PRA32_U2_ControlPanel_format_decimal(value_display_text, percent);
+      } else {
+        value_display_text[0] = (percent >= 10) ? static_cast<char>('0' + (percent / 10)) : ' ';
+        value_display_text[1] = static_cast<char>('0' + (percent % 10));
+        value_display_text[2] = '%';
+        value_display_text[3] = '\0';
+      }
+      result = true;
+    } else if (s_seq_prm_mode == SEQ_PRM_MODE_GAT) {  // the gate time, as Seq Gate Time
+      value_display_text[0] = static_cast<char>('1' + (((controller_value * 10) + 128) >> 8));
+      value_display_text[1] = '/';
+      value_display_text[2] = '6';
+      value_display_text[3] = '\0';
       result = true;
     }
     break;
@@ -1836,6 +1883,13 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
     {
       static const char ary[2][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Std","4x4"};
       PRA32_U2_ControlPanel_copy_text(value_display_text, ary[(controller_value >= 64) ? 1 : 0]);
+      result = true;
+    }
+    break;
+  case  SEQ_PRM_MODE   :
+    {
+      static const char ary[3][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Vel","Prb","Gat"};
+      PRA32_U2_ControlPanel_copy_text(value_display_text, ary[((controller_value * 4) + 128) >> 8]);
       result = true;
     }
     break;
@@ -2820,6 +2874,9 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
   } else if (control_number == SEQ_PATTERN    ) {
     s_seq_pattern_4x4 = (g_synth.current_controller_value(SEQ_PATTERN    ) >= 64);  // Std at 0-63, 4x4 at 64-127
     PRA32_U2_ControlPanel_update_play_display();
+  } else if (control_number == SEQ_PRM_MODE   ) {
+    uint8_t controller_value = g_synth.current_controller_value(SEQ_PRM_MODE   );
+    s_seq_prm_mode = ((controller_value * 4) + 128) >> 8;  // Vel at 0-31, Prb at 32-95, Gat at 96-127
   } else if (control_number == SEQ_DIRECTION  ) {
     uint8_t controller_value = g_synth.current_controller_value(SEQ_DIRECTION  );
     uint32_t index = ((controller_value * 4) + 128) >> 8;
@@ -2853,9 +2910,9 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
 // only those that the synth parameters use (the others are left for them), and avoid those that a DAW or a
 // keyboard may send by itself (e.g. Bank Select, RPN/NRPN, Data Entry, Modulation, Breath, Pan, Expression,
 // the pedals, and the Channel Mode Messages), not to change a parameter, nor to write to the flash, by chance:
-// - Parameters (set as by the panel): Seq Pitch 0-7 (#16-23), Seq Velo 0-7 (#70-77), the Panel Parameters
+// - Parameters (set as by the panel): Seq Pitch 0-7 (#16-23), Seq Velo/Prm 0-7 (#70-77), the Panel Parameters
 //   (#51-56: Scale, Transpose, Play Mode, Play Pitch, Play Velo, and Pitch Ofst), and the other Step Sequencer Parameters (#85-90 and #92-94, the number + 37,
-//   Seq Pitch Ofst #95, Panel MIDI Tx #59, Seq Ch Ofst #60, Seq Transpose #61, and Seq Pattern #62); Panel Target Ch (#58, PRA32-U2/M/P: the channel
+//   Seq Pitch Ofst #95, Panel MIDI Tx #59, Seq Ch Ofst #60, Seq Transpose #61, Seq Pattern #62, and Seq Prm Mode #63); Panel Target Ch (#58, PRA32-U2/M/P: the channel
 //   that the panel selects, as the Basic Channel + the value) is only for the Panel Channel
 // - MIDI Basic Ch (#57, 0-15 as 1-16) is only kept, and set by Set Basic Ch (#114, as an operation), so that the channels
 //   (the Panel Channel too) do not move by one Control Change; kept in the flash by Write Panel Prms, as by the panel
@@ -2883,6 +2940,7 @@ static uint8_t PRA32_U2_ControlPanel_panel_ch_target(uint8_t number) {
   case  60: return SEQ_CH_OFST    ;
   case  61: return SEQ_TRANSPOSE  ;
   case  62: return SEQ_PATTERN    ;
+  case  63: return SEQ_PRM_MODE   ;
   case 102: return WR_PANEL_PRMS  ;  // Write and then Read, as the pages of the panel (C and D)
   case 103: return RD_PANEL_PRMS  ;
   case 104: return IN_PANEL_PRMS  ;

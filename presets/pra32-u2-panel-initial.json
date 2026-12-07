@@ -22,6 +22,7 @@
     "SEQ_CH_OFST": 0,
     "SEQ_TRANSPOSE": 64,
     "SEQ_PATTERN": 0,
+    "SEQ_PRM_MODE": 0,
     "SEQ_PITCH_0": 4,
     "SEQ_PITCH_1": 22,
     "SEQ_PITCH_2": 37,
