@@ -1,5 +1,7 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.28.1 (2026-??-??):
+    - Tested with Arduino-Pico version 6.4.0
 - v3.28.0 (2026-12-07):
     - **EG Mod Dst and LFO Mod Dst: Filter Resonance (FR) and Osc 1 Morph (1M) added**, as [P|FR|1M|2P|F|1S]
         - EG Mod Amt and LFO Mod Amt as with 1S: the whole range at the full EG, and half of it each way by the LFO
