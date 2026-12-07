@@ -7,6 +7,7 @@
     - PRA32-U2/P: Seq Rand Velo is now Seq Rand V/P, which randomizes Seq Velo/Prm 0-3 (the pattern) alone with Seq Pattern 4x4, as Seq Rand Pitch
     - PRA32-U2/M/P: Seq Rand Pitch and V/P by the noise of the Main Synth, which always runs (that of a Sub Synth selected stopped
       while the Main Synth was in Poly, and could give the same values)
+    - PRA32-U2 Panel Test (tests/pra32-u2-panel-test.cpp): the Step Sequencer and the values shown, built with GCC (also in the GitHub Actions workflow)
     - PRA32-U2 Editor: the markers of Seq Velo/Prm 0-7 (the 6 of the gate time, and the center)
     - Tested with Arduino-Pico version 6.4.0
 - v3.28.0 (2026-12-07):
