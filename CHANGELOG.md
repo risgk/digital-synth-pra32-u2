@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.28.0 (2026-??-??):
+- v3.28.0 (2026-12-07):
     - **EG Mod Dst and LFO Mod Dst: Filter Resonance (FR) and Osc 1 Morph (1M) added**, as [P|FR|1M|2P|F|1S]
         - EG Mod Amt and LFO Mod Amt as with 1S: the whole range at the full EG, and half of it each way by the LFO
         - FR: up to 122 (Q = 256), or the Filter Resonance if higher, so that it does not start the self-oscillation
