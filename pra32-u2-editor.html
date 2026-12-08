@@ -3193,7 +3193,7 @@ function updateSliderFill(input) {
 // the thumb dragged near a marker (within SLIDER_SNAP_DISTANCE) goes to it, as a datalist of Chrome did, so that
 // the values of the choices are easy to take. Not by the keys (a step a key), nor for the other markers (e.g. the
 // center of [- to +], and Filter Mode and Osc 1 Morph, which change smoothly between them; but Osc 1 Morph with Osc 1 Wave
-// WT, the wave tables, Seq Prm Mode, and Seq Velo/Prm 0-7 with Prb and Gat, to the 6 markers and the center)
+// WT, the wave tables, and Seq Velo/Prm 0-7 with Prb and Gat, to the 6 markers and the center)
 const SLIDER_SNAP_DISTANCE = 4;
 const SLIDER_SNAP_MARKERS = {
   "soft-markers-2": [0, 127],
@@ -3213,12 +3213,11 @@ function sliderSnapMarkers(input) {
       ((((parseInt(localStorage.getItem("keyOSC_1_WAVE     ")) || 0) * 10 + 128) >> 8) == 4)) {
     return SLIDER_SNAP_MARKERS["soft-markers-6"];
   }
-  // Seq Prm Mode (#63) always, and Seq Velo/Prm 0-7 (#70-77) with Prb and Gat (not the shifts of 4-7 with Seq Pattern 4x4)
+  // Seq Velo/Prm 0-7 (#70-77) with Prb and Gat (not the shifts of 4-7 with Seq Pattern 4x4)
   var panelMatch = /^inputPanel(\d+)$/.exec(input.id);
   if (panelMatch) {
     var cc = parseInt(panelMatch[1]);
-    if ((cc == 63) ||
-        ((cc >= 70) && (cc <= 77) && (panelPrmMode() != "Vel") && !((cc >= 74) && panelPattern4x4()))) {
+    if ((cc >= 70) && (cc <= 77) && (panelPrmMode() != "Vel") && !((cc >= 74) && panelPattern4x4())) {
       return SLIDER_SNAP_MARKERS["soft-markers-6-c"];
     }
   }
@@ -4842,7 +4841,7 @@ function panelSigned(v) { return (v > 0 ? "+" : "") + v; }
 function panelHex2(v) { return "x" + v.toString(16).toUpperCase().padStart(2, "0"); }
 
 const PANEL_PLAY_MODES = ["Key", "Key", "K+S", "K+S", "Drn", "Seq"];
-// Seq Prm Mode (#63): what Seq Velo/Prm 0-7 are, as PRA32-U2/P (the 6 choices: 0, 64, and 127)
+// Seq Prm Mode (#63): what Seq Velo/Prm 0-7 are, as PRA32-U2/P (the 6 choices)
 const PANEL_PRM_MODES = ["Vel", "Vel", "Prb", "Prb", "Gat", "Gat"];
 function panelPrmMode() { return PANEL_PRM_MODES[((panelValues[63] || 0) * 10 + 128) >> 8]; }
 // Seq Velo/Prm as PRA32-U2/P shows it: the velocity (Vel), the probability in % (Prb, [0/4|1/4|2/4|3/4|4/4|4/4];
@@ -4879,7 +4878,7 @@ const PANEL_PARAM_GROUPS = [
    ["Seq", "Direction",  "[Fwd|Rvs|Bnc]",             89, 0,   v => ["Fwd", "Rvs", "Bnc"][(v * 4 + 128) >> 8],  "soft-markers-3"],
    ["Seq", "Num Steps",  "",                          88, 32,  v => String(Math.max((v - 2) >> 2, 0) + 1),      ""],
    ["Seq", "Pattern",    "[Std|4x4]",                 62, 0,   v => (v >= 64) ? "4x4" : "Std",                   "soft-markers-2"],
-   ["Seq", "Prm Mode",   "[Vel|-|-|Prb|-|Gat]",       63, 0,   v => PANEL_PRM_MODES[(v * 10 + 128) >> 8],       "soft-markers-6-c"],
+   ["Seq", "Prm Mode",   "[Vel|-|-|Prb|-|Gat]",       63, 0,   v => PANEL_PRM_MODES[(v * 10 + 128) >> 8],       "soft-markers-6"],
    ["Seq", "Pitch Ofst", "[- to +]",                  95, 64,  v => panelSigned(panelClamp(v - 64, -60, 60)),   "soft-marker-c"],
    ["Seq", "Transpose",  "[- to +]",                  61, 64,  v => panelSigned(v - 64),                        "soft-marker-c"],
    ["Seq", "On Steps",   "",                          93, 127, v => panelHex2(v),                               ""],
