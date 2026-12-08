@@ -4851,16 +4851,15 @@ const PANEL_PLAY_MODES = ["Key", "Key", "K+S", "K+S", "Drn", "Seq"];
 // Seq Prm Mode (#63): what Seq Velo/Prm 0-7 are, as PRA32-U2/P (the 6 choices)
 const PANEL_PRM_MODES = ["Vel", "Vel", "Prb", "Prb", "Gat", "Gat"];
 function panelPrmMode() { return PANEL_PRM_MODES[((panelValues[63] || 0) * 10 + 128) >> 8]; }
-// Seq Velo/Prm as PRA32-U2/P shows it: the velocity (Vel), the probability in % (Prb, [0/4|0/4|1/4|2/4|3/4|4/4|4/4];
+// Seq Velo/Prm as PRA32-U2/P shows it: the velocity (Vel), the probability in % (Prb, [0/6|1/6|2/6|3/6|4/6|5/6|6/6], rounded;
 // PRA32-U2/P shows 100% as "100", in 3 letters), or the gate time (Gat, [Off|1/6|2/6|3/6|4/6|5/6|6/6]), read as the 7 choices
-// at 4, 24, ..., and 124 by (the value + 6) / 20 (64 is the half, 2/4 and 3/6)
+// at 4, 24, ..., and 124 by (the value + 6) / 20 (64 is the half, 3/6)
 function panelVeloPrmLevel(v) { return Math.floor((v + 6) / 20); }
-function panelPrbQuarters(v) { return [0, 0, 1, 2, 3, 4, 4][panelVeloPrmLevel(v)]; }
 // The shift of Seq Velo/Prm 4-7 with Seq Pattern 4x4: -63 to +63 with Vel, and -60 to +60 with Prb and Gat (as Seq Pitch 4-7)
 function panelVeloPrmShift(v) { return (panelPrmMode() == "Vel") ? Math.max(v - 64, -63) : panelClamp(v - 64, -60, 60); }
 function panelVeloPrmText(v) {
   switch (panelPrmMode()) {
-  case "Prb": return (panelPrbQuarters(v) * 25) + "%";
+  case "Prb": return Math.round(panelVeloPrmLevel(v) * 100 / 6) + "%";
   case "Gat": { const level = panelVeloPrmLevel(v); return (level == 0) ? "Off" : level + "/6"; }
   }
   return String(v);
@@ -5216,7 +5215,7 @@ const PANEL_NAME_TOOLTIPS = {
 };
 [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
   PANEL_NAME_TOOLTIPS[16 + i] = "The note (Off at 0)" + ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-60 to +60)" : "");
-  PANEL_NAME_TOOLTIPS[70 + i] = "The velocity (Vel; Off at 0), the probability (Prb; never at 0-33), or the gate time (Gat; Off at 0-13), by Seq Prm Mode" +
+  PANEL_NAME_TOOLTIPS[70 + i] = "The velocity (Vel; Off at 0), the probability (Prb; never at 0-13), or the gate time (Gat; Off at 0-13), by Seq Prm Mode" +
                                 ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-63 to +63 with Vel, -60 to +60 with Prb and Gat)" : "");
 });
 const PANEL_CHOICE_NAMES = {
@@ -5246,7 +5245,7 @@ function panelValueTooltip(cc, value, text) {
   }
   if ((cc >= 20 && cc <= 23) && panelPattern4x4()) { return "The shift " + text; }
   if ((cc >= 74 && cc <= 77) && panelPattern4x4()) { return "The shift " + text + " of Velo/Prm"; }
-  if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Prb")) { return "The probability (" + panelPrbQuarters(value) + "/4)"; }
+  if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Prb")) { return "The probability (" + panelVeloPrmLevel(value) + "/6)"; }
   if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Gat")) { return (text == "Off") ? "No note (a rest)" : text + " of a step"; }
   if ((cc >= 16 && cc <= 23) || (cc == 54)) { return (text == "Off") ? "No note" : ""; }
   return "";

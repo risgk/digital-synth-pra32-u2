@@ -2,9 +2,9 @@
 
 - v3.29.0 (2026-??-??):
     - **PRA32-U2/P: Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
-        - Vel: the velocity of each step, as before; Prb: the probability (0/4-4/4); Gat: the gate time (Off, and 1/6-6/6)
+        - Vel: the velocity of each step, as before; Prb: the probability (0/6-6/6); Gat: the gate time (Off, and 1/6-6/6)
         - With Prb and Gat, the velocity is Panel Play Velo, and Seq Velo/Prm 0-7 are read as the 7 choices at 4, 24, ..., and 124
-          (e.g. 64 is 2/4, 50%, and 3/6), shifted by -60 to +60 with Seq Pattern 4x4 (as Seq Pitch); a step not played by the probability,
+          (e.g. 64 is 3/6: 50%, and the half of a step), shifted by -60 to +60 with Seq Pattern 4x4 (as Seq Pitch); a step not played by the probability,
           and one of Off, is a rest
     - PRA32-U2/P: Seq Pattern 4x4: Seq Velo/Prm 4-7 shift 0 too, to 0-127 (1-127 before), so that a step can be played by a shift alone
       (e.g. Vel 0 shifted by +40: the velocity 40); the steps not On by Seq On Steps stay silent

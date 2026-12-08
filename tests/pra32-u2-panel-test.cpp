@@ -235,11 +235,10 @@ static void test_gat() {
   check(off_ok, "Gat: Off (0 and 13), rests, the note before off at the start (" + std::to_string(notes.size()) + " notes)");
 }
 
-// The probability by Seq Velo/Prm: the notes of many steps, against the expected (Prb: [0/4|0/4|1/4|2/4|3/4|4/4|4/4], the 7
+// The probability by Seq Velo/Prm: the notes of many steps, against the expected (Prb: [0/6|1/6|2/6|3/6|4/6|5/6|6/6], the 7
 // choices at 4, 24, ..., and 124, by (the value + 6) / 20)
 static double prb_expected(uint8_t value) {
-  static const int quarters[7] = { 0, 0, 1, 2, 3, 4, 4 };
-  return quarters[(value + 6) / 20] / 4.0;
+  return ((value + 6) / 20) / 6.0;
 }
 
 static void test_prb_rate(uint8_t value, double expected, const char* mode = "Prb") {
@@ -273,7 +272,7 @@ static void test_prb() {
   // Seq Gate Time 6/6: a step not played is a rest (the note before off at its start), and the notes played next to each
   // other legato
   panel_cc(87, 127);  // 6/6
-  set_all_velo_prm(64);  // 2/4
+  set_all_velo_prm(64);  // 3/6
   seq_restart();
   run_steps(512);
   std::vector<PlayedNote> notes = played_notes();
@@ -396,11 +395,11 @@ static void test_4x4() {
   // Prb: 0 (never) shifted too, as the others (to 0-127: a shift below 0 is never)
   panel_cc(63, 64);   // Prb
   panel_cc(87, 51);
-  panel_cc(70, 0);    // never (as 4), but 44 (1/4) with the shift +40
-  panel_cc(71, 64);   // 2/4, 104 (4/4) with the shift +40, and 4 (never) with the shift -60
-  panel_cc(72, 127);  // always (as 124, with the shift +40)
+  panel_cc(70, 0);    // never (as 4), but 64 (3/6) with the shift +60
+  panel_cc(71, 64);   // 3/6, 124 (6/6) with the shift +60, and 4 (never) with the shift -60
+  panel_cc(72, 127);  // always (as 124, with the shift +60)
   panel_cc(73, 127);
-  static const uint8_t prb_shifts[4] = { 104, 0, 104, 0 };  // +40, -60, +40, -60
+  static const uint8_t prb_shifts[4] = { 127, 0, 127, 0 };  // +60, -60, +60, -60
   for (int i = 0; i < 4; ++i) {
     panel_cc(74 + i, prb_shifts[i]);
   }
@@ -415,11 +414,11 @@ static void test_4x4() {
     if (step == 1) { ++step_1_played; }
     if ((step == 2) && ((shift & 1) == 0)) { ++step_2_played; }
   }
-  // 4 + 40 = 44: 1/4, about a quarter of the 64 times with +40 (never with -60)
-  check((step_0_played > 4) && (step_0_played < 28), "4x4 Prb: 0 shifted by +40, about 1/4 (" + std::to_string(step_0_played) + " of 64)");
-  // 64 - 60: 4 (never); 64 + 40 = 104: 4/4
-  check(step_1_played == 64, "4x4 Prb: 64 shifted by -60, never; by +40, always (" + std::to_string(step_1_played) + " of 64)");
-  check(step_2_played == 64, "4x4 Prb: 127 shifted by +40, always (" + std::to_string(step_2_played) + " of 64)");
+  // 4 + 60 = 64: 3/6, about half of the 64 times with +60 (never with -60)
+  check((step_0_played > 16) && (step_0_played < 48), "4x4 Prb: 0 shifted by +60, about half (" + std::to_string(step_0_played) + " of 64)");
+  // 64 - 60: 4 (never); 64 + 60 = 124: 6/6
+  check(step_1_played == 64, "4x4 Prb: 64 shifted by -60, never; by +60, always (" + std::to_string(step_1_played) + " of 64)");
+  check(step_2_played == 64, "4x4 Prb: 127 shifted by +60, always (" + std::to_string(step_2_played) + " of 64)");
   bool step_1_never = true;
   for (const PlayedNote& n : notes) {
     if ((((n.on_clock / 6) % 4) == 1) && (((n.on_clock / 24) % 4) & 1)) { step_1_never = false; }
@@ -495,9 +494,9 @@ static void test_display() {
     }
   }
   check(prb_ok, "Display: Prb, in %");
-  check(display_text(SEQ_VELO_0, 33) == " 0%" && display_text(SEQ_VELO_0, 34) == "25%" && display_text(SEQ_VELO_0, 64) == "50%" &&
-        display_text(SEQ_VELO_0, 93) == "75%" && display_text(SEQ_VELO_0, 94) == "100" && display_text(SEQ_VELO_0, 127) == "100",
-        "Display: Prb, e.g. 64 as 50% (2/4)");
+  check(display_text(SEQ_VELO_0, 13) == " 0%" && display_text(SEQ_VELO_0, 14) == "17%" && display_text(SEQ_VELO_0, 34) == "33%" &&
+        display_text(SEQ_VELO_0, 64) == "50%" && display_text(SEQ_VELO_0, 74) == "67%" && display_text(SEQ_VELO_0, 94) == "83%" &&
+        display_text(SEQ_VELO_0, 113) == "83%" && display_text(SEQ_VELO_0, 114) == "100", "Display: Prb, e.g. 64 as 50% (3/6)");
 
   panel_cc(63, 127);
   bool gat_ok = true;
