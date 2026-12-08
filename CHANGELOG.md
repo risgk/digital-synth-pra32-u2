@@ -1,10 +1,9 @@
 ## Digital Synth PRA32-U2 Changelog
 
 - v3.29.0 (2026-??-??):
-    - **PRA32-U2/P: Seq Prm Mode [Vel|-|-|Prb|P+G|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
-        - Vel: the velocity of each step, as before; Prb: the probability (0/16-16/16); P+G: the probability (0/8-8/8) or the gate time
-          (1/6-6/6, if longer than Seq Gate Time); Gat: the gate time (1/6-6/6)
-        - With Prb, P+G, and Gat, the velocity is Panel Play Velo; a step not played by the probability is a rest
+    - **PRA32-U2/P: Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
+        - Vel: the velocity of each step, as before; Prb: the probability (0/4-4/4); Gat: the gate time (1/6-6/6)
+        - With Prb and Gat, the velocity is Panel Play Velo; a step not played by the probability is a rest
     - PRA32-U2/P: Seq Pattern 4x4: Seq Velo/Prm 4-7 shift 0 too, to 0-127 (1-127 before), so that a step can be played by a shift alone
       (e.g. Vel 0 shifted by +40: the velocity 40); the steps not On by Seq On Steps stay silent
         - **Not compatible**: a step of Seq Velo 0 is played with a shift up, and one shifted to 0 or below is silent; Seq Pitch 0 for the rests

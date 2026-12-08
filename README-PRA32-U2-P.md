@@ -92,7 +92,7 @@
 
 - Panel Parameters
     - Panel Play Mode [Key|-|-|K+S|Drn|Seq]: Key Mode, Key + Seq Mode, Drone Mode, Step Sequencer Mode
-        - "-": reserved, as the choice next to it for now (Key at 13-38, and K+S at 39-63; the same with Seq Prm Mode)
+        - "-": reserved, as the choice next to it for now (Key at 13-38, and K+S at 39-63)
         - Drn: Key Mode with the note always on (from when selected), at Panel Play Pitch; Panel Play Pitch Off (0) stops it,
           and the Play Key (and Panel Key and Panel Play) retriggers it (e.g. after Panic)
         - K+S: the Step Sequencer (started and stopped by Next Key + Play Key, Panel Play, or MIDI Start/Stop), and the Play Key that plays
@@ -149,21 +149,17 @@
           Seq Rand Pitch and Seq Rand V/P randomize Seq Pitch 0-3 and Seq Velo/Prm 0-3 (the pattern) alone
         - NOTE: The shifts move the pitches of the pattern in the steps of the pitch values (as Panel Pitch Ofst), not by the degrees of the scale:
           a chord of the pattern is not kept (e.g. C, E, G, and C shifted by -30 in Maj are G, A, C, and G)
-    - Seq Prm Mode (Parameter Mode) [Vel|-|-|Prb|P+G|Gat]: what Seq Velo/Prm 0-7 are: Velocity (0-38, the default), Probability (39-89),
-      Probability + Gate Time (90-115), Gate Time (116-127)
+    - Seq Prm Mode (Parameter Mode) [Vel|-|-|Prb|-|Gat]: what Seq Velo/Prm 0-7 are: Velocity (0-38, the default), Probability (39-89),
+      Gate Time (90-127)
+        - "-": reserved, as the choice next to it for now (Vel at 13-38, Prb at 39-63, and Gat at 90-115)
         - Vel: the velocity of each step (0 is silent), as before
-        - Prb: the probability of each step, 0/16 to 16/16 ((the value + 4) / 8, rounded down: 0-3 is never, 60-67 is 8/16, and 124-127 is always),
-          shown in % (rounded, and 100% only at 16/16; "100" on the display); the velocity is Panel Play Velo
+        - Prb: the probability of each step [0/4|1/4|2/4|3/4|4/4|4/4] (0-12 is never, 13-38 is 1/4, 39-63 is 2/4, 64-89 is 3/4, and 90-127 is always),
+          shown in % ("100" on the display for 100%); the velocity is Panel Play Velo
             - A step that is not played is a rest (the note before off at its start, also with Seq Gate Time 6/6);
               the rests (Seq Pitch 0, and the steps not On by Seq On Steps) are not by the probability
-        - P+G: the probability or the gate time of each step, by (the value + 4) / 8 (rounded down) as Prb; the velocity is Panel Play Velo
-            - 0-67: the probability, 0/8 to 8/8 (0-3 is never, 28-35 is 4/8, and 60-67 is always), with Seq Gate Time; shown in % (rounded)
-            - 68-83: always, with Seq Gate Time ("100")
-            - 84-127: always, with the gate time [1/6|2/6|3/6|4/6|5/6|6/6] (84-91, ..., 124-127) if it is longer than Seq Gate Time
-              (e.g. with Seq Gate Time 3/6: 4/6 for a step of 4/6, and 3/6 for 1/6-3/6), so that Seq Gate Time still works on the steps
         - Gat: the gate time of each step [1/6|2/6|3/6|4/6|5/6|6/6], as Seq Gate Time (which is not used then); the velocity is Panel Play Velo
-        - When it is changed, Seq Velo/Prm 0-7 keep their values (e.g. Vel 100 is 13/16, 81%, with Prb)
-        - NOTE: More modes may be added (in the 6 choices: Vel, Vel, Prb, Prb, P+G, and Gat)
+        - When it is changed, Seq Velo/Prm 0-7 keep their values (e.g. Vel 64 is 3/4, 75%, with Prb)
+        - NOTE: More modes may be added (in the 6 choices: Vel, Vel, Prb, Prb, Gat, and Gat)
     - Seq Pitch Ofst (Offset) [- to +]: Offset Seq Pitch 0-7 (min -60 to max +60), added to Panel Pitch Ofst
     - Seq Transpose [- to +]: Transpose Seq Pitch 0-7, added to Panel Transpose (e.g. -12 for the Step Sequencer an octave lower than the Play Key)
     - Seq On Steps: bit 0 is Step 1 On, ..., bit 6 is Step 7 On (Step 0 is always On)

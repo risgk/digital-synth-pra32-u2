@@ -216,7 +216,12 @@ static void test_gat() {
   }
 }
 
-// The probability by Seq Velo/Prm: the notes of many steps, against the expected (Prb: (the value + 4) / 8 of 16)
+// The probability by Seq Velo/Prm: the notes of many steps, against the expected (Prb: [0/4|1/4|2/4|3/4|4/4|4/4])
+static double prb_expected(uint8_t value) {
+  static const int quarters[6] = { 0, 1, 2, 3, 4, 4 };
+  return quarters[(value * 10 + 128) >> 8] / 4.0;
+}
+
 static void test_prb_rate(uint8_t value, double expected, const char* mode = "Prb") {
   set_all_velo_prm(value);
   seq_restart();
@@ -241,14 +246,14 @@ static void test_prb_rate(uint8_t value, double expected, const char* mode = "Pr
 static void test_prb() {
   panel_cc(63, 64);   // Seq Prm Mode: Prb
   panel_cc(87, 51);   // Seq Gate Time: 3/6
-  for (uint8_t value : { 0, 3, 4, 32, 64, 100, 123, 124, 127 }) {
-    test_prb_rate(value, ((value + 4) >> 3) / 16.0);
+  for (uint8_t value : { 0, 12, 13, 38, 39, 63, 64, 89, 90, 115, 116, 127 }) {
+    test_prb_rate(value, prb_expected(value));
   }
 
   // Seq Gate Time 6/6: a step not played is a rest (the note before off at its start), and the notes played next to each
   // other legato
   panel_cc(87, 127);  // 6/6
-  set_all_velo_prm(64);  // 8/16
+  set_all_velo_prm(51);  // 2/4
   seq_restart();
   run_steps(512);
   std::vector<PlayedNote> notes = played_notes();
@@ -353,8 +358,8 @@ static void test_4x4() {
   // Prb: 0 (never) shifted too, as the others (to 0-127: a shift below 0 is never)
   panel_cc(63, 64);   // Prb
   panel_cc(87, 51);
-  panel_cc(70, 0);    // never, but 63 (8/16) with the shift +63
-  panel_cc(71, 4);    // 1/16, but 0 (never) with the shift -63
+  panel_cc(70, 0);    // never, but 63 (2/4) with the shift +63
+  panel_cc(71, 4);    // never, 67 (3/4) with the shift +63, and 0 (never) with the shift -63
   panel_cc(72, 127);  // always
   panel_cc(73, 127);
   static const uint8_t prb_shifts[4] = { 127, 0, 127, 0 };  // +63, -63, +63, -63
@@ -372,10 +377,10 @@ static void test_4x4() {
     if (step == 1) { ++step_1_played; }
     if ((step == 2) && ((shift & 1) == 0)) { ++step_2_played; }
   }
-  // 0 + 63 = 63: 8/16, about half of the 64 times with +63 (never with -63)
+  // 0 + 63 = 63: 2/4, about half of the 64 times with +63 (never with -63)
   check((step_0_played > 16) && (step_0_played < 48), "4x4 Prb: 0 shifted by +63, about half (" + std::to_string(step_0_played) + " of 64)");
-  // 4 - 63: 0 (never); 4 + 63 = 67: 8/16
-  check((step_1_played > 16) && (step_1_played < 50), "4x4 Prb: 4 shifted by -63, never; by +63, about half (" + std::to_string(step_1_played) + " of 64)");
+  // 4 - 63: 0 (never); 4 + 63 = 67: 3/4
+  check((step_1_played > 36) && (step_1_played < 60), "4x4 Prb: 4 shifted by -63, never; by +63, about 3/4 (" + std::to_string(step_1_played) + " of 64)");
   check(step_2_played == 64, "4x4 Prb: 127 shifted by +63, always (" + std::to_string(step_2_played) + " of 64)");
   bool step_1_never = true;
   for (const PlayedNote& n : notes) {
@@ -421,50 +426,11 @@ static void test_rand() {
   panel_cc(62, 0);
 }
 
-// P+G: the probability (0/8-8/8 at 0-67) with Seq Gate Time, or the gate time (1/6-6/6 at 84-127) if longer than it
-static void test_p_g() {
-  panel_cc(63, 102);  // Seq Prm Mode: P+G
-  panel_cc(87, 51);   // Seq Gate Time: 3/6
-  // 8/8 (60-67, 64) and 68-83 with Seq Gate Time, 1/6-3/6 (84, 92, 100) not longer, 4/6, 5/6, and 6/6 (legato)
-  static const uint8_t values[8] = { 60, 64, 84, 92, 108, 116, 124, 83 };
-  static const int     gates[8]  = { 3, 3, 3, 3, 4, 5, 6, 3 };
-  for (int i = 0; i < 8; ++i) {
-    panel_cc(70 + i, values[i]);
-  }
-  seq_restart();
-  run_steps(8);
-  std::vector<PlayedNote> notes = played_notes();
-  check(notes.size() == 8, "P+G: 8 notes (" + std::to_string(notes.size()) + ")");
-  for (size_t i = 0; (i < notes.size()) && (i < 8); ++i) {
-    check((notes[i].on_clock == static_cast<int>(i) * 6) && (notes[i].off_clock == static_cast<int>(i) * 6 + gates[i]),
-          "P+G: the step " + std::to_string(i) + " " + std::to_string(gates[i]) + "/6 with Seq Gate Time 3/6 (" +
-          std::to_string(notes[i].off_clock - notes[i].on_clock) + ")");
-    check(notes[i].velocity == 100, "P+G: the step " + std::to_string(i) + " the velocity of Panel Play Velo");
-  }
-
-  // Seq Gate Time 5/6: 4/6 (108) not longer, 5/6 as it is, and 6/6 longer
-  panel_cc(87, 102);  // 5/6
-  seq_restart();
-  run_steps(8);
-  notes = played_notes();
-  static const int gates_5[8] = { 5, 5, 5, 5, 5, 5, 6, 5 };
-  bool gates_5_ok = (notes.size() == 8);
-  for (size_t i = 0; gates_5_ok && (i < 8); ++i) {
-    gates_5_ok = (notes[i].off_clock - notes[i].on_clock == gates_5[i]);
-  }
-  check(gates_5_ok, "P+G: with Seq Gate Time 5/6, 5/6 but 6/6 (124)");
-
-  panel_cc(87, 51);
-  for (uint8_t value : { 0, 3, 4, 28, 59, 60 }) {
-    test_prb_rate(value, ((value + 4) >> 3) / 8.0, "P+G");
-  }
-}
-
 // The values shown on the panel
 static void test_display() {
   check(display_text(SEQ_PRM_MODE, 0) == "Vel" && display_text(SEQ_PRM_MODE, 38) == "Vel" &&
         display_text(SEQ_PRM_MODE, 39) == "Prb" && display_text(SEQ_PRM_MODE, 64) == "Prb" && display_text(SEQ_PRM_MODE, 89) == "Prb" &&
-        display_text(SEQ_PRM_MODE, 90) == "P+G" && display_text(SEQ_PRM_MODE, 102) == "P+G" && display_text(SEQ_PRM_MODE, 115) == "P+G" &&
+        display_text(SEQ_PRM_MODE, 90) == "Gat" && display_text(SEQ_PRM_MODE, 102) == "Gat" && display_text(SEQ_PRM_MODE, 115) == "Gat" &&
         display_text(SEQ_PRM_MODE, 116) == "Gat" && display_text(SEQ_PRM_MODE, 127) == "Gat", "Display: Seq Prm Mode");
 
   panel_cc(63, 0);
@@ -477,7 +443,7 @@ static void test_display() {
   panel_cc(63, 64);
   bool prb_ok = true;
   for (int v = 0; v < 128; ++v) {
-    int percent = (((v + 4) >> 3) * 100 + 8) / 16;  // rounded
+    int percent = static_cast<int>(prb_expected(static_cast<uint8_t>(v)) * 100);
     char expected[8];
     if (percent >= 100) {
       std::snprintf(expected, sizeof(expected), "100");
@@ -491,31 +457,9 @@ static void test_display() {
     }
   }
   check(prb_ok, "Display: Prb, in %");
-  check(display_text(SEQ_VELO_0, 100) == "81%" && display_text(SEQ_VELO_0, 12) == "13%" && display_text(SEQ_VELO_0, 123) == "94%" &&
-        display_text(SEQ_VELO_0, 124) == "100" && display_text(SEQ_VELO_0, 3) == " 0%" && display_text(SEQ_VELO_0, 4) == " 6%",
-        "Display: Prb, e.g. 100 as 81% (13/16)");
-
-  panel_cc(63, 102);
-  bool p_g_ok = true;
-  for (int v = 0; v < 128; ++v) {
-    int  level = (v + 4) >> 3;
-    char expected[8];
-    if (level >= 11) {
-      std::snprintf(expected, sizeof(expected), "%d/6", level - 10);
-    } else if (level >= 8) {
-      std::snprintf(expected, sizeof(expected), "100");
-    } else {
-      std::snprintf(expected, sizeof(expected), "%2d%%", (level * 100 + 4) / 8);  // rounded
-    }
-    std::string text = display_text(SEQ_VELO_0 + (v & 7), static_cast<uint8_t>(v));
-    if (text != expected) {
-      p_g_ok = false;
-      std::printf("  P+G %d: \"%s\" (\"%s\" expected)\n", v, text.c_str(), expected);
-    }
-  }
-  check(p_g_ok, "Display: P+G");
-  check(display_text(SEQ_VELO_0, 4) == "13%" && display_text(SEQ_VELO_0, 20) == "38%" && display_text(SEQ_VELO_0, 83) == "100" &&
-        display_text(SEQ_VELO_0, 84) == "1/6" && display_text(SEQ_VELO_0, 124) == "6/6", "Display: P+G, e.g. 4 as 13% (1/8), and 84 as 1/6");
+  check(display_text(SEQ_VELO_0, 12) == " 0%" && display_text(SEQ_VELO_0, 13) == "25%" && display_text(SEQ_VELO_0, 51) == "50%" &&
+        display_text(SEQ_VELO_0, 64) == "75%" && display_text(SEQ_VELO_0, 89) == "75%" && display_text(SEQ_VELO_0, 90) == "100" &&
+        display_text(SEQ_VELO_0, 127) == "100", "Display: Prb, e.g. 64 as 75% (3/4)");
 
   panel_cc(63, 127);
   bool gat_ok = true;
@@ -548,7 +492,6 @@ int main() {
   std::printf("Vel\n");     test_vel();
   std::printf("Gat\n");     test_gat();
   std::printf("Prb\n");     test_prb();
-  std::printf("P+G\n");     test_p_g();
   std::printf("4x4\n");     test_4x4();
   std::printf("Rand\n");    test_rand();
   std::printf("Display\n"); test_display();
