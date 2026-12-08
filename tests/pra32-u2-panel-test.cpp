@@ -216,24 +216,23 @@ static void test_gat() {
   }
 }
 
-// The probability by Seq Velo/Prm: the notes of many steps, against (the value + 1) / 2 of 64
-static void test_prb_rate(uint8_t value) {
+// The probability by Seq Velo/Prm: the notes of many steps, against the expected (Prb: (the value + 4) / 8 of 16)
+static void test_prb_rate(uint8_t value, double expected, const char* mode = "Prb") {
   set_all_velo_prm(value);
   seq_restart();
   const int steps = 4096;
   run_steps(steps);
   std::vector<PlayedNote> notes = played_notes();
-  double expected = ((value + 4) >> 3) / 16.0;
   double rate     = static_cast<double>(notes.size()) / steps;
   // About 4 sigma of the binomial distribution (and 0 or all at 0 and 127)
   double tolerance = 4.0 * std::sqrt(expected * (1.0 - expected) / steps);
   char buff[160];
-  std::snprintf(buff, sizeof(buff), "Prb: Seq Velo/Prm %3d: %.4f of the steps played (%.4f expected)", value, rate, expected);
+  std::snprintf(buff, sizeof(buff), "%s: Seq Velo/Prm %3d: %.4f of the steps played (%.4f expected)", mode, value, rate, expected);
   std::printf("  %s\n", buff);
   check(std::fabs(rate - expected) <= tolerance, buff);
   for (const PlayedNote& n : notes) {
     if (n.velocity != 100) {
-      check(false, "Prb: the velocity of Panel Play Velo");
+      check(false, std::string(mode) + ": the velocity of Panel Play Velo");
       break;
     }
   }
@@ -243,7 +242,7 @@ static void test_prb() {
   panel_cc(63, 64);   // Seq Prm Mode: Prb
   panel_cc(87, 51);   // Seq Gate Time: 3/6
   for (uint8_t value : { 0, 3, 4, 32, 64, 100, 123, 124, 127 }) {
-    test_prb_rate(value);
+    test_prb_rate(value, ((value + 4) >> 3) / 16.0);
   }
 
   // Seq Gate Time 6/6: a step not played is a rest (the note before off at its start), and the notes played next to each
@@ -422,11 +421,51 @@ static void test_rand() {
   panel_cc(62, 0);
 }
 
+// P+G: the probability (0/8-8/8 at 0-67) with Seq Gate Time, or the gate time (1/6-6/6 at 84-127) if longer than it
+static void test_p_g() {
+  panel_cc(63, 102);  // Seq Prm Mode: P+G
+  panel_cc(87, 51);   // Seq Gate Time: 3/6
+  // 8/8 (60-67, 64) and 68-83 with Seq Gate Time, 1/6-3/6 (84, 92, 100) not longer, 4/6, 5/6, and 6/6 (legato)
+  static const uint8_t values[8] = { 60, 64, 84, 92, 108, 116, 124, 83 };
+  static const int     gates[8]  = { 3, 3, 3, 3, 4, 5, 6, 3 };
+  for (int i = 0; i < 8; ++i) {
+    panel_cc(70 + i, values[i]);
+  }
+  seq_restart();
+  run_steps(8);
+  std::vector<PlayedNote> notes = played_notes();
+  check(notes.size() == 8, "P+G: 8 notes (" + std::to_string(notes.size()) + ")");
+  for (size_t i = 0; (i < notes.size()) && (i < 8); ++i) {
+    check((notes[i].on_clock == static_cast<int>(i) * 6) && (notes[i].off_clock == static_cast<int>(i) * 6 + gates[i]),
+          "P+G: the step " + std::to_string(i) + " " + std::to_string(gates[i]) + "/6 with Seq Gate Time 3/6 (" +
+          std::to_string(notes[i].off_clock - notes[i].on_clock) + ")");
+    check(notes[i].velocity == 100, "P+G: the step " + std::to_string(i) + " the velocity of Panel Play Velo");
+  }
+
+  // Seq Gate Time 5/6: 4/6 (108) not longer, 5/6 as it is, and 6/6 longer
+  panel_cc(87, 102);  // 5/6
+  seq_restart();
+  run_steps(8);
+  notes = played_notes();
+  static const int gates_5[8] = { 5, 5, 5, 5, 5, 5, 6, 5 };
+  bool gates_5_ok = (notes.size() == 8);
+  for (size_t i = 0; gates_5_ok && (i < 8); ++i) {
+    gates_5_ok = (notes[i].off_clock - notes[i].on_clock == gates_5[i]);
+  }
+  check(gates_5_ok, "P+G: with Seq Gate Time 5/6, 5/6 but 6/6 (124)");
+
+  panel_cc(87, 51);
+  for (uint8_t value : { 0, 3, 4, 28, 59, 60 }) {
+    test_prb_rate(value, ((value + 4) >> 3) / 8.0, "P+G");
+  }
+}
+
 // The values shown on the panel
 static void test_display() {
-  check(display_text(SEQ_PRM_MODE, 0) == "Vel" && display_text(SEQ_PRM_MODE, 31) == "Vel" &&
-        display_text(SEQ_PRM_MODE, 32) == "Prb" && display_text(SEQ_PRM_MODE, 64) == "Prb" && display_text(SEQ_PRM_MODE, 95) == "Prb" &&
-        display_text(SEQ_PRM_MODE, 96) == "Gat" && display_text(SEQ_PRM_MODE, 127) == "Gat", "Display: Seq Prm Mode");
+  check(display_text(SEQ_PRM_MODE, 0) == "Vel" && display_text(SEQ_PRM_MODE, 38) == "Vel" &&
+        display_text(SEQ_PRM_MODE, 39) == "Prb" && display_text(SEQ_PRM_MODE, 64) == "Prb" && display_text(SEQ_PRM_MODE, 89) == "Prb" &&
+        display_text(SEQ_PRM_MODE, 90) == "P+G" && display_text(SEQ_PRM_MODE, 102) == "P+G" && display_text(SEQ_PRM_MODE, 115) == "P+G" &&
+        display_text(SEQ_PRM_MODE, 116) == "Gat" && display_text(SEQ_PRM_MODE, 127) == "Gat", "Display: Seq Prm Mode");
 
   panel_cc(63, 0);
   bool vel_ok = true;
@@ -455,6 +494,28 @@ static void test_display() {
   check(display_text(SEQ_VELO_0, 100) == "81%" && display_text(SEQ_VELO_0, 12) == "13%" && display_text(SEQ_VELO_0, 123) == "94%" &&
         display_text(SEQ_VELO_0, 124) == "100" && display_text(SEQ_VELO_0, 3) == " 0%" && display_text(SEQ_VELO_0, 4) == " 6%",
         "Display: Prb, e.g. 100 as 81% (13/16)");
+
+  panel_cc(63, 102);
+  bool p_g_ok = true;
+  for (int v = 0; v < 128; ++v) {
+    int  level = (v + 4) >> 3;
+    char expected[8];
+    if (level >= 11) {
+      std::snprintf(expected, sizeof(expected), "%d/6", level - 10);
+    } else if (level >= 8) {
+      std::snprintf(expected, sizeof(expected), "100");
+    } else {
+      std::snprintf(expected, sizeof(expected), "%2d%%", (level * 100 + 4) / 8);  // rounded
+    }
+    std::string text = display_text(SEQ_VELO_0 + (v & 7), static_cast<uint8_t>(v));
+    if (text != expected) {
+      p_g_ok = false;
+      std::printf("  P+G %d: \"%s\" (\"%s\" expected)\n", v, text.c_str(), expected);
+    }
+  }
+  check(p_g_ok, "Display: P+G");
+  check(display_text(SEQ_VELO_0, 4) == "13%" && display_text(SEQ_VELO_0, 20) == "38%" && display_text(SEQ_VELO_0, 83) == "100" &&
+        display_text(SEQ_VELO_0, 84) == "1/6" && display_text(SEQ_VELO_0, 124) == "6/6", "Display: P+G, e.g. 4 as 13% (1/8), and 84 as 1/6");
 
   panel_cc(63, 127);
   bool gat_ok = true;
@@ -487,6 +548,7 @@ int main() {
   std::printf("Vel\n");     test_vel();
   std::printf("Gat\n");     test_gat();
   std::printf("Prb\n");     test_prb();
+  std::printf("P+G\n");     test_p_g();
   std::printf("4x4\n");     test_4x4();
   std::printf("Rand\n");    test_rand();
   std::printf("Display\n"); test_display();

@@ -37,7 +37,7 @@
 |                            60 | x             | o             | Seq Ch Ofst [+0 to +15]               |
 |                            61 | x             | o             | Seq Transpose [- to +]                |
 |                            62 | x             | o             | Seq Pattern [Std|4x4]                 |
-|                            63 | x             | o             | Seq Prm Mode [Vel|Prb|Gat]            |
+|                            63 | x             | o             | Seq Prm Mode [Vel|Prb|P+G|Gat]        |
 |                               |               |               |                                       |
 |                         70-77 | x             | o             | Seq Velo/Prm 0-7                      |
 |                               |               |               |                                       |
