@@ -153,12 +153,15 @@
       Gate Time (90-127)
         - "-": reserved, as the choice next to it for now (Vel at 13-38, Prb at 39-63, and Gat at 90-115)
         - Vel: the velocity of each step (0 is silent), as before
-        - Prb: the probability of each step [0/4|1/4|2/4|3/4|4/4|4/4] (0-12 is never, 13-38 is 1/4, 39-63 is 2/4, 64-89 is 3/4, and 90-127 is always),
-          shown in % ("100" on the display for 100%); the velocity is Panel Play Velo
+        - Prb and Gat: Seq Velo/Prm 0-7 are read as the 9 choices, by (the value + 8) / 16 (rounded down: 0-7, 8-23, ..., 104-119, and 120-127);
+          the velocity is Panel Play Velo
+        - Prb: the probability of each step [0/8|1/8|2/8|3/8|4/8|5/8|6/8|7/8|8/8] (0-7 is never, 56-71 is 4/8, and 120-127 is always),
+          shown in % (rounded: e.g. 13% for 1/8; "100" on the display for 100%)
             - A step that is not played is a rest (the note before off at its start, also with Seq Gate Time 6/6);
               the rests (Seq Pitch 0, and the steps not On by Seq On Steps) are not by the probability
-        - Gat: the gate time of each step [1/6|2/6|3/6|4/6|5/6|6/6], as Seq Gate Time (which is not used then); the velocity is Panel Play Velo
-        - When it is changed, Seq Velo/Prm 0-7 keep their values (e.g. Vel 64 is 3/4, 75%, with Prb)
+        - Gat: the gate time of each step [Off|Off|1/6|2/6|3/6|4/6|5/6|6/6|6/6] (0-23 is Off, a rest as a step not played with Prb;
+          56-71 is 3/6, as Seq Gate Time by default; 104-127 is 6/6), instead of Seq Gate Time (which is not used then)
+        - When it is changed, Seq Velo/Prm 0-7 keep their values (e.g. Vel 64 is 4/8, 50%, with Prb, and 3/6 with Gat)
         - NOTE: More modes may be added (in the 6 choices: Vel, Vel, Prb, Prb, Gat, and Gat)
     - Seq Pitch Ofst (Offset) [- to +]: Offset Seq Pitch 0-7 (min -60 to max +60), added to Panel Pitch Ofst
     - Seq Transpose [- to +]: Transpose Seq Pitch 0-7, added to Panel Transpose (e.g. -12 for the Step Sequencer an octave lower than the Play Key)

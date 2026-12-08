@@ -2,13 +2,14 @@
 
 - v3.29.0 (2026-??-??):
     - **PRA32-U2/P: Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
-        - Vel: the velocity of each step, as before; Prb: the probability (0/4-4/4); Gat: the gate time (1/6-6/6)
-        - With Prb and Gat, the velocity is Panel Play Velo; a step not played by the probability is a rest
+        - Vel: the velocity of each step, as before; Prb: the probability (0/8-8/8); Gat: the gate time (Off, and 1/6-6/6)
+        - With Prb and Gat, the velocity is Panel Play Velo, and Seq Velo/Prm 0-7 are read as the 9 choices (e.g. 64 is 4/8, 50%, and 3/6);
+          a step not played by the probability, and one of Off, is a rest
     - PRA32-U2/P: Seq Pattern 4x4: Seq Velo/Prm 4-7 shift 0 too, to 0-127 (1-127 before), so that a step can be played by a shift alone
       (e.g. Vel 0 shifted by +40: the velocity 40); the steps not On by Seq On Steps stay silent
         - **Not compatible**: a step of Seq Velo 0 is played with a shift up, and one shifted to 0 or below is silent; Seq Pitch 0 for the rests
     - PRA32-U2/P: Seq Rand Velo is now Seq Rand V/P, which randomizes Seq Velo/Prm 0-3 (the pattern) alone with Seq Pattern 4x4, as Seq Rand Pitch
-    - PRA32-U2 Editor: the markers of Seq Velo/Prm 0-7 (the 6 of the gate time, and the center)
+    - PRA32-U2 Editor: the 9 markers of Seq Velo/Prm 0-7 (the 9 choices of Prb and Gat, and the center), snapped to with Prb and Gat
     - The choices reserved for the future are shown as "-" (e.g. Voice Mode [Pol|-|-|Mon|LP|Lgt], [Pol|Pol|Mon|Mon|LP|Lgt] before),
       working as the choice next to them, as before
     - PRA32-U2 Panel Test (tests/pra32-u2-panel-test.cpp): the Step Sequencer and the values shown, built with GCC (also in the GitHub Actions workflow)
