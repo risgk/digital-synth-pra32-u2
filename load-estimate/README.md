@@ -113,7 +113,7 @@ and "Other" is the rest (e.g. Debug Print).
 | :-- | --: | --: | --: | --: | --: | --: |
 | | 395316 (75%) | 444768 (84%) | 416400 (79%) | 466596 (88%) | 347476 (66%) | 381340 (72%) |
 
-On the way to v3.29.0 (754fdd48, with Seq Prm Mode): the estimates the same as v3.28.0 above in all the cases and the modules;
+On the way to v3.29.0 (c172f255, with Seq Prm Mode): the estimates the same as v3.28.0 above in all the cases and the modules;
 the RAM: 395316 (75%), 444776 (84%), 416836 (79%), 467048 (89%), 347484 (66%), and 381348 (72%), in the order of the table above
 
 On the device on the way to v3.29.0 (1b3be713, with Seq Prm Mode, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), no notes, 1118 us (84%; `min(loop)` 1087 us; `max(audio)` 1098 us; `underruns` 0), the same as at 2f4be36d below
