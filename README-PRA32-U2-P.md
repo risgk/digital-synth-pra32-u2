@@ -142,7 +142,7 @@
     - Seq Pattern [Std|4x4]: Standard (0-63, the default), 4x4 (64-127)
         - 4x4: Seq Pitch 0-7 and Seq Velo/Prm 0-7 as the pattern (0-3) and the shifts (4-7): the pattern is played again and again,
           shifted by Seq Pitch 4, 5, 6, and 7 in turn (each added to the offsets, as Seq Pitch Ofst, -60 to +60), and Seq Velo/Prm 4-7 (each added to
-          Seq Velo/Prm 0-3, 64 as 0, -63 to +63; 0-127, also from or to 0: e.g. a step of Vel 0 is played with a shift up, and the rests are by Seq Pitch 0); Seq Num Steps is the length of each shift (e.g. 8 for the pattern twice)
+          Seq Velo/Prm 0-3, 64 as 0, -63 to +63 with Vel, and -60 to +60 with Prb and Gat, as Seq Pitch 4-7; 0-127, also from or to 0: e.g. a step of Vel 0 is played with a shift up, and the rests are by Seq Pitch 0); Seq Num Steps is the length of each shift (e.g. 8 for the pattern twice)
         - 4x4: Seq On Steps works on the steps as Std (current step mod 8: Step 4-7 are the pattern again, with Seq Num Steps 5 or more);
           Seq Act Steps (Step 1-3) works on the pattern, and (Step 5-7) on the shifts (the shift by Seq Pitch 4 is always Active);
           Seq Direction works on the pattern; Panel Scale, Panel Pitch Ofst, Panel Transpose, Seq Pitch Ofst, and Seq Transpose take effect at each shift;
@@ -153,15 +153,16 @@
       Gate Time (90-127)
         - "-": reserved, as the choice next to it for now (Vel at 13-38, Prb at 39-63, and Gat at 90-115)
         - Vel: the velocity of each step (0 is silent), as before
-        - Prb and Gat: Seq Velo/Prm 0-7 are read as the 9 choices, by (the value + 8) / 16 (rounded down: 0-7, 8-23, ..., 104-119, and 120-127);
+        - Prb and Gat: Seq Velo/Prm 0-7 are taken as 4-124 (0-3 as 4, and 125-127 as 124, as Seq Pitch), and read as the 7 choices at
+          4, 24, 44, 64, 84, 104, and 124 (by (the value + 6) / 20, rounded down: 0-13, 14-33, ..., 94-113, and 114-127);
           the velocity is Panel Play Velo
-        - Prb: the probability of each step [0/8|1/8|2/8|3/8|4/8|5/8|6/8|7/8|8/8] (0-7 is never, 56-71 is 4/8, and 120-127 is always),
-          shown in % (rounded: e.g. 13% for 1/8; "100" on the display for 100%)
+        - Prb: the probability of each step [0/4|0/4|1/4|2/4|3/4|4/4|4/4] (0-33 is never, 54-73 is 2/4, and 94-127 is always),
+          shown in % ("100" on the display for 100%)
             - A step that is not played is a rest (the note before off at its start, also with Seq Gate Time 6/6);
               the rests (Seq Pitch 0, and the steps not On by Seq On Steps) are not by the probability
-        - Gat: the gate time of each step [Off|Off|1/6|2/6|3/6|4/6|5/6|6/6|6/6] (0-23 is Off, a rest as a step not played with Prb;
-          56-71 is 3/6, as Seq Gate Time by default; 104-127 is 6/6), instead of Seq Gate Time (which is not used then)
-        - When it is changed, Seq Velo/Prm 0-7 keep their values (e.g. Vel 64 is 4/8, 50%, with Prb, and 3/6 with Gat)
+        - Gat: the gate time of each step [Off|1/6|2/6|3/6|4/6|5/6|6/6] (0-13 is Off, a rest as a step not played with Prb;
+          54-73 is 3/6, as Seq Gate Time by default), instead of Seq Gate Time (which is not used then)
+        - When it is changed, Seq Velo/Prm 0-7 keep their values (e.g. Vel 64 is 2/4, 50%, with Prb, and 3/6 with Gat)
         - NOTE: More modes may be added (in the 6 choices: Vel, Vel, Prb, Prb, Gat, and Gat)
     - Seq Pitch Ofst (Offset) [- to +]: Offset Seq Pitch 0-7 (min -60 to max +60), added to Panel Pitch Ofst
     - Seq Transpose [- to +]: Transpose Seq Pitch 0-7, added to Panel Transpose (e.g. -12 for the Step Sequencer an octave lower than the Play Key)

@@ -582,8 +582,8 @@ span.cc {
    is at the center of the thumb for v, 1px wide and 4px high, just below the thumb; e.g. 74px for 64 in a 149px slider cell).
    The center (64) for [- to +] and [N to S]; the 2 ends for [Off|On]; the 2 ends and the center; the 6 values of a 6-way
    switch; the 5 values of Filter Mode (LP, BR, HP, BP, and LP); and the 6 values and the center for Osc 1 Morph, which can be used as a 6-way switch,
-   and the 9 values (0, 16, ..., 112, and 127) for Seq Velo/Prm 0-7, the 9 choices of the probability and the gate time
-   (the center: also the velocity 64, and the shift 0) */
+   and the 7 values (4, 24, ..., 104, and 124) for Seq Velo/Prm 0-7, the 7 choices of the probability and the gate time, and
+   the shifts -60 to +60 (the center: also the velocity 64, and the shift 0) */
 .param-ctrl {
   --marker-0: calc(2px + var(--thumb-size) / 2);                     /* the left of the marker for 0 */
   --marker-span: calc(var(--slider-width) - 6px - var(--thumb-size));  /* the travel of the thumb */
@@ -616,16 +616,14 @@ span.cc {
               linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 96/127) var(--marker-y) / 1px 4px no-repeat,
               linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
 }
-.soft-markers-9 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 16/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 32/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 48/127) var(--marker-y) / 1px 4px no-repeat,
+.soft-markers-7 {
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 4/127) var(--marker-y) / 1px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 24/127) var(--marker-y) / 1px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 44/127) var(--marker-y) / 1px 4px no-repeat,
               linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 80/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 96/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 112/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 84/127) var(--marker-y) / 1px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 104/127) var(--marker-y) / 1px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 124/127) var(--marker-y) / 1px 4px no-repeat;
 }
 .soft-markers-6-c {
   background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
@@ -3205,14 +3203,14 @@ function updateSliderFill(input) {
 // the thumb dragged near a marker (within SLIDER_SNAP_DISTANCE) goes to it, as a datalist of Chrome did, so that
 // the values of the choices are easy to take. Not by the keys (a step a key), nor for the other markers (e.g. the
 // center of [- to +], and Filter Mode and Osc 1 Morph, which change smoothly between them; but Osc 1 Morph with Osc 1 Wave
-// WT, the wave tables, and Seq Velo/Prm 0-7 with Prb and Gat, the 9 choices; but not the shifts of Seq Pattern 4x4)
+// WT, the wave tables, and Seq Velo/Prm 0-7 with Prb and Gat, the 7 choices; but not the shifts of Seq Pattern 4x4)
 const SLIDER_SNAP_DISTANCE = 4;
 const SLIDER_SNAP_MARKERS = {
   "soft-markers-2": [0, 127],
   "soft-markers-3": [0, 64, 127],
   "soft-markers-6": [0, 26, 51, 77, 102, 127],
 };
-const SLIDER_SNAP_MARKERS_9 = [0, 16, 32, 48, 64, 80, 96, 112, 127];  // Seq Velo/Prm 0-7 with Prb and Gat (not by the class)
+const SLIDER_SNAP_MARKERS_7 = [4, 24, 44, 64, 84, 104, 124];  // Seq Velo/Prm 0-7 with Prb and Gat (not by the class)
 var sliderSnapByPointer = false;
 
 function sliderSnapMarkers(input) {
@@ -3225,12 +3223,12 @@ function sliderSnapMarkers(input) {
       ((((parseInt(localStorage.getItem("keyOSC_1_WAVE     ")) || 0) * 10 + 128) >> 8) == 4)) {
     return SLIDER_SNAP_MARKERS["soft-markers-6"];
   }
-  // Seq Velo/Prm 0-7 (#70-77) with Prb and Gat, the 9 choices; not with Vel, nor the shifts (4-7 with Seq Pattern 4x4)
+  // Seq Velo/Prm 0-7 (#70-77) with Prb and Gat, the 7 choices; not with Vel, nor the shifts (4-7 with Seq Pattern 4x4)
   var panelMatch = /^inputPanel(\d+)$/.exec(input.id);
   if (panelMatch) {
     var cc = parseInt(panelMatch[1]);
     if ((cc >= 70) && (cc <= 77)) {
-      return ((panelPrmMode() != "Vel") && !((cc >= 74) && panelPattern4x4())) ? SLIDER_SNAP_MARKERS_9 : null;
+      return ((panelPrmMode() != "Vel") && !((cc >= 74) && panelPattern4x4())) ? SLIDER_SNAP_MARKERS_7 : null;
     }
   }
   for (var name in SLIDER_SNAP_MARKERS) {
@@ -4853,14 +4851,17 @@ const PANEL_PLAY_MODES = ["Key", "Key", "K+S", "K+S", "Drn", "Seq"];
 // Seq Prm Mode (#63): what Seq Velo/Prm 0-7 are, as PRA32-U2/P (the 6 choices)
 const PANEL_PRM_MODES = ["Vel", "Vel", "Prb", "Prb", "Gat", "Gat"];
 function panelPrmMode() { return PANEL_PRM_MODES[((panelValues[63] || 0) * 10 + 128) >> 8]; }
-// Seq Velo/Prm as PRA32-U2/P shows it: the velocity (Vel), the probability in % (Prb, [0/8|1/8|...|8/8], rounded;
-// PRA32-U2/P shows 100% as "100", in 3 letters), or the gate time (Gat, [Off|Off|1/6|2/6|3/6|4/6|5/6|6/6|6/6]),
-// read as the 9 choices by (the value + 8) >> 4 (64 is the half, 4/8 and 3/6)
-function panelVeloPrmLevel(v) { return (v + 8) >> 4; }
+// Seq Velo/Prm as PRA32-U2/P shows it: the velocity (Vel), the probability in % (Prb, [0/4|0/4|1/4|2/4|3/4|4/4|4/4];
+// PRA32-U2/P shows 100% as "100", in 3 letters), or the gate time (Gat, [Off|1/6|2/6|3/6|4/6|5/6|6/6]), read as the 7 choices
+// at 4, 24, ..., and 124 by (the value + 6) / 20 (64 is the half, 2/4 and 3/6)
+function panelVeloPrmLevel(v) { return Math.floor((v + 6) / 20); }
+function panelPrbQuarters(v) { return [0, 0, 1, 2, 3, 4, 4][panelVeloPrmLevel(v)]; }
+// The shift of Seq Velo/Prm 4-7 with Seq Pattern 4x4: -63 to +63 with Vel, and -60 to +60 with Prb and Gat (as Seq Pitch 4-7)
+function panelVeloPrmShift(v) { return (panelPrmMode() == "Vel") ? Math.max(v - 64, -63) : panelClamp(v - 64, -60, 60); }
 function panelVeloPrmText(v) {
   switch (panelPrmMode()) {
-  case "Prb": return Math.round(panelVeloPrmLevel(v) * 12.5) + "%";
-  case "Gat": { const level = Math.min(panelVeloPrmLevel(v) - 1, 6); return (level <= 0) ? "Off" : level + "/6"; }
+  case "Prb": return (panelPrbQuarters(v) * 25) + "%";
+  case "Gat": { const level = panelVeloPrmLevel(v); return (level == 0) ? "Off" : level + "/6"; }
   }
   return String(v);
 }
@@ -4897,7 +4898,7 @@ const PANEL_PARAM_GROUPS = [
   [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [["Seq", "Pitch " + i, "", 16 + i, [4, 22, 37, 57, 72, 89, 107, 124][i],
                                           v => ((i >= 4) && panelPattern4x4()) ? panelSigned(panelClamp(v - 64, -60, 60)) : panelPitchName(v), ""],
                                          ["Seq", "Velo/Prm " + i,  "", 70 + i, 64,
-                                          v => ((i >= 4) && panelPattern4x4()) ? panelSigned(Math.max(v - 64, -63)) : panelVeloPrmText(v), "soft-markers-9"]]),
+                                          v => ((i >= 4) && panelPattern4x4()) ? panelSigned(panelVeloPrmShift(v)) : panelVeloPrmText(v), "soft-markers-7"]]),
 ];
 const PANEL_PARAMS = PANEL_PARAM_GROUPS.flat().filter(p => p);
 const PANEL_ON_STEPS_CC = 93, PANEL_ACT_STEPS_CC = 90;
@@ -5215,8 +5216,8 @@ const PANEL_NAME_TOOLTIPS = {
 };
 [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
   PANEL_NAME_TOOLTIPS[16 + i] = "The note (Off at 0)" + ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-60 to +60)" : "");
-  PANEL_NAME_TOOLTIPS[70 + i] = "The velocity (Vel; Off at 0), the probability (Prb; never at 0-7), or the gate time (Gat; Off at 0-23), by Seq Prm Mode" +
-                                ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-63 to +63)" : "");
+  PANEL_NAME_TOOLTIPS[70 + i] = "The velocity (Vel; Off at 0), the probability (Prb; never at 0-33), or the gate time (Gat; Off at 0-13), by Seq Prm Mode" +
+                                ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-63 to +63 with Vel, -60 to +60 with Prb and Gat)" : "");
 });
 const PANEL_CHOICE_NAMES = {
   "Key": "Key Mode", "K+S": "Key + Seq Mode", "Drn": "Drone Mode", "Seq": "Step Sequencer Mode",
@@ -5245,7 +5246,7 @@ function panelValueTooltip(cc, value, text) {
   }
   if ((cc >= 20 && cc <= 23) && panelPattern4x4()) { return "The shift " + text; }
   if ((cc >= 74 && cc <= 77) && panelPattern4x4()) { return "The shift " + text + " of Velo/Prm"; }
-  if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Prb")) { return "The probability (" + panelVeloPrmLevel(value) + "/8)"; }
+  if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Prb")) { return "The probability (" + panelPrbQuarters(value) + "/4)"; }
   if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Gat")) { return (text == "Off") ? "No note (a rest)" : text + " of a step"; }
   if ((cc >= 16 && cc <= 23) || (cc == 54)) { return (text == "Off") ? "No note" : ""; }
   return "";

@@ -190,9 +190,10 @@ static void test_vel() {
 static void test_gat() {
   panel_cc(63, 127);  // Seq Prm Mode: Gat
   panel_cc(87, 0);    // Seq Gate Time: 1/6 (not used with Gat)
-  // The 9 choices by (the value + 8) / 16, [Off|Off|1/6|...|6/6|6/6]: 1/6-6/6 (24, ..., 104), 6/6 (127), and 3/6 (64)
-  static const uint8_t values[8] = { 24, 40, 56, 72, 88, 104, 127, 64 };
-  static const int     gates[8]  = { 1, 2, 3, 4, 5, 6, 6, 3 };
+  // The 7 choices at 4, 24, ..., and 124 by (the value + 6) / 20, [Off|1/6|...|6/6]: 1/6-6/6 (24, ..., 124), 6/6 (127), and
+  // 1/6 (14)
+  static const uint8_t values[8] = { 24, 44, 64, 84, 104, 124, 127, 14 };
+  static const int     gates[8]  = { 1, 2, 3, 4, 5, 6, 6, 1 };
   for (int i = 0; i < 8; ++i) {
     panel_cc(70 + i, values[i]);
   }
@@ -217,8 +218,8 @@ static void test_gat() {
     check((on_6 >= 0) && (off_5 > on_6), "Gat: 6/6, the note on of the next step before the note off (legato)");
   }
 
-  // Off (0-23): a rest, the note before (6/6) off at its start
-  static const uint8_t values_off[8] = { 64, 127, 0, 23, 64, 64, 64, 64 };
+  // Off (0-13): a rest, the note before (6/6) off at its start
+  static const uint8_t values_off[8] = { 64, 127, 0, 13, 64, 64, 64, 64 };
   for (int i = 0; i < 8; ++i) {
     panel_cc(70 + i, values_off[i]);
   }
@@ -231,12 +232,14 @@ static void test_gat() {
     if ((step == 2) || (step == 3)) { off_ok = false; }
     if ((step == 1) && (n.off_clock != 12)) { off_ok = false; }
   }
-  check(off_ok, "Gat: Off (0 and 23), rests, the note before off at the start (" + std::to_string(notes.size()) + " notes)");
+  check(off_ok, "Gat: Off (0 and 13), rests, the note before off at the start (" + std::to_string(notes.size()) + " notes)");
 }
 
-// The probability by Seq Velo/Prm: the notes of many steps, against the expected (Prb: [0/8|1/8|...|8/8], by (the value + 8) / 16)
+// The probability by Seq Velo/Prm: the notes of many steps, against the expected (Prb: [0/4|0/4|1/4|2/4|3/4|4/4|4/4], the 7
+// choices at 4, 24, ..., and 124, by (the value + 6) / 20)
 static double prb_expected(uint8_t value) {
-  return ((value + 8) >> 4) / 8.0;
+  static const int quarters[7] = { 0, 0, 1, 2, 3, 4, 4 };
+  return quarters[(value + 6) / 20] / 4.0;
 }
 
 static void test_prb_rate(uint8_t value, double expected, const char* mode = "Prb") {
@@ -263,14 +266,14 @@ static void test_prb_rate(uint8_t value, double expected, const char* mode = "Pr
 static void test_prb() {
   panel_cc(63, 64);   // Seq Prm Mode: Prb
   panel_cc(87, 51);   // Seq Gate Time: 3/6
-  for (uint8_t value : { 0, 7, 8, 23, 24, 48, 64, 87, 104, 119, 120, 127 }) {
+  for (uint8_t value : { 0, 13, 14, 33, 34, 53, 54, 64, 73, 74, 93, 94, 127 }) {
     test_prb_rate(value, prb_expected(value));
   }
 
   // Seq Gate Time 6/6: a step not played is a rest (the note before off at its start), and the notes played next to each
   // other legato
   panel_cc(87, 127);  // 6/6
-  set_all_velo_prm(64);  // 4/8
+  set_all_velo_prm(64);  // 2/4
   seq_restart();
   run_steps(512);
   std::vector<PlayedNote> notes = played_notes();
@@ -303,7 +306,8 @@ static void test_prb() {
   panel_cc(93, 127);
 }
 
-// Seq Pattern 4x4: Seq Velo/Prm 4-7 added to 0-3 (64 as 0), to 0-127 (0 shifted too)
+// Seq Pattern 4x4: Seq Velo/Prm 4-7 added to 0-3 (64 as 0; with Prb and Gat, 0-3 as 4-124, and the shifts -60 to +60), to
+// 0-127 (0 shifted too)
 static void test_4x4() {
   panel_cc(62, 127);  // 4x4
   panel_cc(88, 16);   // Seq Num Steps: 4 (each shift)
@@ -312,7 +316,7 @@ static void test_4x4() {
   for (int i = 0; i < 4; ++i) {
     panel_cc(70 + i, 24);  // 1/6
   }
-  static const uint8_t shifts[4] = { 64, 64 + 16, 64 + 32, 127 };  // +0, +16, +32, +63: 1/6, 2/6, 3/6, 4/6 (87)
+  static const uint8_t shifts[4] = { 64, 64 + 20, 64 + 40, 127 };  // +0, +20, +40, +60 (not +63): 1/6, 2/6, 3/6, 4/6
   static const int     gates[4]  = { 1, 2, 3, 4 };
   for (int i = 0; i < 4; ++i) {
     panel_cc(74 + i, shifts[i]);
@@ -326,6 +330,23 @@ static void test_4x4() {
     check(notes[i].off_clock - notes[i].on_clock == gates[shift],
           "4x4 Gat: the shift " + std::to_string(shift) + " " + std::to_string(gates[shift]) + "/6 (" +
           std::to_string(notes[i].off_clock - notes[i].on_clock) + ")");
+  }
+
+  // Gat: 0 as 4, shifted by +10 to 14 (1/6, not Off); 74 shifted by -60 (0: -60, not -63) to 14 (1/6, not Off)
+  for (int k = 0; k < 2; ++k) {
+    for (int i = 0; i < 4; ++i) {
+      panel_cc(70 + i, (k == 0) ? 0 : 74);
+      panel_cc(74 + i, (k == 0) ? 74 : 0);
+    }
+    seq_restart();
+    run_steps(16);
+    notes = played_notes();
+    bool one_ok = (notes.size() == 16);
+    for (const PlayedNote& n : notes) {
+      one_ok = one_ok && (n.off_clock - n.on_clock == 1);
+    }
+    check(one_ok, (k == 0) ? "4x4 Gat: 0 as 4, shifted by +10 to 1/6 (" + std::to_string(notes.size()) + " notes)"
+                           : "4x4 Gat: 74 shifted by -60 (0), not -63, to 1/6 (" + std::to_string(notes.size()) + " notes)");
   }
 
   // Vel: 0 (silent) shifted too, to 0-127; the steps not On stay silent
@@ -375,11 +396,11 @@ static void test_4x4() {
   // Prb: 0 (never) shifted too, as the others (to 0-127: a shift below 0 is never)
   panel_cc(63, 64);   // Prb
   panel_cc(87, 51);
-  panel_cc(70, 0);    // never, but 32 (2/8) with the shift +32
-  panel_cc(71, 64);   // 4/8, 96 (6/8) with the shift +32, and 1 (never) with the shift -63
-  panel_cc(72, 127);  // always (with the shift +32)
+  panel_cc(70, 0);    // never (as 4), but 44 (1/4) with the shift +40
+  panel_cc(71, 64);   // 2/4, 104 (4/4) with the shift +40, and 4 (never) with the shift -60
+  panel_cc(72, 127);  // always (as 124, with the shift +40)
   panel_cc(73, 127);
-  static const uint8_t prb_shifts[4] = { 96, 0, 96, 0 };  // +32, -63, +32, -63
+  static const uint8_t prb_shifts[4] = { 104, 0, 104, 0 };  // +40, -60, +40, -60
   for (int i = 0; i < 4; ++i) {
     panel_cc(74 + i, prb_shifts[i]);
   }
@@ -394,16 +415,16 @@ static void test_4x4() {
     if (step == 1) { ++step_1_played; }
     if ((step == 2) && ((shift & 1) == 0)) { ++step_2_played; }
   }
-  // 0 + 32 = 32: 2/8, about a quarter of the 64 times with +32 (never with -63)
-  check((step_0_played > 4) && (step_0_played < 28), "4x4 Prb: 0 shifted by +32, about 2/8 (" + std::to_string(step_0_played) + " of 64)");
-  // 64 - 63: 1 (never); 64 + 32 = 96: 6/8
-  check((step_1_played > 36) && (step_1_played < 60), "4x4 Prb: 64 shifted by -63, never; by +32, about 6/8 (" + std::to_string(step_1_played) + " of 64)");
-  check(step_2_played == 64, "4x4 Prb: 127 shifted by +32, always (" + std::to_string(step_2_played) + " of 64)");
+  // 4 + 40 = 44: 1/4, about a quarter of the 64 times with +40 (never with -60)
+  check((step_0_played > 4) && (step_0_played < 28), "4x4 Prb: 0 shifted by +40, about 1/4 (" + std::to_string(step_0_played) + " of 64)");
+  // 64 - 60: 4 (never); 64 + 40 = 104: 4/4
+  check(step_1_played == 64, "4x4 Prb: 64 shifted by -60, never; by +40, always (" + std::to_string(step_1_played) + " of 64)");
+  check(step_2_played == 64, "4x4 Prb: 127 shifted by +40, always (" + std::to_string(step_2_played) + " of 64)");
   bool step_1_never = true;
   for (const PlayedNote& n : notes) {
     if ((((n.on_clock / 6) % 4) == 1) && (((n.on_clock / 24) % 4) & 1)) { step_1_never = false; }
   }
-  check(step_1_never, "4x4 Prb: 64 shifted by -63, never (to 1)");
+  check(step_1_never, "4x4 Prb: 64 shifted by -60, never (to 4)");
 
   panel_cc(62, 0);
   panel_cc(88, 32);
@@ -474,25 +495,29 @@ static void test_display() {
     }
   }
   check(prb_ok, "Display: Prb, in %");
-  check(display_text(SEQ_VELO_0, 7) == " 0%" && display_text(SEQ_VELO_0, 8) == "13%" && display_text(SEQ_VELO_0, 40) == "38%" &&
-        display_text(SEQ_VELO_0, 64) == "50%" && display_text(SEQ_VELO_0, 80) == "63%" && display_text(SEQ_VELO_0, 112) == "88%" &&
-        display_text(SEQ_VELO_0, 120) == "100" && display_text(SEQ_VELO_0, 127) == "100", "Display: Prb, e.g. 64 as 50% (4/8)");
+  check(display_text(SEQ_VELO_0, 33) == " 0%" && display_text(SEQ_VELO_0, 34) == "25%" && display_text(SEQ_VELO_0, 64) == "50%" &&
+        display_text(SEQ_VELO_0, 93) == "75%" && display_text(SEQ_VELO_0, 94) == "100" && display_text(SEQ_VELO_0, 127) == "100",
+        "Display: Prb, e.g. 64 as 50% (2/4)");
 
   panel_cc(63, 127);
   bool gat_ok = true;
   for (int v = 0; v < 128; ++v) {
-    int level = std::min(((v + 8) >> 4) - 1, 6);
-    std::string expected = (level <= 0) ? "Off" : std::to_string(level) + "/6";
+    int level = (v + 6) / 20;
+    std::string expected = (level == 0) ? "Off" : std::to_string(level) + "/6";
     gat_ok = gat_ok && (display_text(SEQ_VELO_0 + (v & 7), static_cast<uint8_t>(v)) == expected);
   }
-  check(gat_ok, "Display: Gat, the 9 choices");
-  check(display_text(SEQ_VELO_0, 23) == "Off" && display_text(SEQ_VELO_0, 24) == "1/6" && display_text(SEQ_VELO_0, 64) == "3/6" &&
-        display_text(SEQ_VELO_0, 103) == "5/6" && display_text(SEQ_VELO_0, 104) == "6/6" && display_text(SEQ_VELO_0, 127) == "6/6",
-        "Display: Gat, e.g. 23 as Off, and 64 as 3/6");
+  check(gat_ok, "Display: Gat, the 7 choices");
+  check(display_text(SEQ_VELO_0, 13) == "Off" && display_text(SEQ_VELO_0, 14) == "1/6" && display_text(SEQ_VELO_0, 64) == "3/6" &&
+        display_text(SEQ_VELO_0, 113) == "5/6" && display_text(SEQ_VELO_0, 114) == "6/6" && display_text(SEQ_VELO_0, 127) == "6/6",
+        "Display: Gat, e.g. 13 as Off, and 64 as 3/6");
 
-  panel_cc(62, 127);  // 4x4: Seq Velo/Prm 4-7, the shifts (whatever the mode); 0-3 by the mode
-  check(display_text(SEQ_VELO_4, 64) == " +0" && display_text(SEQ_VELO_7, 0) == "-63" && display_text(SEQ_VELO_7, 127) == "+63" &&
-        display_text(SEQ_VELO_3, 0) == "Off", "Display: 4x4, the shifts");
+  panel_cc(62, 127);  // 4x4: Seq Velo/Prm 4-7, the shifts (-60 to +60 with Prb and Gat, -63 to +63 with Vel); 0-3 by the mode
+  check(display_text(SEQ_VELO_4, 64) == " +0" && display_text(SEQ_VELO_7, 0) == "-60" && display_text(SEQ_VELO_7, 127) == "+60" &&
+        display_text(SEQ_VELO_6, 4) == "-60" && display_text(SEQ_VELO_6, 5) == "-59" && display_text(SEQ_VELO_3, 0) == "Off",
+        "Display: 4x4, the shifts with Gat (-60 to +60)");
+  panel_cc(63, 0);
+  check(display_text(SEQ_VELO_4, 64) == " +0" && display_text(SEQ_VELO_7, 0) == "-63" && display_text(SEQ_VELO_7, 127) == "+63",
+        "Display: 4x4, the shifts with Vel (-63 to +63)");
   panel_cc(62, 0);
   panel_cc(63, 0);
 }

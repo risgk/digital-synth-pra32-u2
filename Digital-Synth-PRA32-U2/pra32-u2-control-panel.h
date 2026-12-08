@@ -54,10 +54,10 @@ static          uint8_t  s_seq_mode                 = 0;  // Seq Direction: 0: F
 static          boolean  s_seq_pattern_4x4          = false;
 static          uint8_t  s_seq_shift                = 3;  // 0-3: the shift by Seq Pitch/Velo 4-7 (4x4)
 // Seq Prm Mode [Vel|-|-|Prb|-|Gat]: what Seq Velo/Prm 0-7 are, the velocity (Vel), or the probability (Prb,
-// [0/8|1/8|2/8|3/8|4/8|5/8|6/8|7/8|8/8]) or the gate time (Gat, [Off|Off|1/6|2/6|3/6|4/6|5/6|6/6|6/6]) of each step, with
-// the velocity of Panel Play Velo then (Prb and Gat read as the 9 choices, by (the value + 8) / 16: 64 is the half, 4/8
-// and 3/6, as Seq Gate Time 3/6 by default);
-// read as the 6 choices: Vel, Vel, Prb, Prb, Gat, and Gat (each "-" as the nearer of 0, 64, and 127)
+// [0/4|0/4|1/4|2/4|3/4|4/4|4/4]) or the gate time (Gat, [Off|1/6|2/6|3/6|4/6|5/6|6/6]) of each step, with the velocity of
+// Panel Play Velo then; read as the 6 choices: Vel, Vel, Prb, Prb, Gat, and Gat (each "-" as the nearer of 0, 64, and 127)
+// Prb and Gat: Seq Velo/Prm as 4-124 (0-3 as 4, and 125-127 as 124, as Seq Pitch), read as the 7 choices at 4, 24, 44, 64,
+// 84, 104, and 124 (by (the value + 6) / 20: 64 is the half, 2/4 and 3/6, as Seq Gate Time 3/6 by default)
 static const    uint8_t  SEQ_PRM_MODE_VEL           = 0;
 static const    uint8_t  SEQ_PRM_MODE_PRB           = 1;
 static const    uint8_t  SEQ_PRM_MODE_GAT           = 2;
@@ -819,12 +819,18 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   uint32_t on_index = s_seq_step & 0x07;
   boolean  step_on  = (on_index == 0) || (((1 << (on_index - 1)) & s_seq_on_steps) != 0);
 
+  if (s_seq_prm_mode != SEQ_PRM_MODE_VEL) {  // Prb and Gat: 4-124, as Seq Pitch
+    new_velocity = clamp(new_velocity, 4, 124);
+  }
+
   int32_t shift_ofst = 0;
   if (s_seq_pattern_4x4) {
-    // The shift of Seq Velo/Prm -63 to +63 (0 and 1: -63), to 0-127, whichever Seq Prm Mode: 0 (Vel: silent, Prb: never,
-    // Gat: Off) is shifted too, as the others (the rests are by Seq Pitch 0 and Seq On Steps)
+    // The shift of Seq Velo/Prm, with Vel -63 to +63 (0 and 1: -63), and with Prb and Gat -60 to +60 (0-4: -60, and
+    // 124-127: +60, as the shift of Seq Pitch), to 0-127: 0 (Vel: silent) is shifted too, as the others (the rests are by
+    // Seq Pitch 0 and Seq On Steps)
     shift_ofst = g_synth.current_controller_value(SEQ_PITCH_4 + s_seq_shift) - 64;
-    int32_t velo_shift = maximum(static_cast<int32_t>(g_synth.current_controller_value(SEQ_VELO_4 + s_seq_shift)) - 64, -63);
+    int32_t velo_shift = static_cast<int32_t>(g_synth.current_controller_value(SEQ_VELO_4 + s_seq_shift)) - 64;
+    velo_shift = (s_seq_prm_mode == SEQ_PRM_MODE_VEL) ? maximum(velo_shift, -63) : clamp(velo_shift, -60, 60);
     new_velocity = clamp(new_velocity + velo_shift, 0, 127);
   }
 
@@ -843,20 +849,20 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   if (s_seq_prm_mode != SEQ_PRM_MODE_VEL) {
     int32_t prm = new_velocity;
     new_velocity = step_on ? g_synth.current_controller_value(PANEL_PLAY_VELO) : 0;  // (0: silent, as with Vel)
-    int32_t level = (prm + 8) >> 4;  // 0-8, as the 9 choices
+    int32_t level = (prm + 6) / 20;  // 0-6, as the 7 choices (at 4, 24, ..., and 124)
     if (s_seq_prm_mode == SEQ_PRM_MODE_GAT) {
-      if (level <= 1) {  // Off: a rest (the note before off, at the start of the step)
+      if (level == 0) {  // Off: a rest (the note before off, at the start of the step)
         s_panel_play_note_gate[NOTE_SEQ] = false;
         return;
       }
-      s_seq_step_gate_time = minimum(level - 1, 6);  // [Off|Off|1/6|2/6|3/6|4/6|5/6|6/6|6/6]
+      s_seq_step_gate_time = level;  // [Off|1/6|2/6|3/6|4/6|5/6|6/6]
     } else if (step_on && progress_seq_step) {  // Prb: a step that would play, played or not now; if not, a rest
       // (the note before off, at the start of the step, also after a gate time of 6/6, which lasts to the next step)
       // (by the noise of the Main Synth, which always runs; that of a Sub Synth stops while the Main Synth is in Poly)
       uint8_t array[8] = {};
       getRandUint8Rrray(getTargetMIDICh(0), array);
-      // [0/8|1/8|2/8|3/8|4/8|5/8|6/8|7/8|8/8]: n/8 as (n * 8)/64
-      if ((array[0] & 0x3Fu) >= (level * 8)) {
+      // [0/4|0/4|1/4|2/4|3/4|4/4|4/4]: n/4 as (n * 16)/64
+      if (static_cast<int32_t>(array[0] & 0x3F) >= (clamp(level - 1, 0, 4) * 16)) {
         s_panel_play_note_gate[NOTE_SEQ] = false;
         return;
       }
@@ -1866,16 +1872,19 @@ static __attribute__((noinline)) boolean __not_in_flash_func(PRA32_U2_ControlPan
   case  SEQ_VELO_5     :
   case  SEQ_VELO_6     :
   case  SEQ_VELO_7     :
-    if (s_seq_pattern_4x4 && (control_target >= SEQ_VELO_4)) {  // the shifts, added to Seq Velo/Prm (-63 to +63; 0 and 1: -63)
-      PRA32_U2_ControlPanel_format_decimal(value_display_text, maximum(static_cast<int32_t>(controller_value) - 64, -63), true);
+    if (s_seq_pattern_4x4 && (control_target >= SEQ_VELO_4)) {  // the shifts, added to Seq Velo/Prm
+      // (Vel: -63 to +63, 0 and 1: -63; Prb and Gat: -60 to +60, 0-4: -60, and 124-127: +60, as the shifts of Seq Pitch)
+      int32_t velo_shift = static_cast<int32_t>(controller_value) - 64;
+      velo_shift = (s_seq_prm_mode == SEQ_PRM_MODE_VEL) ? maximum(velo_shift, -63) : clamp(velo_shift, -60, 60);
+      PRA32_U2_ControlPanel_format_decimal(value_display_text, velo_shift, true);
       result = true;
-    } else if (s_seq_prm_mode == SEQ_PRM_MODE_PRB) {  // the probability in % (rounded; "100" for 100%), of the 9 choices
-      static const char ary[9][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {" 0%","13%","25%","38%","50%","63%","75%","88%","100"};
-      PRA32_U2_ControlPanel_copy_text(value_display_text, ary[(controller_value + 8) >> 4]);
+    } else if (s_seq_prm_mode == SEQ_PRM_MODE_PRB) {  // the probability in % ("100" for 100%), of the 7 choices
+      static const char ary[7][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {" 0%"," 0%","25%","50%","75%","100","100"};
+      PRA32_U2_ControlPanel_copy_text(value_display_text, ary[(controller_value + 6) / 20]);
       result = true;
-    } else if (s_seq_prm_mode == SEQ_PRM_MODE_GAT) {  // the gate time ("Off": a rest), of the 9 choices
-      static const char ary[9][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Off","Off","1/6","2/6","3/6","4/6","5/6","6/6","6/6"};
-      PRA32_U2_ControlPanel_copy_text(value_display_text, ary[(controller_value + 8) >> 4]);
+    } else if (s_seq_prm_mode == SEQ_PRM_MODE_GAT) {  // the gate time ("Off": a rest), of the 7 choices
+      static const char ary[7][5] PRA32_U2_TABLE_IN_RAM(panel_text) = {"Off","1/6","2/6","3/6","4/6","5/6","6/6"};
+      PRA32_U2_ControlPanel_copy_text(value_display_text, ary[(controller_value + 6) / 20]);
       result = true;
     }
     break;
