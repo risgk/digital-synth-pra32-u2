@@ -1,20 +1,20 @@
 ## Digital Synth PRA32-U2 Changelog
 
 - v3.29.0 (2026-??-??):
-    - **PRA32-U2/P: Seq Prm Mode [Vel|-|-|Prb|P+G|Gat] added** (Page B-8, CC #63 of the Panel Channel), and Seq Velo 0-7 are now Seq Velo/Prm 0-7:
-      the velocity (Vel, as before), the probability (Prb, 0/16-16/16), the probability or the gate time (P+G: 0/8-8/8, or 1/6-6/6 if longer than
-      Seq Gate Time), or the gate time (Gat, 1/6-6/6) of each step; the velocity is Panel Play Velo with Prb, P+G, and Gat
-        - Prb and P+G: a step not played is a rest (the note before off at its start, also with Seq Gate Time 6/6)
-    - PRA32-U2/P: Seq Pattern 4x4: Seq Velo/Prm 4-7 shift 0 too, to 0-127 (1-127 before, and 0 stayed 0), so that a step can be played
-      with a shift alone (e.g. Vel 0 shifted by +40: the velocity 40); the steps not On by Seq On Steps stay silent
+    - **PRA32-U2/P: Seq Prm Mode [Vel|-|-|Prb|P+G|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
+        - Vel: the velocity of each step, as before; Prb: the probability (0/16-16/16); P+G: the probability (0/8-8/8) or the gate time
+          (1/6-6/6, if longer than Seq Gate Time); Gat: the gate time (1/6-6/6)
+        - With Prb, P+G, and Gat, the velocity is Panel Play Velo; a step not played by the probability is a rest
+    - PRA32-U2/P: Seq Pattern 4x4: Seq Velo/Prm 4-7 shift 0 too, to 0-127 (1-127 before), so that a step can be played by a shift alone
+      (e.g. Vel 0 shifted by +40: the velocity 40); the steps not On by Seq On Steps stay silent
         - **Not compatible**: a step of Seq Velo 0 is played with a shift up, and one shifted to 0 or below is silent; Seq Pitch 0 for the rests
     - PRA32-U2/P: Seq Rand Velo is now Seq Rand V/P, which randomizes Seq Velo/Prm 0-3 (the pattern) alone with Seq Pattern 4x4, as Seq Rand Pitch
-    - PRA32-U2/M/P: Seq Rand Pitch and V/P by the noise of the Main Synth, which always runs (that of a Sub Synth selected stopped
-      while the Main Synth was in Poly, and could give the same values)
-    - PRA32-U2 Panel Test (tests/pra32-u2-panel-test.cpp): the Step Sequencer and the values shown, built with GCC (also in the GitHub Actions workflow)
     - PRA32-U2 Editor: the markers of Seq Velo/Prm 0-7 (the 6 of the gate time, and the center)
-    - The choices reserved for the future are shown as "-" in the names (e.g. Voice Mode [Pol|-|-|Mon|LP|Lgt], [Pol|Pol|Mon|Mon|LP|Lgt] before),
-      in PRA32-U2 Editor, PRA32-U2 Native, and the documents; they work as before (as the choice next to it), and the values shown are the same
+    - The choices reserved for the future are shown as "-" (e.g. Voice Mode [Pol|-|-|Mon|LP|Lgt], [Pol|Pol|Mon|Mon|LP|Lgt] before),
+      working as the choice next to them, as before
+    - PRA32-U2 Panel Test (tests/pra32-u2-panel-test.cpp): the Step Sequencer and the values shown, built with GCC (also in the GitHub Actions workflow)
+    - Fixes: PRA32-U2/M/P: Seq Rand Pitch and Velo could give the same values, by the noise of a Sub Synth, which stops while the Main Synth
+      is in Poly (now by that of the Main Synth)
     - Tested with Arduino-Pico version 6.4.0
 - v3.28.0 (2026-12-07):
     - **EG Mod Dst and LFO Mod Dst: Filter Resonance (FR) and Osc 1 Morph (1M) added**, as [P|FR|1M|2P|F|1S]
