@@ -113,6 +113,8 @@ and "Other" is the rest (e.g. Debug Print).
 | :-- | --: | --: | --: | --: | --: | --: |
 | | 395316 (75%) | 444768 (84%) | 416400 (79%) | 466596 (88%) | 347476 (66%) | 381340 (72%) |
 
+On the device on the way to v3.29.0 (1b3be713, with Seq Prm Mode, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), no notes, 1118 us (84%; `min(loop)` 1087 us; `max(audio)` 1098 us; `underruns` 0), the same as at 2f4be36d below
+
 On the device on the way to v3.28.0 (4067f482, PRA32-U2/M (Lite), Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Osc 1 Wave Sin) by MIDI Channel 16 (Layering), no notes, 1223 us (92%; `min(loop)` 1211 us; `max(audio)` 1217 us; `underruns` 0), against the estimate (87%); the same with the linear interpolation of the Chorus (1223 us, the estimate 85%), and 1157 us with the Chorus bypassed (the estimate 81%): the Chorus takes more on the device (66 us; the estimate 47 us), and its cubic interpolation the same as the linear one in these builds, though about 26 instructions more a channel a sample (about 20 us, as the estimate's 24 us): most likely made up by the placement of the code in the RAM, which shifts the load on the device by tens of us
 
 On the device on the way to v3.28.0 (2f4be36d, with the Ring Mod, the 2x oversampled Tri, and the cubic Chorus, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes, 1118 us (84%; `min(loop)` 1086 us; `max(audio)` 1098 us; `underruns` 0; 1115 us with Osc 2 Wave RM), against the estimate (83% / 81%)
