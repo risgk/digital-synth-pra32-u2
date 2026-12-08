@@ -54,7 +54,7 @@
 |                               |               |               |                                       |
 |                            89 | x             | o             | EG Mod Amt [- to +]                   |
 |                             8 | x             | o             | EG Mod Dst [P|FR|1M|2P|F|1S]          |
-|                            46 | x             | o             | Voice Mode [Pol|Pol|Mon|Mon|LP|Lgt]   |
+|                            46 | x             | o             | Voice Mode [Pol|-|-|Mon|LP|Lgt]       |
 |                             5 | x             | o             | Portamento Time                       |
 |                               |               |               |                                       |
 |                            33 | x             | o             | LFO Wave [Tri|Sin|Nos|Saw|S&H|Sqr]    |
@@ -88,14 +88,14 @@
 |                            63 | x             | o             | Amp Level Velo Sens                   |
 |                               |               |               |                                       |
 |                            44 | x             | o             | EG Att/Dec Key Track [- to +]         |
-|                           110 | x             | o             | Voice Assign Mode [1|1|3|3|4|2]       |
+|                           110 | x             | o             | Voice Assign Mode [1|-|-|3|4|2]       |
 |                            80 | x             | o             | Voice Group Mode $10                  |
 |                            88 | x             | o $9          | LFO Trig Mode [Aut|Off|On|VOn|VOf|VAu]|
 |                               |               |               |                                       |
 |                            60 | x             | o             | Breath Filter Amt [- to +]            |
 |                            61 | x             | o             | Breath Amp Mode [Off|Q|L|LO|QO|Opn]   |
 |                            37 | x             | o             | After Touch LFO Amt                   |
-|                            34 | x             | o             | Portamento Mode [ESw|LSw|LAu|EAu]     |
+|                            34 | x             | o             | Portamento Mode [ESw|-|-|LSw|LAu|EAu] |
 |                            83 | x             | o             | Osc Saw Wave Mode [Str|Cur]           |
 |                            22 | x             | o             | Stretch Tune [- to +]                 |
 |                            10 | x             | o             | Pan                                   |
@@ -108,7 +108,7 @@
 |                            41 | x             | o             | Assign Range $12                      |
 |                               |               |               |                                       |
 |                            95 | x             | o             | Distortion Drive                      |
-|                            77 | x             | o             | FX Routing [Dst|Cho|Dly|Dly|Cmp|Dry]  |
+|                            77 | x             | o             | FX Routing [Dst|Cho|-|Dly|Cmp|Dry]    |
 |                               |               |               |                                       |
 |                            93 | x             | o             | Chorus Level                          |
 |                            58 | x             | o             | Chorus Rate                           |

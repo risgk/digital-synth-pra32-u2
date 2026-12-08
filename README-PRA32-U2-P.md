@@ -91,7 +91,8 @@
 #### Group B
 
 - Panel Parameters
-    - Panel Play Mode [Key|Key|K+S|K+S|Drn|Seq]: Key Mode, Key + Seq Mode, Drone Mode, Step Sequencer Mode
+    - Panel Play Mode [Key|-|-|K+S|Drn|Seq]: Key Mode, Key + Seq Mode, Drone Mode, Step Sequencer Mode
+        - "-": reserved, as the choice next to it for now (Key at 13-38, and K+S at 39-63; the same with Seq Prm Mode)
         - Drn: Key Mode with the note always on (from when selected), at Panel Play Pitch; Panel Play Pitch Off (0) stops it,
           and the Play Key (and Panel Key and Panel Play) retriggers it (e.g. after Panic)
         - K+S: the Step Sequencer (started and stopped by Next Key + Play Key, Panel Play, or MIDI Start/Stop), and the Play Key that plays
@@ -148,7 +149,7 @@
           Seq Rand Pitch and Seq Rand V/P randomize Seq Pitch 0-3 and Seq Velo/Prm 0-3 (the pattern) alone
         - NOTE: The shifts move the pitches of the pattern in the steps of the pitch values (as Panel Pitch Ofst), not by the degrees of the scale:
           a chord of the pattern is not kept (e.g. C, E, G, and C shifted by -30 in Maj are G, A, C, and G)
-    - Seq Prm Mode (Parameter Mode) [Vel|Prb|P+G|Gat]: what Seq Velo/Prm 0-7 are: Velocity (0-38, the default), Probability (39-89),
+    - Seq Prm Mode (Parameter Mode) [Vel|-|-|Prb|P+G|Gat]: what Seq Velo/Prm 0-7 are: Velocity (0-38, the default), Probability (39-89),
       Probability + Gate Time (90-115), Gate Time (116-127)
         - Vel: the velocity of each step (0 is silent), as before
         - Prb: the probability of each step, 0/16 to 16/16 ((the value + 4) / 8, rounded down: 0-3 is never, 60-67 is 8/16, and 124-127 is always),

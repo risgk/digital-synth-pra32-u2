@@ -35,7 +35,7 @@ static          uint32_t s_prog_minus_key_current_value;
 static          uint32_t s_prog_plus_key_current_value;
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL_KEY_INPUT)
 
-// Panel Play Mode [Key|Key|K+S|K+S|Drn|Seq] (index 0-5): s_play_mode 0: Key (Key Mode), 1: Seq (Seq Mode), 2: K+S (Key + Seq
+// Panel Play Mode [Key|-|-|K+S|Drn|Seq] (index 0-5): s_play_mode 0: Key (Key Mode), 1: Seq (Seq Mode), 2: K+S (Key + Seq
 // Mode: the Step Sequencer, and the Play key that plays as in Key Mode), 3: Drn (Drone Mode: Key Mode with the note always
 // on, which Panel Play Pitch Off stops, and the Play key retriggers)
 static          uint8_t  s_play_mode                = 0;
@@ -53,7 +53,7 @@ static          uint8_t  s_seq_mode                 = 0;  // Seq Direction: 0: F
 // added to the offsets, and to Seq Velo/Prm); Seq Num Steps is the length of each shift
 static          boolean  s_seq_pattern_4x4          = false;
 static          uint8_t  s_seq_shift                = 3;  // 0-3: the shift by Seq Pitch/Velo 4-7 (4x4)
-// Seq Prm Mode [Vel|Prb|P+G|Gat]: what Seq Velo/Prm 0-7 are, the velocity (Vel), or the probability (Prb, 0/16-16/16,
+// Seq Prm Mode [Vel|-|-|Prb|P+G|Gat]: what Seq Velo/Prm 0-7 are, the velocity (Vel), or the probability (Prb, 0/16-16/16,
 // by (the value + 4) >> 3), the probability and the gate time (P+G, by (the value + 4) >> 3 too: 0/8-8/8 at 0-67, and the
 // gate time 1/6-6/6 at 84-127, if longer than Seq Gate Time), or the gate time (Gat, 1/6-6/6, as Seq Gate Time) of each
 // step, with the velocity of Panel Play Velo then; read as the 6 choices: Vel, Vel, Prb, Prb, P+G, and Gat (0, 64, 102,

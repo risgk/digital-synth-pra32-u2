@@ -1368,7 +1368,7 @@ if constexpr (NO_FX == false) {
       break;
     case FX_ROUTING     :
       // Every synth has its own FX Routing, as the FX input that its output is added to
-      // (PRA32-U2/M); [Dst|Cho|Dly|Dly|Cmp|Dry] (Dst was Cho until v3.17.5, Cmp was Byp until v3.15.0)
+      // (PRA32-U2/M); [Dst|Cho|-|Dly|Cmp|Dry] (Dst was Cho until v3.17.5, Cmp was Byp until v3.15.0)
       {
         static const uint8_t fx_routing_table[6] PRA32_U2_TABLE_IN_RAM(fx_routing_table) =
           { FX_BUS_DIST, FX_BUS_CHORUS, FX_BUS_DELAY, FX_BUS_DELAY, FX_BUS_COMP, FX_BUS_DRY };
@@ -1393,7 +1393,7 @@ if constexpr (NO_FX == false) {
       update_portamento();
       break;
     case PORTA_MODE     :
-      // [ESw|ESw|LSw|LSw|LAu|EAu]: ESw (0-38) and LSw (39-89) by Portamento Switch, LAu (90-115) and EAu (116-127)
+      // [ESw|-|-|LSw|LAu|EAu]: ESw (0-38) and LSw (39-89) by Portamento Switch, LAu (90-115) and EAu (116-127)
       // always; LSw and LAu linear (as GM2), ESw and EAu exponential
       m_portamento_mode_cc = (controller_value < 90);
       m_osc.set_portamento_linear((controller_value >= 39) && (controller_value < 116));

@@ -72,7 +72,7 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
 
   { EG_OSC_AMT     , "EG Mod Amt [- to +]"                       },
   { EG_OSC_DST     , "EG Mod Dst [P|FR|1M|2P|F|1S]"           },
-  { VOICE_MODE     , "Voice Mode [Pol|Pol|Mon|Mon|LP|Lgt]"    },
+  { VOICE_MODE     , "Voice Mode [Pol|-|-|Mon|LP|Lgt]"        },
   { PORTAMENTO     , "Portamento Time"                        },
 
   { LFO_WAVE       , "LFO Wave [Tri|Sin|Nos|Saw|S&H|Sqr]"     },
@@ -106,14 +106,14 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
   { AMP_VEL_SENS   , "Amp Level Velo Sens"                    },
 
   { A_D_KEY_TRK    , "EG Att/Dec Key Track [- to +]"             },
-  { VOICE_ASGN_MODE, "Voice Assign Mode [1|1|3|3|4|2]"        },
+  { VOICE_ASGN_MODE, "Voice Assign Mode [1|-|-|3|4|2]"        },
   { VOICE_GRP_MODE , "Voice Group Mode [Off|Ly2|RLy|RR2|RR4|RR3]" },
   { LFO_TRIG_MODE  , "LFO Trig Mode [Aut|Off|On|VOn|VOf|VAu]" },
 
   { BTH_FILTER_AMT , "Breath Filter Amt [- to +]"                },
   { BTH_AMP_MOD    , "Breath Amp Mode [Off|Q|L|LO|QO|Opn]"    },
   { AFT_T_LFO_AMT  , "After Touch LFO Amt"                    },
-  { PORTA_MODE     , "Portamento Mode [ESw|ESw|LSw|LSw|LAu|EAu]" },
+  { PORTA_MODE     , "Portamento Mode [ESw|-|-|LSw|LAu|EAu]"  },
   { OSC_SAW_W_MODE , "Osc Saw Wave Mode [Str|Cur]"            },
   { STRETCH_TUNE   , "Stretch Tune [- to +]"                     },
   { PAN            , "Pan"                                    },
@@ -126,7 +126,7 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
   { ASSIGN_RANGE   , "Assign Range"                           },
 
   { DISTORTION     , "Distortion Drive"                       },
-  { FX_ROUTING     , "FX Routing [Dst|Cho|Dly|Dly|Cmp|Dry]"   },
+  { FX_ROUTING     , "FX Routing [Dst|Cho|-|Dly|Cmp|Dry]"     },
 
   { CHORUS_MIX     , "Chorus Level"                           },
   { CHORUS_RATE    , "Chorus Rate"                            },

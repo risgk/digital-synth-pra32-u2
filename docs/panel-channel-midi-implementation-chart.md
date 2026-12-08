@@ -26,7 +26,7 @@
 |                               |               |               |                                       |
 | Change $9                  51 | x             | o             | Panel Scale [Maj|Min|Mel|MaP|MiP|Chr] |
 |                            52 | x             | o             | Panel Transpose [- to +]              |
-|                            53 | x             | o             | Panel Play Mode [Key|K+S|Drn|Seq] $8  |
+|                            53 | x             | o             | Panel Play Mode $8                    |
 |                            54 | x             | o             | Panel Play Pitch                      |
 |                            55 | x             | o             | Panel Play Velo                       |
 |                            56 | x             | o             | Panel Pitch Ofst [- to +]             |
@@ -37,7 +37,7 @@
 |                            60 | x             | o             | Seq Ch Ofst [+0 to +15]               |
 |                            61 | x             | o             | Seq Transpose [- to +]                |
 |                            62 | x             | o             | Seq Pattern [Std|4x4]                 |
-|                            63 | x             | o             | Seq Prm Mode [Vel|Prb|P+G|Gat]        |
+|                            63 | x             | o             | Seq Prm Mode [Vel|-|-|Prb|P+G|Gat]    |
 |                               |               |               |                                       |
 |                         70-77 | x             | o             | Seq Velo/Prm 0-7                      |
 |                               |               |               |                                       |
@@ -106,7 +106,7 @@
 |                               |   C+N, and A+N); see README-PRA32-U2-P.md                             |
 |                               | $7 : 64-127: as the Play key pressed (Key Mode and K+S), or the note  |
 |                               |   retriggered (Drn); 0-63: as released; nothing in Seq Mode           |
-|                               | $8 : [Key|Key|K+S|K+S|Drn|Seq]: Key 0-38, K+S 39-89, Drn 90-115, and  |
+|                               | $8 : [Key|-|-|K+S|Drn|Seq]: Key 0-38, K+S 39-89, Drn 90-115, and      |
 |                               |   Seq 116-127; Drn (Drone Mode): Key Mode with the note always on     |
 |                               |   (Panel Play Pitch Off stops it; the Play key retriggers it)         |
 |                               | $9 : Transmitted by Dump Panel: the values now of the Panel and Step  |
