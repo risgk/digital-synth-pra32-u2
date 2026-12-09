@@ -117,8 +117,8 @@
 |                               |   to), on the channel; Dump Panel: those of the Panel and Step        |
 |                               |   Sequencer Parameters, on the Panel Channel                          |
 |                               | $11: Note On: Seq Transpose by the note (60 as 0, e.g. 48 as -12;     |
-|                               |   -60 to +63), as by #61; kept after the Note Off (latched); the      |
-|                               |   velocity is ignored (0 as the Note Off)                             |
+|                               |   -60 to +60: 120 and up as +60), as by #61; kept after the Note Off  |
+|                               |   (latched); the velocity is ignored (0 as the Note Off)              |
 +-------------------------------+-----------------------------------------------------------------------+
   Mode 1: Omni On,  Poly          Mode 2: Omni On,  Mono          o: Yes                                 
   Mode 3: Omni Off, Poly          Mode 4: Omni Off, Mono          x: No                                  

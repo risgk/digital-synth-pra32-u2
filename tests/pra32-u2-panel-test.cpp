@@ -495,7 +495,13 @@ static void test_note_transpose() {
   check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 4, "Note On 0: Seq Transpose -60");
   handleNoteOn(PANEL_CH, 127, 127);
   run_loop();
-  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 127, "Note On 127: Seq Transpose +63");
+  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 124, "Note On 127: Seq Transpose +60");
+  handleNoteOn(PANEL_CH, 120, 127);
+  run_loop();
+  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 124, "Note On 120: Seq Transpose +60");
+  handleNoteOn(PANEL_CH, 119, 127);
+  run_loop();
+  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 123, "Note On 119: Seq Transpose +59");
   handleNoteOn(PANEL_CH, 60, 64);
   run_loop();
   check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 64, "Note On 60: Seq Transpose 0");

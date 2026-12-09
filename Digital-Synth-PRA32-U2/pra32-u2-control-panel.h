@@ -3048,7 +3048,7 @@ void PRA32_U2_ControlPanel_on_panel_ch_control_change(uint8_t number, uint8_t va
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
 }
 
-// A Note On of the Panel Channel: Seq Transpose by the note (60 as 0, e.g. 48 as -12, -60 to +63), as by #61 (taking
+// A Note On of the Panel Channel: Seq Transpose by the note (60 as 0, e.g. 48 as -12, -60 to +60: 120 and up as +60), as by #61 (taking
 // effect as it does), and kept after the Note Off; a Note On of velocity 0 (a Note Off) does nothing
 void PRA32_U2_ControlPanel_on_panel_ch_note_on(uint8_t pitch, uint8_t velocity)
 {
@@ -3060,7 +3060,7 @@ void PRA32_U2_ControlPanel_on_panel_ch_note_on(uint8_t pitch, uint8_t velocity)
     return;
   }
 
-  g_synth.control_change(SEQ_TRANSPOSE, static_cast<uint8_t>(minimum(pitch + 4, 127)));
+  g_synth.control_change(SEQ_TRANSPOSE, static_cast<uint8_t>(minimum(pitch, 120) + 4));
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
 }
 

@@ -228,7 +228,7 @@
   and the operations (Write Panel Prms, Seq Rand Pitch, etc.), as the panel does: see the [MIDI Implementation Chart of the Panel Channel](./docs/panel-channel-midi-implementation-chart.md)
     - Enabled by default: comment out `#define PRA32_U2_USE_PANEL_CHANNEL` not to use it
     - The CC numbers are only those that the synth parameters use (the others are left free), except those that a DAW or a keyboard may send by itself
-    - A Note On on the Panel Channel sets Seq Transpose by the note (60 as 0, e.g. 48 as -12), kept after the Note Off (the velocity is ignored),
+    - A Note On on the Panel Channel sets Seq Transpose by the note (60 as 0, e.g. 48 as -12; -60 to +60), kept after the Note Off (the velocity is ignored),
       so that a keyboard transposes the Step Sequencer; it takes effect as Seq Transpose does (at the start of the loop, or of each shift with 4x4)
 - "Panel & Step Sequencer" of [PRA32-U2 Editor](./README.md#pra32-u2-editor) (hidden by default) edits them by the Panel Channel
   (also those of PRA32-U2/M/P Web (Built-in))
