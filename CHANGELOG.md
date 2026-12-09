@@ -12,7 +12,8 @@
     - PRA32-U2/P: Seq Rand Velo is now Seq Rand V/P, which randomizes Seq Velo/Prm 0-3 (the pattern) alone with Seq Pattern 4x4, as Seq Rand Pitch
     - PRA32-U2/P: a Note On on the Panel Channel sets Seq Transpose by the note (60 as 0, e.g. 48 as -12; kept after the Note Off),
       so that a keyboard transposes the Step Sequencer; PRA32-U2 Editor follows it from MIDI In
-    - PRA32-U2/P: the performance controls on the Panel Channel (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65) are forwarded
+    - PRA32-U2/P: the performance controls on the Panel Channel (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65; Polyphonic
+      Key Pressure as Channel Pressure, the last value) are forwarded
       to the channel that the panel plays (of the Step Sequencer in Seq and K+S, and the one selected in Key and Drn; also transmitted with
       Panel MIDI Tx Nte, C+N, and A+N), and reset on it when the channel moves
         - **Not compatible**: Seq Pitch 0-7 on the Panel Channel are CC #41-48 (#16-23 before), as in PRA32-U2 Editor; use PRA32-U2 Editor

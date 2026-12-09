@@ -542,6 +542,10 @@ static void test_forward() {
   handleAfterTouchChannel(PANEL_CH, 80);
   run_loop();
   check(tx_has(0xD0, 80, 0), "Forward: Channel Pressure transmitted on Ch 1");
+  handleAfterTouchPoly(PANEL_CH, 60, 70);
+  run_loop();
+  check(tx_has(0xD0, 70, 0), "Forward: Polyphonic Key Pressure as Channel Pressure on Ch 1");
+  check(!tx_has(0xA0, 60, 70), "Forward: not as Polyphonic Key Pressure");
 
   s_tx_messages.clear();
   panel_cc(60, 8);  // Seq Ch Ofst: +1 (the Step Sequencer on Ch 2)

@@ -21,7 +21,7 @@
         - NOTE: It also responds to MIDI Channels 2-5 and 16 (by default, by Voice Group Mode RR3 of the presets; 6 too by Ly2 and RR2); with Voice Group Mode Off (a parameter of the programs of the Main Synth), only Channel 1 (see below); use PRA32-U2 if these channels are used for other devices
     - PRA32-U2/M/P Headless: "Digital-Synth-PRA32-U2-M-P-Headless-Pimoroni-Pico-Audio-Pack.uf2", PRA32-U2/M with the Step Sequencer and the Panel Parameters
       ([PRA32-U2/P Headless](./README-PRA32-U2-P.md#pra32-u2p-headless)), e.g. from "Panel & Step Sequencer" of PRA32-U2 Editor
-        - NOTE: It also responds to the Control Changes, the Note Ons (Seq Transpose), Pitch Bend, and Channel Pressure on MIDI Channel 15 (the Panel Channel, by default)
+        - NOTE: It also responds to the Control Changes, the Note Ons (Seq Transpose), Pitch Bend, and the Pressures on MIDI Channel 15 (the Panel Channel, by default)
     - PRA32-U2: "Digital-Synth-PRA32-U2-Pimoroni-Pico-Audio-Pack.uf2" is for Raspberry Pi Pico 2 and Pimoroni Pico Audio Pack
 - Modifiable with Arduino IDE and Arduino-Pico (by Earle F. Philhower, III): see [Modification Guide](./docs/modification-guide.md) (e.g. for other I2S DACs, PWM Audio, or the panel)
 - Optional: **[PRA32-U2/P](./README-PRA32-U2-P.md)** (PRA32-U2 with Panel) and **PRA32-U2/M/P** (PRA32-U2 Multi-Timbre Edition with Panel) can also be configured by adding certain parts

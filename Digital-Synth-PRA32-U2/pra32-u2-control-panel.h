@@ -3066,7 +3066,8 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
 //   and 0-63 as released or stopped; in Drn, 64-127 retriggers the note
 // - Note On: Seq Transpose by the note (60 as 0), kept after the Note Off (see PRA32_U2_ControlPanel_on_panel_ch_note_on())
 // - Performance controls (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65): forwarded to the channel that
-//   the panel plays (see PRA32_U2_ControlPanel_forward_control_change()); not Polyphonic Key Pressure
+//   the panel plays (see PRA32_U2_ControlPanel_forward_control_change()); Polyphonic Key Pressure as Channel Pressure
+//   (the last value, of any key)
 #if defined(PRA32_U2_USE_CONTROL_PANEL)
 static uint8_t s_panel_ch_basic_ch = 0xFF;  // MIDI Basic Ch (#57) to set by Set Basic Ch (#114), none at first
 
@@ -3201,7 +3202,8 @@ void PRA32_U2_ControlPanel_on_panel_ch_note_on(uint8_t pitch, uint8_t velocity)
 }
 
 // Pitch Bend and Channel Pressure on the Panel Channel: forwarded to the channel that the panel plays (see
-// PRA32_U2_ControlPanel_forward_control_change())
+// PRA32_U2_ControlPanel_forward_control_change()); Polyphonic Key Pressure too, as Channel Pressure (the last value, of
+// any key: the keys there are not played, and the notes played are of other pitches)
 void PRA32_U2_ControlPanel_on_panel_ch_pitch_bend(int bend)
 {
   static_cast<void>(bend);

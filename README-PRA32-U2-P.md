@@ -236,7 +236,7 @@
       to the synth, and transmitted with Panel MIDI Tx Nte, C+N, and A+N
         - When the channel moves (e.g. by Seq Ch Ofst, or by Panel Play Mode), those forwarded are reset on the channel before (e.g. the Sustain Pedal off),
           but General Purpose 1-4 (as by Reset All Controllers)
-        - Not Polyphonic Key Pressure; not to the Panel Channel itself (e.g. by Seq Ch Ofst +14)
+        - Polyphonic Key Pressure is forwarded as Channel Pressure (the last value, of any key); not to the Panel Channel itself (e.g. by Seq Ch Ofst +14)
     - Seq Pitch 0-7 are CC #41-48 (CC #16-23 before v3.29.0), so that #16-19 are General Purpose 1-4
 - "Panel & Step Sequencer" of [PRA32-U2 Editor](./README.md#pra32-u2-editor) (hidden by default) edits them by the Panel Channel
   (also those of PRA32-U2/M/P Web (Built-in))

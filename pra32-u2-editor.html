@@ -5416,7 +5416,8 @@ function panelBasicCh() {
   return panelSettings.basicCh + 1;
 }
 
-// A performance control on the Panel CC Ch (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65), as PRA32-U2
+// A performance control on the Panel CC Ch (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65; Polyphonic Key
+// Pressure as Channel Pressure), as PRA32-U2
 // forwards it to the channel that the panel plays (that of the Step Sequencer in Seq and K+S, and Panel Target Ch in Key and
 // Drn), on that channel, if it is MIDI Ch (to show it), or null
 const PANEL_FORWARDED_CCS = [1, 2, 11, 16, 17, 18, 19, 64, 65];
@@ -5424,7 +5425,8 @@ const PANEL_FORWARDED_CCS = [1, 2, 11, 16, 17, 18, 19, 64, 65];
 function panelForwardedMessage(data) {
   const status = data[0] & 0xF0;
   if (((data[0] & 0x0F) != panelCCCh()) ||
-      !((status == PITCH_BEND) || (status == CH_PRESSURE) || ((status == CONTROL_CHANGE) && PANEL_FORWARDED_CCS.includes(data[1])))) {
+      !((status == PITCH_BEND) || (status == CH_PRESSURE) || (status == 0xA0) ||
+        ((status == CONTROL_CHANGE) && PANEL_FORWARDED_CCS.includes(data[1])))) {
     return null;
   }
   const mode = PANEL_PLAY_MODES[((panelValues[53] || 0) * 10 + 128) >> 8];
@@ -5432,6 +5434,9 @@ function panelForwardedMessage(data) {
   const ch = (panelSettings.basicCh + ((panelValues[58] || 0) & 0x0F) + seqOfst) & 0x0F;
   if ((ch != midi_ch) || (ch == panelCCCh())) {
     return null;
+  }
+  if (status == 0xA0) {  // Polyphonic Key Pressure: as Channel Pressure (the last value)
+    return [CH_PRESSURE | ch, data[2]];
   }
   return [status | ch].concat(Array.from(data).slice(1));
 }

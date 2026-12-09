@@ -24,7 +24,7 @@
         - 注意: MIDI チャンネル 2-5 と 16 にも反応します (初期設定。プリセットの Voice Group Mode RR3 による。Ly2 と RR2 では 6 にも)。Voice Group Mode (Main Synth のプログラムのパラメーター) が Off なら、Ch 1 だけです (下記)。これらのチャンネルを他の機器に使う場合は、PRA32-U2 を使ってください
     - PRA32-U2/M/P Headless: "Digital-Synth-PRA32-U2-M-P-Headless-Pimoroni-Pico-Audio-Pack.uf2" は、PRA32-U2/M にステップ・シーケンサーとパネルのパラメーターを加えたものです
       ([PRA32-U2/P Headless](./README-PRA32-U2-P.md#pra32-u2p-headless)、英語)。PRA32-U2 Editor の "Panel & Step Sequencer" などから使います
-        - 注意: MIDI チャンネル 15 (Panel Channel、初期設定) のコントロール・チェンジ、ノート・オン (Seq Transpose)、ピッチ・ベンド、チャンネル・プレッシャーにも反応します
+        - 注意: MIDI チャンネル 15 (Panel Channel、初期設定) のコントロール・チェンジ、ノート・オン (Seq Transpose)、ピッチ・ベンド、プレッシャーにも反応します
     - PRA32-U2: "Digital-Synth-PRA32-U2-Pimoroni-Pico-Audio-Pack.uf2" は Raspberry Pi Pico 2 と Pimoroni Pico Audio Pack 用です
 - Arduino IDE と Arduino-Pico (Earle F. Philhower, III 氏による) で改造できます: [改造の準備](#改造の準備) を参照してください (例えば他の I2S DAC、PWM Audio、パネルを使う場合)
 - オプション: 部品を追加することで、**[PRA32-U2/P](./README-PRA32-U2-P.md)** (PRA32-U2 with Panel、英語) と **PRA32-U2/M/P** も構成できます
