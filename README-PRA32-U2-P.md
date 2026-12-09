@@ -145,7 +145,7 @@
           Seq Velo/Prm 0-3, 64 as 0, -63 to +63 with Vel, and -60 to +60 with Prb and Gat, as Seq Pitch 4-7; 0-127, also from or to 0: e.g. a step of Vel 0 is played with a shift up, and the rests are by Seq Pitch 0); Seq Num Steps is the length of each shift (e.g. 8 for the pattern twice)
         - 4x4: Seq On Steps works on the steps as Std (current step mod 8: Step 4-7 are the pattern again, with Seq Num Steps 5 or more);
           Seq Act Steps (Step 1-3) works on the pattern, and (Step 5-7) on the shifts (the shift by Seq Pitch 4 is always Active);
-          Seq Direction works on the pattern; Panel Scale takes effect at each shift (Panel Pitch Ofst, Seq Pitch Ofst, Panel Transpose, and Seq Transpose from the next step);
+          Seq Direction works on the pattern;
           Seq Rand Pitch and Seq Rand V/P randomize Seq Pitch 0-3 and Seq Velo/Prm 0-3 (the pattern) alone
         - NOTE: The shifts move the pitches of the pattern in the steps of the pitch values (as Panel Pitch Ofst), not by the degrees of the scale:
           a chord of the pattern is not kept (e.g. C, E, G, and C shifted by -30 in Maj are G, A, C, and G)
@@ -166,7 +166,7 @@
         - NOTE: More modes may be added (in the 6 choices: Vel, Vel, Prb, Prb, Gat, and Gat)
     - Seq Pitch Ofst (Offset) [- to +]: Offset Seq Pitch 0-7 (min -60 to max +60), added to Panel Pitch Ofst
     - Seq Transpose [- to +]: Transpose Seq Pitch 0-7, added to Panel Transpose (e.g. -12 for the Step Sequencer an octave lower than the Play Key)
-        - Panel Pitch Ofst, Seq Pitch Ofst, Panel Transpose, and Seq Transpose take effect from the next step (Panel Scale at the start of the loop)
+        - Panel Scale, Panel Pitch Ofst, Seq Pitch Ofst, Panel Transpose, and Seq Transpose take effect from the next step (the next note)
         - Also set by a Note On on the [Panel Channel](#panel-channel) (60 as 0)
     - Seq On Steps: bit 0 is Step 1 On, ..., bit 6 is Step 7 On (Step 0 is always On)
     - Seq Act Steps (Active Steps): bit 0 is Step 1 Active, ..., bit 6 is Step 7 Active (Step 0 is always Active)

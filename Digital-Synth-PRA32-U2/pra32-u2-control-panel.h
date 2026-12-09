@@ -63,7 +63,6 @@ static          int8_t   s_seq_mode_dir             = +1;
 static          uint8_t  s_seq_on_steps             = 127;
 static          uint8_t  s_seq_act_steps            = 127;
 
-static          uint32_t s_index_scale              = 0;
 
 enum PlayingStatus {
   PlayingStatus_Stop = 0,
@@ -906,10 +905,6 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   int8_t   panel_pit_ofst    = g_synth.current_controller_value(PANEL_PIT_OFST ) - 64;
   int8_t   panel_transpose   = g_synth.current_controller_value(PANEL_TRANSPOSE) - 64;
 
-  if (PRA32_U2_ControlPanel_mode_is_key()) {  // Key and Drn
-    s_index_scale     = index_scale;
-  }
-
   new_pitch = PRA32_U2_ControlPanel_calc_scaled_pitch(index_scale, new_pitch, panel_pit_ofst, 0);
 
   if (new_pitch == 0xFF) {
@@ -931,9 +926,8 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   }
 }
 
-// The pitch of the Step Sequencer (Seq and K+S): by Panel Scale at the start of the loop (of each shift with 4x4), and by
-// the other panel parameters (Panel Pitch Ofst, Seq Pitch Ofst, Panel Transpose, and Seq Transpose), the values now (from the
-// next step)
+// The pitch of the Step Sequencer (Seq and K+S): by the panel parameters now (Panel Scale, Panel Pitch Ofst, Seq Pitch Ofst,
+// Panel Transpose, and Seq Transpose), so that they take effect from the next step (the next note)
 static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_update_seq_pitch)(bool progress_seq_step) {
   uint32_t index = s_seq_step & (s_seq_pattern_4x4 ? 0x03 : 0x07);
   uint8_t new_pitch    = g_synth.current_controller_value(SEQ_PITCH_0      + index);
@@ -961,8 +955,9 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
     new_velocity = 0;
   }
 
-  new_pitch = PRA32_U2_ControlPanel_calc_scaled_pitch(s_index_scale, new_pitch, g_synth.current_controller_value(PANEL_PIT_OFST) - 64,
-                                                      g_synth.current_controller_value(SEQ_PIT_OFST) - 64, shift_ofst);
+  new_pitch = PRA32_U2_ControlPanel_calc_scaled_pitch(PRA32_U2_ControlPanel_get_index_scale(), new_pitch,
+                                                      g_synth.current_controller_value(PANEL_PIT_OFST) - 64,
+                                                      g_synth.current_controller_value(SEQ_PIT_OFST  ) - 64, shift_ofst);
 
   if (new_pitch == 0xFF) {  // Seq Pitch 0 (Off): a rest, whichever Seq Prm Mode
     s_panel_play_note_pitch[NOTE_SEQ] = 0xFF;
@@ -1042,7 +1037,7 @@ static INLINE void PRA32_U2_ControlPanel_seq_clock() {
   }
 
   if ((s_seq_sub_step % s_seq_step_clock) == 0) {
-    bool update_scale = false;
+    bool loop_end = false;
 
     do {
       if (s_seq_mode == 0) {  // Forward
@@ -1050,16 +1045,16 @@ static INLINE void PRA32_U2_ControlPanel_seq_clock() {
 
         if (s_seq_step > s_seq_last_step) {
           s_seq_step = 0;
-          update_scale = true;
+          loop_end = true;
         }
 
         s_seq_mode_dir = +1;
       } else if (s_seq_mode == 1) {  // Reverse
         --s_seq_step;
 
-        if (s_seq_step < 0) {
+        if ((s_seq_step < 0) || (s_seq_step > s_seq_last_step)) {  // (also after Seq Num Steps shortened)
           s_seq_step = s_seq_last_step;
-          update_scale = true;
+          loop_end = true;
         }
 
         s_seq_mode_dir = -1;
@@ -1069,7 +1064,7 @@ static INLINE void PRA32_U2_ControlPanel_seq_clock() {
 
           if (s_seq_step > s_seq_last_step) {
             s_seq_step = s_seq_last_step;
-            update_scale = true;
+            loop_end = true;
             s_seq_mode_dir = -1;
           } else {
             s_seq_mode_dir = +1;
@@ -1079,9 +1074,12 @@ static INLINE void PRA32_U2_ControlPanel_seq_clock() {
 
           if (s_seq_step < 0) {
             s_seq_step = 0;
-            update_scale = true;
+            loop_end = true;
             s_seq_mode_dir = +1;
           } else {
+            if (s_seq_step > s_seq_last_step) {  // after Seq Num Steps shortened
+              s_seq_step = s_seq_last_step;
+            }
             s_seq_mode_dir = -1;
           }
         }
@@ -1089,7 +1087,7 @@ static INLINE void PRA32_U2_ControlPanel_seq_clock() {
     } while (((s_seq_step & (s_seq_pattern_4x4 ? 0x03 : 0x07)) != 0) &&
              (((1 << ((s_seq_step & (s_seq_pattern_4x4 ? 0x03 : 0x07)) - 1)) & s_seq_act_steps) == 0));
 
-    if (update_scale && s_seq_pattern_4x4) {
+    if (loop_end && s_seq_pattern_4x4) {
       // The next shift: Seq Pitch/Velo 4 always, and 5-7 if their steps are active (Seq Act Steps)
       do {
         s_seq_shift = (s_seq_shift + 1) & 0x03;
@@ -1097,10 +1095,6 @@ static INLINE void PRA32_U2_ControlPanel_seq_clock() {
     }
 
     PRA32_U2_ControlPanel_update_play_display();
-
-    if (update_scale) {
-      s_index_scale     = PRA32_U2_ControlPanel_get_index_scale();
-    }
 
     PRA32_U2_ControlPanel_update_pitch(true);
   } else {

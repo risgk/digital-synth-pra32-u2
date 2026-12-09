@@ -560,6 +560,66 @@ static void test_note_transpose() {
   panel_cc(51, 0);  // Panel Scale: Major
 }
 
+// Panel Scale from the next step, and Seq Num Steps shortened while playing (Reverse and Bounce: into the new length at once)
+static void test_steps() {
+  panel_cc(63, 0);   // Seq Prm Mode: Vel
+  set_all_velo_prm(100);
+  seq_restart();
+  run_steps(8);
+  std::vector<PlayedNote> major = played_notes();
+  panel_cc(51, 127);  // Panel Scale: Chromatic
+  seq_restart();
+  run_steps(8);
+  std::vector<PlayedNote> chromatic = played_notes();
+  panel_cc(51, 0);    // Panel Scale: Major
+  check((major.size() == 8) && (chromatic.size() == 8), "Scale: 8 notes");
+  if ((major.size() != 8) || (chromatic.size() != 8)) { return; }
+
+  seq_restart();
+  run_steps(3);
+  panel_cc(51, 127);  // Chromatic after the step 2
+  run_steps(5);
+  std::vector<PlayedNote> moved = played_notes();
+  check(moved.size() == 8, "Scale in the loop: 8 notes");
+  for (size_t i = 0; i < moved.size(); ++i) {
+    int expected = (i >= 3) ? chromatic[i].pitch : major[i].pitch;
+    check(moved[i].pitch == expected, "Scale in the loop: the step " + std::to_string(i) + " (" +
+          std::to_string(moved[i].pitch) + ", " + std::to_string(expected) + " expected)");
+  }
+  panel_cc(51, 0);
+
+  // Reverse: from the step 7, Num Steps 4 after it, then 3, 2, 1, 0, and 3 (not 6, 5, and 4)
+  panel_cc(89, 64);   // Seq Direction: Reverse
+  seq_restart();
+  run_steps(1);
+  panel_cc(88, 16);   // Seq Num Steps: 4
+  run_steps(5);
+  std::vector<PlayedNote> reverse = played_notes();
+  const int reverse_steps[] = { 7, 3, 2, 1, 0, 3 };
+  check(reverse.size() == 6, "Reverse shortened: 6 notes (" + std::to_string(reverse.size()) + ")");
+  for (size_t i = 0; (i < reverse.size()) && (i < 6); ++i) {
+    check(reverse[i].pitch == major[reverse_steps[i]].pitch, "Reverse shortened: the note " + std::to_string(i) +
+          " of the step " + std::to_string(reverse_steps[i]));
+  }
+  panel_cc(88, 32);   // Seq Num Steps: 8
+
+  // Bounce: up to the step 7, Num Steps 4 after it, then 3, 2, 1, 0, and 0 again (each end twice; not 6, 5, and 4)
+  panel_cc(89, 127);  // Seq Direction: Bounce
+  seq_restart();
+  run_steps(8);
+  panel_cc(88, 16);   // Seq Num Steps: 4
+  run_steps(5);
+  std::vector<PlayedNote> bounce = played_notes();
+  const int bounce_steps[] = { 0, 1, 2, 3, 4, 5, 6, 7, 3, 2, 1, 0, 0 };
+  check(bounce.size() == 13, "Bounce shortened: 13 notes (" + std::to_string(bounce.size()) + ")");
+  for (size_t i = 0; (i < bounce.size()) && (i < 13); ++i) {
+    check(bounce[i].pitch == major[bounce_steps[i]].pitch, "Bounce shortened: the note " + std::to_string(i) +
+          " of the step " + std::to_string(bounce_steps[i]));
+  }
+  panel_cc(88, 32);
+  panel_cc(89, 0);    // Seq Direction: Forward
+}
+
 static bool tx_has(uint8_t status, int data_1, int data_2) {
   for (const TxMessage& m : s_tx_messages) {
     if ((m.status == status) && (m.data_1 == data_1) && (m.data_2 == data_2)) { return true; }
@@ -702,6 +762,7 @@ int main() {
   std::printf("4x4\n");     test_4x4();
   std::printf("Rand\n");    test_rand();
   std::printf("Note\n");    test_note_transpose();
+  std::printf("Steps\n");   test_steps();
   std::printf("Forward\n"); test_forward();
   std::printf("Display\n"); test_display();
 
