@@ -145,7 +145,7 @@
           Seq Velo/Prm 0-3, 64 as 0, -63 to +63 with Vel, and -60 to +60 with Prb and Gat, as Seq Pitch 4-7; 0-127, also from or to 0: e.g. a step of Vel 0 is played with a shift up, and the rests are by Seq Pitch 0); Seq Num Steps is the length of each shift (e.g. 8 for the pattern twice)
         - 4x4: Seq On Steps works on the steps as Std (current step mod 8: Step 4-7 are the pattern again, with Seq Num Steps 5 or more);
           Seq Act Steps (Step 1-3) works on the pattern, and (Step 5-7) on the shifts (the shift by Seq Pitch 4 is always Active);
-          Seq Direction works on the pattern; Panel Scale, Panel Pitch Ofst, Panel Transpose, Seq Pitch Ofst, and Seq Transpose take effect at each shift;
+          Seq Direction works on the pattern; Panel Scale, Panel Pitch Ofst, and Seq Pitch Ofst take effect at each shift (Panel Transpose and Seq Transpose from the next step);
           Seq Rand Pitch and Seq Rand V/P randomize Seq Pitch 0-3 and Seq Velo/Prm 0-3 (the pattern) alone
         - NOTE: The shifts move the pitches of the pattern in the steps of the pitch values (as Panel Pitch Ofst), not by the degrees of the scale:
           a chord of the pattern is not kept (e.g. C, E, G, and C shifted by -30 in Maj are G, A, C, and G)
@@ -166,6 +166,7 @@
         - NOTE: More modes may be added (in the 6 choices: Vel, Vel, Prb, Prb, Gat, and Gat)
     - Seq Pitch Ofst (Offset) [- to +]: Offset Seq Pitch 0-7 (min -60 to max +60), added to Panel Pitch Ofst
     - Seq Transpose [- to +]: Transpose Seq Pitch 0-7, added to Panel Transpose (e.g. -12 for the Step Sequencer an octave lower than the Play Key)
+        - Panel Transpose and Seq Transpose take effect from the next step (Panel Scale, Panel Pitch Ofst, and Seq Pitch Ofst at the start of the loop)
         - Also set by a Note On on the [Panel Channel](#panel-channel) (60 as 0)
     - Seq On Steps: bit 0 is Step 1 On, ..., bit 6 is Step 7 On (Step 0 is always On)
     - Seq Act Steps (Active Steps): bit 0 is Step 1 Active, ..., bit 6 is Step 7 Active (Step 0 is always Active)
@@ -229,7 +230,7 @@
     - Enabled by default: comment out `#define PRA32_U2_USE_PANEL_CHANNEL` not to use it
     - The CC numbers are only those that the synth parameters use (the others are left free), except those that a DAW or a keyboard may send by itself
     - A Note On on the Panel Channel sets Seq Transpose by the note (60 as 0, e.g. 48 as -12; -60 to +60), kept after the Note Off (the velocity is ignored),
-      so that a keyboard transposes the Step Sequencer; it takes effect as Seq Transpose does (at the start of the loop, or of each shift with 4x4)
+      so that a keyboard transposes the Step Sequencer; it takes effect from the next step, as Seq Transpose does
     - The performance controls on the Panel Channel (Pitch Bend, Channel Pressure, Modulation #1, Breath #2, Expression #11, General Purpose 1-4 #16-19,
       Sustain Pedal #64, and Portamento Sw #65) are forwarded to the channel that the panel plays: that of the Step Sequencer (the channel that the panel
       selects + Seq Ch Ofst) in Seq Mode and K+S, and the channel that the panel selects in Key Mode and Drn, so that the keyboard plays that sound too:

@@ -500,6 +500,25 @@ static void test_note_transpose() {
     check(after[i].pitch + 12 == before[i].pitch, "Note On 48: the step " + std::to_string(i) + " an octave lower");
   }
 
+  // From the next step (not at the start of the loop): +12 after step 2, and Panel Transpose +2 after step 5
+  handleNoteOn(PANEL_CH, 60, 100);
+  run_loop();
+  seq_restart();
+  run_steps(2);
+  handleNoteOn(PANEL_CH, 72, 100);
+  run_loop();
+  run_steps(3);
+  panel_cc(52, 66);  // Panel Transpose: +2
+  run_steps(3);
+  std::vector<PlayedNote> moved = played_notes();
+  check(moved.size() == 8, "Transposed in the loop: 8 notes");
+  for (size_t i = 0; (i < moved.size()) && (i < before.size()); ++i) {
+    int expected = before[i].pitch + ((i >= 2) ? 12 : 0) + ((i >= 5) ? 2 : 0);
+    check(moved[i].pitch == expected, "Transposed in the loop: the step " + std::to_string(i) + " (" +
+          std::to_string(moved[i].pitch) + ", " + std::to_string(expected) + " expected)");
+  }
+  panel_cc(52, 64);
+
   handleNoteOn(PANEL_CH, 0, 1);
   run_loop();
   check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 4, "Note On 0: Seq Transpose -60");
