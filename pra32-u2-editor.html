@@ -4738,7 +4738,7 @@ function getStoredCCValueString(index, number) {
 </div>
 <div class="section misc">
 <div class="misc-group"><span>Actions</span><div class="misc-buttons">
-<button type="button" onclick="panelRandomizeSteps(16)">Seq Randomize Pitch <span class="cc">CC#112</span></button>
+<button type="button" onclick="panelRandomizeSteps(41)">Seq Randomize Pitch <span class="cc">CC#112</span></button>
 <button type="button" onclick="panelRandomizeSteps(70)">Seq Randomize Velo/Prm <span class="cc">CC#113</span></button>
 <button type="button" id="buttonPanelUndo" onclick="panelUndo()" title="Back to the panel parameters before the last change (Seq Randomize Pitch/Velo/Prm, Initialize, User Preset, Import, or a move of a slider or a check box) (Ctrl+Z, with the focus here)">Undo</button>
 <button type="button" id="buttonPanelRedo" onclick="panelRedo()" title="Forward again to the panel parameters before Undo (Ctrl+Y or Ctrl+Shift+Z, with the focus here)">Redo</button></div></div>
@@ -4899,7 +4899,7 @@ const PANEL_PARAM_GROUPS = [
    ["Seq", "Act Steps",  "",                          90, 127, v => panelHex2(v),                               ""]],
   // B-12 to B-19
   // (Seq Pattern 4x4: Pitch 4-7 and Velo/Prm 4-7 are the shifts, added to the offsets and to Velo/Prm)
-  [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [["Seq", "Pitch " + i, "", 16 + i, [4, 22, 37, 57, 72, 89, 107, 124][i],
+  [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [["Seq", "Pitch " + i, "", 41 + i, [4, 22, 37, 57, 72, 89, 107, 124][i],
                                           v => ((i >= 4) && panelPattern4x4()) ? panelSigned(panelClamp(v - 64, -60, 60)) : panelPitchName(v), ""],
                                          ["Seq", "Velo/Prm " + i,  "", 70 + i, 64,
                                           v => ((i >= 4) && panelPattern4x4()) ? panelSigned(panelVeloPrmShift(v)) : panelVeloPrmText(v), "soft-markers-7"]]),
@@ -4984,7 +4984,7 @@ const PANEL_PARAM_NAMES = [
   [89, "SEQ_DIRECTION"  ], [90, "SEQ_ACT_STEPS"  ], [92, "SEQ_STEP_NOTE"  ], [93, "SEQ_ON_STEPS"   ],
   [94, "SEQ_RX_ST_SP"   ], [95, "SEQ_PIT_OFST"   ], [60, "SEQ_CH_OFST"    ], [61, "SEQ_TRANSPOSE"  ],
   [62, "SEQ_PATTERN"    ], [63, "SEQ_PRM_MODE"   ],
-  ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [16 + i, "SEQ_PITCH_" + i]),
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [41 + i, "SEQ_PITCH_" + i]),
   ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [70 + i, "SEQ_VELO_" + i]),
 ];
 
@@ -5154,7 +5154,7 @@ function panelOnReceiveOperation(data) {
       if (cc == 104) {
         panelInitValues();
       } else if (cc == 112) {
-        panelRandomizeSteps(16);
+        panelRandomizeSteps(41);
       } else if (cc == 113) {
         panelRandomizeSteps(70);
       } else {  // Set Basic Ch: passed on (on the Panel Channel before), and then the editor follows it
@@ -5219,7 +5219,7 @@ const PANEL_NAME_TOOLTIPS = {
   90: "Bit 0: Step 1 Active, ..., bit 6: Step 7 Active (Step 0 always Active)",
 };
 [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
-  PANEL_NAME_TOOLTIPS[16 + i] = "The note (Off at 0)" + ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-60 to +60)" : "");
+  PANEL_NAME_TOOLTIPS[41 + i] = "The note (Off at 0)" + ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-60 to +60)" : "");
   PANEL_NAME_TOOLTIPS[70 + i] = "The velocity (Vel; Off at 0), the probability (Prb; never at 0-13), or the gate time (Gat; Off at 0-13), by Seq Prm Mode" +
                                 ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-63 to +63 with Vel, -60 to +60 with Prb and Gat)" : "");
 });
@@ -5248,11 +5248,11 @@ function panelValueTooltip(cc, value, text) {
   case 93: case 90:
     return ((cc == 93) ? "On: Steps " : "Active: Steps ") + [0, 1, 2, 3, 4, 5, 6, 7].filter(i => (i == 0) || ((value >> (i - 1)) & 1)).join(", ");
   }
-  if ((cc >= 20 && cc <= 23) && panelPattern4x4()) { return "The shift " + text; }
+  if ((cc >= 45 && cc <= 48) && panelPattern4x4()) { return "The shift " + text; }
   if ((cc >= 74 && cc <= 77) && panelPattern4x4()) { return "The shift " + text + " of Velo/Prm"; }
   if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Prb")) { return "The probability (" + panelVeloPrmLevel(value) + "/6)"; }
   if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Gat")) { return (text == "Off") ? "No note (a rest)" : text + " of a step"; }
-  if ((cc >= 16 && cc <= 23) || (cc == 54)) { return (text == "Off") ? "No note" : ""; }
+  if ((cc >= 41 && cc <= 48) || (cc == 54)) { return (text == "Off") ? "No note" : ""; }
   return "";
 }
 
@@ -5311,7 +5311,7 @@ function sendPanelCurrent() {
   panelSendCC(58, panelValues[58]);
   // The Panel Parameters first (the Scale and the offsets that the pitches need), and then the others
   [51, 52, 53, 54, 55, 56, 59, 60, 61, 62, 63, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95].forEach(cc => panelSendCC(cc, panelValues[cc]));
-  for (let i = 0; i < 8; i++) { panelSendCC(16 + i, panelValues[16 + i]); panelSendCC(70 + i, panelValues[70 + i]); }
+  for (let i = 0; i < 8; i++) { panelSendCC(41 + i, panelValues[41 + i]); panelSendCC(70 + i, panelValues[70 + i]); }
 }
 
 function panelInitValues() {
@@ -5323,7 +5323,7 @@ function panelInitValues() {
   sendPanelCurrent();
 }
 
-// Randomizes Seq Pitch 0-7 (16) or Seq Velo/Prm 0-7 (70) in the editor, and sends them, so that the editor shows the values
+// Randomizes Seq Pitch 0-7 (41) or Seq Velo/Prm 0-7 (70) in the editor, and sends them, so that the editor shows the values
 function panelRandomizeSteps(firstCC) {
   panelPushUndo();
   // Seq Pattern 4x4 (#62 at 64 and more): Seq Pitch/Velo/Prm 0-3 only (the pattern; 4-7 are the shifts), as PRA32-U2

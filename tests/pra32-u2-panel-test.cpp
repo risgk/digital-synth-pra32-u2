@@ -38,11 +38,21 @@ namespace midi {
 enum MidiType { Clock = 0xF8, Start = 0xFA, Stop = 0xFC };
 }
 
+// The other messages transmitted: [the status (0xB0: CC, 0xE0: Pitch Bend, 0xD0: Channel Pressure) | the channel - 1, data]
+struct TxMessage {
+  uint8_t status;
+  int     data_1;
+  int     data_2;
+};
+static std::vector<TxMessage> s_tx_messages;
+
 struct UartMidiStandIn {
   void sendNoteOn(uint8_t pitch, uint8_t velocity, uint8_t) { s_tx_notes.push_back({ velocity > 0, pitch, velocity, s_clock }); }
   void sendNoteOff(uint8_t pitch, uint8_t, uint8_t) { s_tx_notes.push_back({ false, pitch, 0, s_clock }); }
   void sendRealTime(midi::MidiType) {}
-  void sendControlChange(uint8_t, uint8_t, uint8_t) {}
+  void sendControlChange(uint8_t number, uint8_t value, uint8_t channel) { s_tx_messages.push_back({ static_cast<uint8_t>(0xB0 | (channel - 1)), number, value }); }
+  void sendPitchBend(int bend, uint8_t channel) { s_tx_messages.push_back({ static_cast<uint8_t>(0xE0 | (channel - 1)), bend, 0 }); }
+  void sendAfterTouch(uint8_t pressure, uint8_t channel) { s_tx_messages.push_back({ static_cast<uint8_t>(0xD0 | (channel - 1)), pressure, 0 }); }
 };
 static UartMidiStandIn UART_MIDI;
 
@@ -166,7 +176,7 @@ static void setup_panel() {
   panel_cc(62, 0);    // Seq Pattern: Std
   panel_cc(55, 100);  // Panel Play Velo
   for (int i = 0; i < 8; ++i) {
-    panel_cc(16 + i, static_cast<uint8_t>(30 + i * 8));  // Seq Pitch 0-7
+    panel_cc(41 + i, static_cast<uint8_t>(30 + i * 8));  // Seq Pitch 0-7
   }
 }
 
@@ -287,7 +297,7 @@ static void test_prb() {
 
   // The rests: Seq Pitch 0 and the steps not On, never played; with 127 (always) the others always
   set_all_velo_prm(127);
-  panel_cc(16 + 2, 0);  // Seq Pitch 2: Off
+  panel_cc(41 + 2, 0);  // Seq Pitch 2: Off
   panel_cc(93, 127 & ~(1 << (5 - 1)));  // Seq On Steps: the step 5 not On
   seq_restart();
   run_steps(64);
@@ -301,7 +311,7 @@ static void test_prb() {
   }
   check(rests_ok, "Prb: Seq Pitch 0 and the steps not On, rests");
   check(notes.size() == 48, "Prb: 127, all the other steps played (" + std::to_string(notes.size()) + " of 48)");
-  panel_cc(16 + 2, 30 + 2 * 8);
+  panel_cc(41 + 2, 30 + 2 * 8);
   panel_cc(93, 127);
 }
 
@@ -507,6 +517,52 @@ static void test_note_transpose() {
   check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 64, "Note On 60: Seq Transpose 0");
 }
 
+static bool tx_has(uint8_t status, int data_1, int data_2) {
+  for (const TxMessage& m : s_tx_messages) {
+    if ((m.status == status) && (m.data_1 == data_1) && (m.data_2 == data_2)) { return true; }
+  }
+  return false;
+}
+
+// The performance controls on the Panel Channel: forwarded to the channel of the Step Sequencer (Basic Channel 1, the
+// Main Synth; and transmitted with Panel MIDI Tx Nte), and reset on it when the channel moves (by Seq Ch Ofst)
+static void test_forward() {
+  s_tx_messages.clear();
+  panel_cc(1, 100);
+  check(g_synth.current_controller_value(MODULATION) == 100, "Forward: #1 to the Main Synth");
+  check(tx_has(0xB0, 1, 100), "Forward: #1 transmitted on Ch 1");
+  panel_cc(16, 90);
+  check(g_synth.current_controller_value(GEN_PURPOSE_1) == 90, "Forward: #16 (General Purpose 1) to the Main Synth");
+  check(g_synth.current_controller_value(SEQ_PITCH_0) == 30, "Forward: #16 not Seq Pitch 0 (now #41)");
+  panel_cc(64, 127);
+  check(g_synth.current_controller_value(SUSTAIN_PEDAL) == 127, "Forward: #64 to the Main Synth");
+  handlePitchBend(PANEL_CH, 1000);
+  run_loop();
+  check(tx_has(0xE0, 1000, 0), "Forward: Pitch Bend transmitted on Ch 1");
+  handleAfterTouchChannel(PANEL_CH, 80);
+  run_loop();
+  check(tx_has(0xD0, 80, 0), "Forward: Channel Pressure transmitted on Ch 1");
+
+  s_tx_messages.clear();
+  panel_cc(60, 8);  // Seq Ch Ofst: +1 (the Step Sequencer on Ch 2)
+  check(g_synth.current_controller_value(SUSTAIN_PEDAL) == 0, "Moved: #64 reset on Ch 1");
+  check(g_synth.current_controller_value(MODULATION) == 0, "Moved: #1 reset on Ch 1");
+  check(g_synth.current_controller_value(GEN_PURPOSE_1) == 90, "Moved: #16 kept on Ch 1");
+  check(tx_has(0xB0, 64, 0) && tx_has(0xB0, 1, 0) && tx_has(0xE0, 0, 0) && tx_has(0xD0, 0, 0), "Moved: reset transmitted on Ch 1");
+  check(!tx_has(0xB0, 16, 0), "Moved: #16 not reset");
+
+  s_tx_messages.clear();
+  panel_cc(64, 127);
+  check(tx_has(0xB1, 64, 127), "Forward: #64 on Ch 2 after the move");
+  check(g_synth.current_controller_value(SUSTAIN_PEDAL) == 0, "Forward: not to Ch 1 after the move");
+  panel_cc(64, 0);
+  panel_cc(60, 0);
+  panel_cc(16, 0);
+  s_tx_messages.clear();
+  run_loop();
+  check(s_tx_messages.empty(), "Moved back: nothing to reset (#64 off)");
+}
+
 // The values shown on the panel
 static void test_display() {
   check(display_text(SEQ_PRM_MODE, 0) == "Vel" && display_text(SEQ_PRM_MODE, 38) == "Vel" &&
@@ -583,6 +639,7 @@ int main() {
   std::printf("4x4\n");     test_4x4();
   std::printf("Rand\n");    test_rand();
   std::printf("Note\n");    test_note_transpose();
+  std::printf("Forward\n"); test_forward();
   std::printf("Display\n"); test_display();
 
   std::printf("%d of %d checks passed\n", s_checks - s_failures, s_checks);

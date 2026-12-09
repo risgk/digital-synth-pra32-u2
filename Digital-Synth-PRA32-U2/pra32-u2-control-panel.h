@@ -163,6 +163,8 @@ static INLINE void PRA32_U2_ControlPanel_copy_text(char* text, const char src[5]
 extern void handleNoteOn(byte channel, byte pitch, byte velocity);
 extern void handleNoteOff(byte channel, byte pitch, byte velocity);
 extern void handleControlChange(byte channel, byte number, byte value);
+extern void handlePitchBend(byte channel, int bend);
+extern void handleAfterTouchChannel(byte channel, byte pressure);
 extern void handleProgramChange(byte channel, byte number);
 extern uint8_t getCurrentControllerValue(byte channel, byte number);
 extern void getRandUint8Rrray(byte channel, uint8_t array[8]);
@@ -706,13 +708,22 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
 }
 
 // The notes that the panel plays: to the synth, and transmitted by Panel MIDI Tx
+// (not to the synth on the Panel Channel, where a Note On sets Seq Transpose: e.g. by Seq Ch Ofst, no synth there)
+static INLINE boolean PRA32_U2_ControlPanel_is_panel_ch(uint8_t channel) {
+  return (channel - 1) == ((g_midi_ch + 14) & 0x0F);
+}
+
 static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_note_on)(uint8_t channel, uint8_t pitch, uint8_t velocity) {
-  handleNoteOn(channel, pitch, velocity);
+  if (!PRA32_U2_ControlPanel_is_panel_ch(channel)) {
+    handleNoteOn(channel, pitch, velocity);
+  }
   PRA32_U2_ControlPanel_tx_note_on(channel, pitch, velocity);
 }
 
 static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_note_off)(uint8_t channel, uint8_t pitch) {
-  handleNoteOff(channel, pitch, 64);
+  if (!PRA32_U2_ControlPanel_is_panel_ch(channel)) {
+    handleNoteOff(channel, pitch, 64);
+  }
   PRA32_U2_ControlPanel_tx_note_off(channel, pitch);
 }
 
@@ -744,7 +755,9 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
           PRA32_U2_ControlPanel_tx_note_off(playing_ch, playing_pitch);  // transmitted: off and then on (the same note)
         }
         PRA32_U2_ControlPanel_note_on(channel, pitch, s_panel_play_note_velocity[n]);
-        handleNoteOff(playing_ch, playing_pitch, 64);
+        if (!PRA32_U2_ControlPanel_is_panel_ch(playing_ch)) {
+          handleNoteOff(playing_ch, playing_pitch, 64);
+        }
         if (!same) {
           PRA32_U2_ControlPanel_tx_note_off(playing_ch, playing_pitch);
         }
@@ -766,6 +779,115 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
       s_panel_play_note_trigger[n] = false;
     }
   }
+}
+
+// The performance controls on the Panel Channel (Pitch Bend, Channel Pressure, Modulation #1, Breath #2, Expression
+// #11, General Purpose 1-4 #16-19, Sustain #64, and Portamento Sw #65), forwarded to the channel of the Step Sequencer
+// (to the synth, and transmitted as the notes by Panel MIDI Tx Nte, C+N, and A+N), so that a keyboard on the Panel
+// Channel (the Note Ons: Seq Transpose) plays them too; when the channel changes, those forwarded (but General Purpose
+// 1-4, as Reset All Controllers) are reset on the channel before (e.g. not to keep the Sustain on)
+static uint8_t s_forwarded_ch   = 0;  // 1-16 (0: none)
+static uint8_t s_forwarded_bits = 0;  // bit 0: Pitch Bend, 1: Channel Pressure, 2-6: #1, #2, #11, #64, and #65 (not at the reset values)
+
+static INLINE int32_t PRA32_U2_ControlPanel_forwarded_bit(uint8_t number) {
+  switch (number) {
+  case MODULATION    : return 2;
+  case BTH_CONTROLLER: return 3;
+  case EXPRESSION    : return 4;
+  case SUSTAIN_PEDAL : return 5;
+  case PORTAMENTO_SW : return 6;
+  case GEN_PURPOSE_1 :
+  case GEN_PURPOSE_2 :
+  case GEN_PURPOSE_3 :
+  case GEN_PURPOSE_4 : return -1;  // forwarded, not reset
+  }
+  return -2;  // not forwarded
+}
+
+// The channel of the Step Sequencer for a forward, or 0 if not (the Panel Channel itself: not forwarded to itself)
+static uint8_t PRA32_U2_ControlPanel_forward_ch(uint32_t bit, boolean reset_value) {
+  uint8_t channel = PRA32_U2_ControlPanel_seq_ch();
+  if (PRA32_U2_ControlPanel_is_panel_ch(channel)) {
+    return 0;
+  }
+  if (bit < 8) {
+    s_forwarded_bits = reset_value ? (s_forwarded_bits & ~(1 << bit)) : (s_forwarded_bits | (1 << bit));
+  }
+  s_forwarded_ch = channel;
+  return channel;
+}
+
+static void PRA32_U2_ControlPanel_forward_control_change_to(uint8_t channel, uint8_t number, uint8_t value) {
+  handleControlChange(channel, number, value);
+  if (PRA32_U2_ControlPanel_midi_tx_index() >= 3) {  // Nte, C+N, and A+N
+#if defined(PRA32_U2_USE_USB_MIDI) && !defined(PRA32_U2_DISABLE_USB_MIDI_TRANSMITTION)
+    USB_MIDI.sendControlChange(number, value, channel);
+#endif  // defined(PRA32_U2_USE_USB_MIDI) && !defined(PRA32_U2_DISABLE_USB_MIDI_TRANSMITTION)
+
+#if defined(PRA32_U2_USE_UART_MIDI)
+    UART_MIDI.sendControlChange(number, value, channel);
+#endif  // defined(PRA32_U2_USE_UART_MIDI)
+  }
+}
+
+static void PRA32_U2_ControlPanel_forward_pitch_bend_to(uint8_t channel, int bend) {
+  handlePitchBend(channel, bend);
+  if (PRA32_U2_ControlPanel_midi_tx_index() >= 3) {  // Nte, C+N, and A+N
+#if defined(PRA32_U2_USE_USB_MIDI) && !defined(PRA32_U2_DISABLE_USB_MIDI_TRANSMITTION)
+    USB_MIDI.sendPitchBend(bend, channel);
+#endif  // defined(PRA32_U2_USE_USB_MIDI) && !defined(PRA32_U2_DISABLE_USB_MIDI_TRANSMITTION)
+
+#if defined(PRA32_U2_USE_UART_MIDI)
+    UART_MIDI.sendPitchBend(bend, channel);
+#endif  // defined(PRA32_U2_USE_UART_MIDI)
+  }
+}
+
+static void PRA32_U2_ControlPanel_forward_after_touch_to(uint8_t channel, uint8_t pressure) {
+  handleAfterTouchChannel(channel, pressure);
+  if (PRA32_U2_ControlPanel_midi_tx_index() >= 3) {  // Nte, C+N, and A+N
+#if defined(PRA32_U2_USE_USB_MIDI) && !defined(PRA32_U2_DISABLE_USB_MIDI_TRANSMITTION)
+    USB_MIDI.sendAfterTouch(pressure, channel);
+#endif  // defined(PRA32_U2_USE_USB_MIDI) && !defined(PRA32_U2_DISABLE_USB_MIDI_TRANSMITTION)
+
+#if defined(PRA32_U2_USE_UART_MIDI)
+    UART_MIDI.sendAfterTouch(pressure, channel);
+#endif  // defined(PRA32_U2_USE_UART_MIDI)
+  }
+}
+
+// Returns true if forwarded (a performance control)
+static boolean PRA32_U2_ControlPanel_forward_control_change(uint8_t number, uint8_t value) {
+  int32_t bit = PRA32_U2_ControlPanel_forwarded_bit(number);
+  if (bit == -2) {
+    return false;
+  }
+  uint8_t reset_value = (number == EXPRESSION) ? 127 : 0;
+  uint8_t channel = PRA32_U2_ControlPanel_forward_ch((bit < 0) ? 8 : bit, value == reset_value);
+  if (channel != 0) {
+    PRA32_U2_ControlPanel_forward_control_change_to(channel, number, value);
+  }
+  return true;
+}
+
+// Those forwarded reset on the channel before, if the channel of the Step Sequencer has changed (checked every loop)
+static INLINE void PRA32_U2_ControlPanel_reset_forwarded_if_moved() {
+  if ((s_forwarded_bits == 0) || (PRA32_U2_ControlPanel_seq_ch() == s_forwarded_ch)) {
+    return;
+  }
+  uint8_t channel = s_forwarded_ch;
+  uint8_t bits    = s_forwarded_bits;
+  s_forwarded_bits = 0;
+  if (PRA32_U2_ControlPanel_is_panel_ch(channel)) {  // the Panel Channel now (moved by Set Basic Ch): not to itself
+    return;
+  }
+  if (bits & 0x01) { PRA32_U2_ControlPanel_forward_pitch_bend_to(channel, 0); }
+  if (bits & 0x02) { PRA32_U2_ControlPanel_forward_after_touch_to(channel, 0); }
+  if (bits & 0x04) { PRA32_U2_ControlPanel_forward_control_change_to(channel, MODULATION    , 0  ); }
+  if (bits & 0x08) { PRA32_U2_ControlPanel_forward_control_change_to(channel, BTH_CONTROLLER, 0  ); }
+  if (bits & 0x10) { PRA32_U2_ControlPanel_forward_control_change_to(channel, EXPRESSION    , 127); }
+  if (bits & 0x20) { PRA32_U2_ControlPanel_forward_control_change_to(channel, SUSTAIN_PEDAL , 0  ); }
+  if (bits & 0x40) { PRA32_U2_ControlPanel_forward_control_change_to(channel, PORTAMENTO_SW , 0  ); }
 }
 
 static INLINE boolean PRA32_U2_ControlPanel_process_note_off_on() {
@@ -1094,7 +1216,7 @@ static          uint8_t  s_dump_index   = 0;
 
 static const uint8_t s_dump_panel_numbers[] = {  // in the order that PRA32-U2 Editor sends them (Send Panel)
   57, 58, 51, 52, 53, 54, 55, 56, 59, 60, 61, 62, 63, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95,
-  16, 17, 18, 19, 20, 21, 22, 23, 70, 71, 72, 73, 74, 75, 76, 77,
+  41, 42, 43, 44, 45, 46, 47, 48, 70, 71, 72, 73, 74, 75, 76, 77,
 };
 
 static uint8_t PRA32_U2_ControlPanel_panel_ch_target(uint8_t number);
@@ -2195,6 +2317,8 @@ INLINE void PRA32_U2_ControlPanel_update_control() {
 
   PRA32_U2_ControlPanel_update_control_seq();
 
+  PRA32_U2_ControlPanel_reset_forwarded_if_moved();
+
   boolean processed = PRA32_U2_ControlPanel_process_note_off_on();
   if (processed) {
     return;
@@ -2922,7 +3046,7 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
 // only those that the synth parameters use (the others are left for them), and avoid those that a DAW or a
 // keyboard may send by itself (e.g. Bank Select, RPN/NRPN, Data Entry, Modulation, Breath, Pan, Expression,
 // the pedals, and the Channel Mode Messages), not to change a parameter, nor to write to the flash, by chance:
-// - Parameters (set as by the panel): Seq Pitch 0-7 (#16-23), Seq Velo/Prm 0-7 (#70-77), the Panel Parameters
+// - Parameters (set as by the panel): Seq Pitch 0-7 (#41-48; #16-23 before v3.29.0), Seq Velo/Prm 0-7 (#70-77), the Panel Parameters
 //   (#51-56: Scale, Transpose, Play Mode, Play Pitch, Play Velo, and Pitch Ofst), and the other Step Sequencer Parameters (#85-90 and #92-94, the number + 37,
 //   Seq Pitch Ofst #95, Panel MIDI Tx #59, Seq Ch Ofst #60, Seq Transpose #61, Seq Pattern #62, and Seq Prm Mode #63); Panel Target Ch (#58, PRA32-U2/M/P: the channel
 //   that the panel selects, as the Basic Channel + the value) is only for the Panel Channel
@@ -2935,11 +3059,13 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
 // - Panel Play (#111): 64-127 as the Play key pressed (Key Mode) or the Step Sequencer started (Seq and K+S),
 //   and 0-63 as released or stopped; in Drn, 64-127 retriggers the note
 // - Note On: Seq Transpose by the note (60 as 0), kept after the Note Off (see PRA32_U2_ControlPanel_on_panel_ch_note_on())
+// - Performance controls (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65): forwarded to the channel of
+//   the Step Sequencer (see PRA32_U2_ControlPanel_forward_control_change()); not Polyphonic Key Pressure
 #if defined(PRA32_U2_USE_CONTROL_PANEL)
 static uint8_t s_panel_ch_basic_ch = 0xFF;  // MIDI Basic Ch (#57) to set by Set Basic Ch (#114), none at first
 
 static uint8_t PRA32_U2_ControlPanel_panel_ch_target(uint8_t number) {
-  if ((number >= 16) && (number <= 23)) { return SEQ_PITCH_0 + (number - 16); }
+  if ((number >= 41) && (number <= 48)) { return SEQ_PITCH_0 + (number - 41); }
   if ((number >= 70) && (number <= 77)) { return SEQ_VELO_0  + (number - 70); }
 
   switch (number) {
@@ -3029,6 +3155,10 @@ void PRA32_U2_ControlPanel_on_panel_ch_control_change(uint8_t number, uint8_t va
     return;
   }
 
+  if (PRA32_U2_ControlPanel_forward_control_change(number, value)) {  // a performance control: to the Step Sequencer
+    return;
+  }
+
   uint8_t control_target = PRA32_U2_ControlPanel_panel_ch_target(number);
   if (control_target == 0xFF) {
     return;
@@ -3061,6 +3191,32 @@ void PRA32_U2_ControlPanel_on_panel_ch_note_on(uint8_t pitch, uint8_t velocity)
   }
 
   g_synth.control_change(SEQ_TRANSPOSE, static_cast<uint8_t>(minimum(pitch, 120) + 4));
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
+}
+
+// Pitch Bend and Channel Pressure on the Panel Channel: forwarded to the channel of the Step Sequencer (see
+// PRA32_U2_ControlPanel_forward_control_change())
+void PRA32_U2_ControlPanel_on_panel_ch_pitch_bend(int bend)
+{
+  static_cast<void>(bend);
+
+#if defined(PRA32_U2_USE_CONTROL_PANEL)
+  uint8_t channel = PRA32_U2_ControlPanel_forward_ch(0, bend == 0);
+  if (channel != 0) {
+    PRA32_U2_ControlPanel_forward_pitch_bend_to(channel, bend);
+  }
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
+}
+
+void PRA32_U2_ControlPanel_on_panel_ch_after_touch_channel(uint8_t pressure)
+{
+  static_cast<void>(pressure);
+
+#if defined(PRA32_U2_USE_CONTROL_PANEL)
+  uint8_t channel = PRA32_U2_ControlPanel_forward_ch(1, pressure == 0);
+  if (channel != 0) {
+    PRA32_U2_ControlPanel_forward_after_touch_to(channel, pressure);
+  }
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
 }
 

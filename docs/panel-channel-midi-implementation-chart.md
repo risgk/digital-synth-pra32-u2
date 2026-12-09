@@ -18,13 +18,18 @@
 |              Note OFF         | x             | x             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
 | After        Key's            | x             | x             |                                       |
-| Touch        Ch's             | x             | x             |                                       |
+| Touch        Ch's             | x             | o             | Forwarded $12                         |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Pitch Bend                    | x             | x             |                                       |
+| Pitch Bend                    | x             | o             | Forwarded $12                         |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Control                 16-23 | x             | o             | Seq Pitch 0-7                         |
+| Control                     1 | x             | o             | Modulation $12                        |
+| Change $9                   2 | x             | o             | Breath Controller $12                 |
+|                            11 | x             | o             | Expression $12                        |
+|                         16-19 | x             | o             | General Purpose 1-4 $12               |
 |                               |               |               |                                       |
-| Change $9                  51 | x             | o             | Panel Scale [Maj|Min|Mel|MaP|MiP|Chr] |
+|                         41-48 | x             | o             | Seq Pitch 0-7 $13                     |
+|                               |               |               |                                       |
+|                            51 | x             | o             | Panel Scale [Maj|Min|Mel|MaP|MiP|Chr] |
 |                            52 | x             | o             | Panel Transpose [- to +]              |
 |                            53 | x             | o             | Panel Play Mode $8                    |
 |                            54 | x             | o             | Panel Play Pitch                      |
@@ -38,6 +43,9 @@
 |                            61 | x             | o             | Seq Transpose [- to +]                |
 |                            62 | x             | o             | Seq Pattern [Std|4x4]                 |
 |                            63 | x             | o             | Seq Prm Mode [Vel|-|-|Prb|-|Gat]      |
+|                               |               |               |                                       |
+|                            64 | x             | o             | Sustain Pedal $12                     |
+|                            65 | x             | o             | Portamento Sw $12                     |
 |                               |               |               |                                       |
 |                         70-77 | x             | o             | Seq Velo/Prm 0-7                      |
 |                               |               |               |                                       |
@@ -119,6 +127,12 @@
 |                               | $11: Note On: Seq Transpose by the note (60 as 0, e.g. 48 as -12;     |
 |                               |   -60 to +60: 120 and up as +60), as by #61; kept after the Note Off  |
 |                               |   (latched); the velocity is ignored (0 as the Note Off)              |
+|                               | $12: Forwarded to the channel of the Step Sequencer (the channel that |
+|                               |   the panel selects + Seq Ch Ofst; not to the Panel Channel itself),  |
+|                               |   to the synth, and transmitted with Panel MIDI Tx Nte, C+N, and A+N; |
+|                               |   when the channel moves, those forwarded are reset on the channel    |
+|                               |   before (but #16-19, as by Reset All Controllers)                    |
+|                               | $13: #16-23 before v3.29.0                                            |
 +-------------------------------+-----------------------------------------------------------------------+
   Mode 1: Omni On,  Poly          Mode 2: Omni On,  Mono          o: Yes                                 
   Mode 3: Omni Off, Poly          Mode 4: Omni Off, Mono          x: No                                  
