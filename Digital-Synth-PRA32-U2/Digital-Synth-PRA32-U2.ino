@@ -649,6 +649,11 @@ void __not_in_flash_func(handleNoteOn)(byte channel, byte pitch, byte velocity)
   if ((channel - 1) == g_midi_ch) {
     processPendingProgramChange();
     g_synth.note_on(pitch, velocity);
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  } else if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (see PRA32_U2_ControlPanel_on_panel_ch_note_on())
+    processPendingProgramChange();
+    PRA32_U2_ControlPanel_on_panel_ch_note_on(pitch, velocity);
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
   }
 }
 

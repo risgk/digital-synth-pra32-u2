@@ -527,6 +527,13 @@ static void __not_in_flash_func(handleNoteOnNow)(byte channel, byte pitch, byte 
 {
   processAllPendingProgramChanges();
 
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (see PRA32_U2_ControlPanel_on_panel_ch_note_on())
+    PRA32_U2_ControlPanel_on_panel_ch_note_on(pitch, velocity);
+    return;
+  }
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+
   uint32_t first, last;
   switch (noteRoute(channel, first, last)) {
   case ROUTE_SYNTH:

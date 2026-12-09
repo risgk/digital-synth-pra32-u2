@@ -10,6 +10,8 @@
       (e.g. Vel 0 shifted by +40: the velocity 40); the steps not On by Seq On Steps stay silent
         - **Not compatible**: a step of Seq Velo 0 is played with a shift up, and one shifted to 0 or below is silent; Seq Pitch 0 for the rests
     - PRA32-U2/P: Seq Rand Velo is now Seq Rand V/P, which randomizes Seq Velo/Prm 0-3 (the pattern) alone with Seq Pattern 4x4, as Seq Rand Pitch
+    - PRA32-U2/P: a Note On on the Panel Channel sets Seq Transpose by the note (60 as 0, e.g. 48 as -12; kept after the Note Off),
+      so that a keyboard transposes the Step Sequencer; PRA32-U2 Editor follows it from MIDI In
     - PRA32-U2 Editor: the 7 markers of Seq Velo/Prm 0-7 (the 7 choices of Prb and Gat, and the center), snapped to with Prb and Gat
     - The choices reserved for the future are shown as "-" (e.g. Voice Mode [Pol|-|-|Mon|LP|Lgt], [Pol|Pol|Mon|Mon|LP|Lgt] before),
       working as the choice next to them, as before

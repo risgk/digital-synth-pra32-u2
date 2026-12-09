@@ -1977,6 +1977,11 @@ function onMIDIMessage(event) {
     panelOnReceiveValue(event.data[1], event.data[2]);  // the panel parameters (e.g. by Get Panel)
   }
 
+  // A Note On on the Panel Channel: Seq Transpose by the note (60 as 0), as PRA32-U2 takes it (passed on)
+  if ((event.data[0] == (NOTE_ON | panelCCCh())) && (event.data.length >= 3) && (event.data[2] > 0)) {
+    panelOnReceiveValue(61, Math.min(event.data[1] + 4, 127));
+  }
+
   if (event.data[0] == (CONTROL_CHANGE | midi_ch)) {
     var number = event.data[1];
     var value = event.data[2];
@@ -5209,7 +5214,7 @@ const PANEL_NAME_TOOLTIPS = {
   62: "Std: Standard, 4x4: Seq Pitch/Velo/Prm 0-3 as the pattern, and 4-7 as the shifts",
   63: "What Seq Velo/Prm 0-7 are: Vel: the velocity, Prb: the probability, Gat: the gate time (with Prb and Gat, the velocity is Panel Play Velo)",
   95: "Added to Seq Pitch 0-7 (-60 to +60), and to Panel Pitch Ofst",
-  61: "Semitones, added to Panel Transpose",
+  61: "Semitones, added to Panel Transpose; set by a Note On on the Panel CC Ch too (60 as 0, kept after the Note Off)",
   93: "Bit 0: Step 1 On, ..., bit 6: Step 7 On (Step 0 always On); with Seq Pattern 4x4 too (Step 4-7: the pattern again)",
   90: "Bit 0: Step 1 Active, ..., bit 6: Step 7 Active (Step 0 always Active)",
 };

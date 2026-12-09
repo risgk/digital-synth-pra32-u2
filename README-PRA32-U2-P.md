@@ -166,6 +166,7 @@
         - NOTE: More modes may be added (in the 6 choices: Vel, Vel, Prb, Prb, Gat, and Gat)
     - Seq Pitch Ofst (Offset) [- to +]: Offset Seq Pitch 0-7 (min -60 to max +60), added to Panel Pitch Ofst
     - Seq Transpose [- to +]: Transpose Seq Pitch 0-7, added to Panel Transpose (e.g. -12 for the Step Sequencer an octave lower than the Play Key)
+        - Also set by a Note On on the [Panel Channel](#panel-channel) (60 as 0)
     - Seq On Steps: bit 0 is Step 1 On, ..., bit 6 is Step 7 On (Step 0 is always On)
     - Seq Act Steps (Active Steps): bit 0 is Step 1 Active, ..., bit 6 is Step 7 Active (Step 0 is always Active)
     - Seq Pitch 0-7: 0 is Off (a rest), 1-4 is lowest, 124-127 is highest
@@ -227,6 +228,8 @@
   and the operations (Write Panel Prms, Seq Rand Pitch, etc.), as the panel does: see the [MIDI Implementation Chart of the Panel Channel](./docs/panel-channel-midi-implementation-chart.md)
     - Enabled by default: comment out `#define PRA32_U2_USE_PANEL_CHANNEL` not to use it
     - The CC numbers are only those that the synth parameters use (the others are left free), except those that a DAW or a keyboard may send by itself
+    - A Note On on the Panel Channel sets Seq Transpose by the note (60 as 0, e.g. 48 as -12), kept after the Note Off (the velocity is ignored),
+      so that a keyboard transposes the Step Sequencer; it takes effect as Seq Transpose does (at the start of the loop, or of each shift with 4x4)
 - "Panel & Step Sequencer" of [PRA32-U2 Editor](./README.md#pra32-u2-editor) (hidden by default) edits them by the Panel Channel
   (also those of PRA32-U2/M/P Web (Built-in))
     - "Basic Ch": that of PRA32-U2 (not "MIDI Ch" of the editor); "Set Basic Ch (to Device)" changes it on PRA32-U2 too (kept by Write)
@@ -244,6 +247,7 @@
       so that the editor and PRA32-U2 keep the same values: Seq Rand Pitch and V/P (CC #112, #113) and Init Panel Prms (CC #104) are done by the editor
       instead (as its buttons, with the values sent); Set Basic Ch (CC #114) is passed on, and the Basic Ch of the editor follows it; Panel Play
       and Panel Key (CC #111, #110) are passed on, and shown. After Read Panel Prms or Undo Read (CC #103, #106), get the values by Get Panel
+    - A Note On on the Panel Channel from MIDI In (e.g. a MIDI keyboard) is passed on, and the editor sets Seq Transpose as PRA32-U2 does
     - The values are kept (in the browser, and in the files of Export) by the names of the panel parameters (e.g. "SEQ_TEMPO"), as the synth parameters are
     - "Key" plays Panel Play Pitch while pressed (Panel Key, CC #110), as the Play Key in Key Mode and K+S; "Play" ("Seq Play" in K+S and Seq Mode)
       starts and stops (Panel Play, CC #111) the note in Key Mode, or the Step Sequencer in K+S and Seq Mode; in Drn, both retrigger the note

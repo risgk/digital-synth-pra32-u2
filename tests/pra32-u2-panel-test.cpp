@@ -463,6 +463,44 @@ static void test_rand() {
   panel_cc(62, 0);
 }
 
+// A Note On on the Panel Channel: Seq Transpose by the note (60 as 0), kept after the Note Off, and none by velocity 0
+static void test_note_transpose() {
+  panel_cc(63, 0);   // Seq Prm Mode: Vel
+  set_all_velo_prm(100);
+  panel_cc(61, 64);  // Seq Transpose: 0
+  seq_restart();
+  run_steps(8);
+  std::vector<PlayedNote> before = played_notes();
+
+  handleNoteOn(PANEL_CH, 48, 100);
+  run_loop();
+  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 52, "Note On 48: Seq Transpose -12");
+  handleNoteOff(PANEL_CH, 48, 64);
+  run_loop();
+  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 52, "Note Off: Seq Transpose kept (latched)");
+  handleNoteOn(PANEL_CH, 72, 0);
+  run_loop();
+  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 52, "Note On of velocity 0: nothing");
+
+  seq_restart();
+  run_steps(8);
+  std::vector<PlayedNote> after = played_notes();
+  check((before.size() == 8) && (after.size() == 8), "Note On 48: 8 notes");
+  for (size_t i = 0; (i < before.size()) && (i < after.size()); ++i) {
+    check(after[i].pitch + 12 == before[i].pitch, "Note On 48: the step " + std::to_string(i) + " an octave lower");
+  }
+
+  handleNoteOn(PANEL_CH, 0, 1);
+  run_loop();
+  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 4, "Note On 0: Seq Transpose -60");
+  handleNoteOn(PANEL_CH, 127, 127);
+  run_loop();
+  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 127, "Note On 127: Seq Transpose +63");
+  handleNoteOn(PANEL_CH, 60, 64);
+  run_loop();
+  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 64, "Note On 60: Seq Transpose 0");
+}
+
 // The values shown on the panel
 static void test_display() {
   check(display_text(SEQ_PRM_MODE, 0) == "Vel" && display_text(SEQ_PRM_MODE, 38) == "Vel" &&
@@ -538,6 +576,7 @@ int main() {
   std::printf("Prb\n");     test_prb();
   std::printf("4x4\n");     test_4x4();
   std::printf("Rand\n");    test_rand();
+  std::printf("Note\n");    test_note_transpose();
   std::printf("Display\n"); test_display();
 
   std::printf("%d of %d checks passed\n", s_checks - s_failures, s_checks);

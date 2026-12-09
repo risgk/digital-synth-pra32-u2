@@ -2934,6 +2934,7 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
 //   in Drn (Drone Mode), 64-127 retriggers the note (always on); nothing in Seq Mode
 // - Panel Play (#111): 64-127 as the Play key pressed (Key Mode) or the Step Sequencer started (Seq and K+S),
 //   and 0-63 as released or stopped; in Drn, 64-127 retriggers the note
+// - Note On: Seq Transpose by the note (60 as 0), kept after the Note Off (see PRA32_U2_ControlPanel_on_panel_ch_note_on())
 #if defined(PRA32_U2_USE_CONTROL_PANEL)
 static uint8_t s_panel_ch_basic_ch = 0xFF;  // MIDI Basic Ch (#57) to set by Set Basic Ch (#114), none at first
 
@@ -3044,6 +3045,22 @@ void PRA32_U2_ControlPanel_on_panel_ch_control_change(uint8_t number, uint8_t va
       s_ready_to_execute[number] = false;
     }
   }
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
+}
+
+// A Note On of the Panel Channel: Seq Transpose by the note (60 as 0, e.g. 48 as -12, -60 to +63), as by #61 (taking
+// effect as it does), and kept after the Note Off; a Note On of velocity 0 (a Note Off) does nothing
+void PRA32_U2_ControlPanel_on_panel_ch_note_on(uint8_t pitch, uint8_t velocity)
+{
+  static_cast<void>(pitch);
+  static_cast<void>(velocity);
+
+#if defined(PRA32_U2_USE_CONTROL_PANEL)
+  if (velocity == 0) {
+    return;
+  }
+
+  g_synth.control_change(SEQ_TRANSPOSE, static_cast<uint8_t>(minimum(pitch + 4, 127)));
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
 }
 
