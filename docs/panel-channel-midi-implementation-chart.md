@@ -118,7 +118,8 @@
 |                               |   Seq 116-127; Drn (Drone Mode): Key Mode with the note always on     |
 |                               |   (Panel Play Pitch Off stops it; the Play key retriggers it)         |
 |                               | $9 : Transmitted by Dump Panel: the values now of the Panel and Step  |
-|                               |   Sequencer Parameters (all but the operations, #102-106 and #110-116)|
+|                               |   Sequencer Parameters (all but the operations, #102-106 and #110-116,|
+|                               |   and the performance controls, $12)                                  |
 |                               | $10: The values now as Control Changes, by the port that it came from |
 |                               |   (USB MIDI or UART MIDI), at once: Dump Synth: those of the synth of |
 |                               |   the Basic Channel + the value (0-3, a synth that the channel goes   |

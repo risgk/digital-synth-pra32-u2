@@ -18,19 +18,19 @@
 |              Note OFF         | x $11         | o             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
 | After        Key's            | x             | o             |                                       |
-| Touch        Ch's             | x             | o             |                                       |
+| Touch        Ch's             | x $14         | o             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Pitch Bend                    | x             | o             |                                       |
+| Pitch Bend                    | x $14         | o             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Control                     1 | x             | o             | Modulation Wheel                      |
-| Change $13                  2 | x             | o             | Breath Controller                     |
-|                            11 | x             | o             | Expression                            |
-|                            64 | x             | o             | Sustain Pedal [Off|On]                |
-|                            65 | x             | o             | Portamento Switch [Off|On] $7         |
-|                            16 | x             | o             | General Purpose Controller 1 $12      |
-|                            17 | x             | o             | General Purpose Controller 2 $12      |
-|                            18 | x             | o             | General Purpose Controller 3 $12      |
-|                            19 | x             | o             | General Purpose Controller 4 $12      |
+| Control                     1 | x $14         | o             | Modulation Wheel                      |
+| Change $13                  2 | x $14         | o             | Breath Controller                     |
+|                            11 | x $14         | o             | Expression                            |
+|                            64 | x $14         | o             | Sustain Pedal [Off|On]                |
+|                            65 | x $14         | o             | Portamento Switch [Off|On] $7         |
+|                            16 | x $14         | o             | General Purpose Controller 1 $12      |
+|                            17 | x $14         | o             | General Purpose Controller 2 $12      |
+|                            18 | x $14         | o             | General Purpose Controller 3 $12      |
+|                            19 | x $14         | o             | General Purpose Controller 4 $12      |
 |                               |               |               |                                       |
 |                           102 | x             | o             | Osc 1 Wave [Saw|Sqr|Tri|Sin|WT|Pls]   |
 |                            23 | x             | o             | Mixer Noise/Sub Osc [N to S]          |
@@ -181,6 +181,10 @@
 |                               |   synth parameters (all but #1, 2, 11, 64, 65, 16-19, 87, 106, and    |
 |                               |   111-119), e.g. for Get Current of PRA32-U2 Editor (see              |
 |                               |   README-PRA32-U2-P.md)                                               |
+|                               | $14: o in PRA32-U2/P by Panel MIDI Tx (Nte, C+N, and A+N): those on   |
+|                               |   the Panel Channel (Polyphonic Key Pressure as Channel Pressure),    |
+|                               |   forwarded to the channel that the panel plays (see                  |
+|                               |   panel-channel-midi-implementation-chart.md)                         |
 +-------------------------------+-----------------------------------------------------------------------+
   Mode 1: Omni On,  Poly          Mode 2: Omni On,  Mono          o: Yes                                 
   Mode 3: Omni Off, Poly          Mode 4: Omni Off, Mono          x: No                                  
