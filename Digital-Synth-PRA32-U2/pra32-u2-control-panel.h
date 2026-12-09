@@ -40,8 +40,6 @@ static          uint32_t s_prog_plus_key_current_value;
 // on, which Panel Play Pitch Off stops, and the Play key retriggers)
 static          uint8_t  s_play_mode                = 0;
 static          boolean  s_key_held                 = false;  // the Play key (or Panel Play) playing, in Key and K+S
-static          int8_t   s_panel_pit_ofst           = 0;
-static          int8_t   s_seq_pit_ofst             = 0;
 static          uint8_t  s_seq_step_clock_candidate = 12;
 static          uint8_t  s_seq_step_clock           = 12;
 static          uint8_t  s_seq_gate_time            = 6;
@@ -910,8 +908,6 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
 
   if (PRA32_U2_ControlPanel_mode_is_key()) {  // Key and Drn
     s_index_scale     = index_scale;
-    s_panel_pit_ofst  = panel_pit_ofst;
-    s_seq_pit_ofst    = 0;
   }
 
   new_pitch = PRA32_U2_ControlPanel_calc_scaled_pitch(index_scale, new_pitch, panel_pit_ofst, 0);
@@ -935,8 +931,9 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
   }
 }
 
-// The pitch of the Step Sequencer (Seq and K+S): by the panel parameters at the start of the loop (of each shift with
-// 4x4), but Panel Transpose and Seq Transpose, by the values now (from the next step)
+// The pitch of the Step Sequencer (Seq and K+S): by Panel Scale at the start of the loop (of each shift with 4x4), and by
+// the other panel parameters (Panel Pitch Ofst, Seq Pitch Ofst, Panel Transpose, and Seq Transpose), the values now (from the
+// next step)
 static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_update_seq_pitch)(bool progress_seq_step) {
   uint32_t index = s_seq_step & (s_seq_pattern_4x4 ? 0x03 : 0x07);
   uint8_t new_pitch    = g_synth.current_controller_value(SEQ_PITCH_0      + index);
@@ -964,7 +961,8 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
     new_velocity = 0;
   }
 
-  new_pitch = PRA32_U2_ControlPanel_calc_scaled_pitch(s_index_scale, new_pitch, s_panel_pit_ofst, s_seq_pit_ofst, shift_ofst);
+  new_pitch = PRA32_U2_ControlPanel_calc_scaled_pitch(s_index_scale, new_pitch, g_synth.current_controller_value(PANEL_PIT_OFST) - 64,
+                                                      g_synth.current_controller_value(SEQ_PIT_OFST) - 64, shift_ofst);
 
   if (new_pitch == 0xFF) {  // Seq Pitch 0 (Off): a rest, whichever Seq Prm Mode
     s_panel_play_note_pitch[NOTE_SEQ] = 0xFF;
@@ -1102,8 +1100,6 @@ static INLINE void PRA32_U2_ControlPanel_seq_clock() {
 
     if (update_scale) {
       s_index_scale     = PRA32_U2_ControlPanel_get_index_scale();
-      s_panel_pit_ofst  = g_synth.current_controller_value(PANEL_PIT_OFST ) - 64;
-      s_seq_pit_ofst    = g_synth.current_controller_value(SEQ_PIT_OFST   ) - 64;
     }
 
     PRA32_U2_ControlPanel_update_pitch(true);
@@ -3063,7 +3059,8 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
 //   in Drn (Drone Mode), 64-127 retriggers the note (always on); nothing in Seq Mode
 // - Panel Play (#111): 64-127 as the Play key pressed (Key Mode) or the Step Sequencer started (Seq and K+S),
 //   and 0-63 as released or stopped; in Drn, 64-127 retriggers the note
-// - Note On: Seq Transpose by the note (60 as 0), kept after the Note Off (see PRA32_U2_ControlPanel_on_panel_ch_note_on())
+// - Note On: Seq Pitch Ofst and Seq Transpose by the note (60 as 0), kept after the Note Off (see
+//   PRA32_U2_ControlPanel_on_panel_ch_note_on())
 // - Performance controls (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65): forwarded to the channel that
 //   the panel plays (see PRA32_U2_ControlPanel_forward_control_change()); Polyphonic Key Pressure as Channel Pressure
 //   (the last value, of any key)
@@ -3184,8 +3181,10 @@ void PRA32_U2_ControlPanel_on_panel_ch_control_change(uint8_t number, uint8_t va
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
 }
 
-// A Note On of the Panel Channel: Seq Transpose by the note (60 as 0, e.g. 48 as -12, -60 to +60: 120 and up as +60), as by #61 (taking
-// effect from the next step), and kept after the Note Off; a Note On of velocity 0 (a Note Off) does nothing
+// A Note On of the Panel Channel: the note (60 as 0, -60 to +60: 120 and up as +60) by the octaves as Seq Transpose (#61: -60 to +60,
+// by 12), and within the octave as Seq Pitch Ofst (#95: 0 to +55, 5 a semitone), so that the pitches go by Panel Scale (e.g. 62 as
+// a step of the scale up: C to D, and E to F, in Major), and as Seq Transpose with Chromatic; taking effect from the next step, and
+// kept after the Note Off; a Note On of velocity 0 (a Note Off) does nothing
 void PRA32_U2_ControlPanel_on_panel_ch_note_on(uint8_t pitch, uint8_t velocity)
 {
   static_cast<void>(pitch);
@@ -3196,7 +3195,10 @@ void PRA32_U2_ControlPanel_on_panel_ch_note_on(uint8_t pitch, uint8_t velocity)
     return;
   }
 
-  g_synth.control_change(SEQ_TRANSPOSE, static_cast<uint8_t>(minimum(pitch, 120) + 4));
+  int32_t note   = static_cast<int32_t>(minimum(pitch, 120)) - 60;  // -60 to +60
+  int32_t octave = (note >= 0) ? (note / 12) : -((-note + 11) / 12);  // floor(note / 12): -5 to +5
+  g_synth.control_change(SEQ_TRANSPOSE, static_cast<uint8_t>(64 + (octave * 12)));
+  g_synth.control_change(SEQ_PIT_OFST , static_cast<uint8_t>(64 + ((note - (octave * 12)) * 5)));
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
 }
 

@@ -1984,9 +1984,13 @@ function onMIDIMessage(event, displayOnly) {
     panelOnReceiveValue(event.data[1], event.data[2]);  // the panel parameters (e.g. by Get Panel)
   }
 
-  // A Note On on the Panel Channel: Seq Transpose by the note (60 as 0), as PRA32-U2 takes it (passed on)
+  // A Note On on the Panel Channel: by the note (60 as 0, -60 to +60), the octaves as Seq Transpose and within the octave as
+  // Seq Pitch Ofst (5 a semitone), as PRA32-U2 takes it (passed on)
   if ((event.data[0] == (NOTE_ON | panelCCCh())) && (event.data.length >= 3) && (event.data[2] > 0)) {
-    panelOnReceiveValue(61, Math.min(event.data[1], 120) + 4);  // -60 to +60
+    var note = Math.min(event.data[1], 120) - 60;
+    var octave = Math.floor(note / 12);
+    panelOnReceiveValue(61, 64 + (octave * 12));
+    panelOnReceiveValue(95, 64 + ((note - (octave * 12)) * 5));
   }
 
   if (event.data[0] == (CONTROL_CHANGE | midi_ch)) {
@@ -5223,8 +5227,8 @@ const PANEL_NAME_TOOLTIPS = {
   88: "Steps (with Seq Pattern 4x4, the length of each shift)",
   62: "Std: Standard, 4x4: Seq Pitch/Velo/Prm 0-3 as the pattern, and 4-7 as the shifts",
   63: "What Seq Velo/Prm 0-7 are: Vel: the velocity, Prb: the probability, Gat: the gate time (with Prb and Gat, the velocity is Panel Play Velo)",
-  95: "Added to Seq Pitch 0-7 (-60 to +60), and to Panel Pitch Ofst",
-  61: "Semitones, added to Panel Transpose; set by a Note On on the Panel CC Ch too (60 as 0, -60 to +60, kept after the Note Off)",
+  95: "Added to Seq Pitch 0-7 (-60 to +60), and to Panel Pitch Ofst; set by a Note On on the Panel CC Ch too (within the octave, 5 a semitone: 0 to +55)",
+  61: "Semitones, added to Panel Transpose; set by a Note On on the Panel CC Ch too (60 as 0, the octaves: -60 to +60, by 12; within the octave as Seq Pitch Ofst; kept after the Note Off)",
   93: "Bit 0: Step 1 On, ..., bit 6: Step 7 On (Step 0 always On); with Seq Pattern 4x4 too (Step 4-7: the pattern again)",
   90: "Bit 0: Step 1 Active, ..., bit 6: Step 7 Active (Step 0 always Active)",
 };

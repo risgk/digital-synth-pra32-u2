@@ -473,7 +473,7 @@ static void test_rand() {
   panel_cc(62, 0);
 }
 
-// A Note On on the Panel Channel: Seq Transpose by the note (60 as 0), kept after the Note Off, and none by velocity 0
+// A Note On on the Panel Channel: Seq Transpose and Seq Pitch Ofst by the note (60 as 0), kept after the Note Off, and none by velocity 0
 static void test_note_transpose() {
   panel_cc(63, 0);   // Seq Prm Mode: Vel
   set_all_velo_prm(100);
@@ -519,21 +519,45 @@ static void test_note_transpose() {
   }
   panel_cc(52, 64);
 
-  handleNoteOn(PANEL_CH, 0, 1);
+  // The octaves as Seq Transpose, and within the octave as Seq Pitch Ofst (5 a semitone)
+  const int cases[][3] = { { 0, 4, 64 }, { 127, 124, 64 }, { 120, 124, 64 }, { 119, 112, 119 }, { 59, 52, 119 },
+                           { 61, 64, 69 }, { 62, 64, 74 }, { 71, 64, 119 }, { 60, 64, 64 } };
+  for (const auto& c : cases) {
+    handleNoteOn(PANEL_CH, c[0], 100);
+    run_loop();
+    check((g_synth.current_controller_value(SEQ_TRANSPOSE) == c[1]) && (g_synth.current_controller_value(SEQ_PIT_OFST) == c[2]),
+          "Note On " + std::to_string(c[0]) + ": Seq Transpose " + std::to_string(c[1] - 64) + ", Seq Pitch Ofst " +
+          std::to_string(c[2] - 64) + " (" + std::to_string(g_synth.current_controller_value(SEQ_TRANSPOSE) - 64) + ", " +
+          std::to_string(g_synth.current_controller_value(SEQ_PIT_OFST) - 64) + ")");
+  }
+
+  // With Chromatic, a semitone each, from the next step: +1 after step 2, +2 after step 5, and Panel Pitch Ofst +1 (5)
+  // after step 6
+  panel_cc(51, 127);  // Panel Scale: Chromatic
+  seq_restart();
+  run_steps(8);
+  std::vector<PlayedNote> chromatic = played_notes();
+  seq_restart();
+  run_steps(2);
+  handleNoteOn(PANEL_CH, 61, 100);
   run_loop();
-  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 4, "Note On 0: Seq Transpose -60");
-  handleNoteOn(PANEL_CH, 127, 127);
+  run_steps(3);
+  handleNoteOn(PANEL_CH, 62, 100);
   run_loop();
-  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 124, "Note On 127: Seq Transpose +60");
-  handleNoteOn(PANEL_CH, 120, 127);
+  run_steps(1);
+  panel_cc(56, 69);  // Panel Pitch Ofst: +5
+  run_steps(2);
+  std::vector<PlayedNote> semitones = played_notes();
+  check((chromatic.size() == 8) && (semitones.size() == 8), "Chromatic: 8 notes");
+  for (size_t i = 0; (i < semitones.size()) && (i < chromatic.size()); ++i) {
+    int expected = chromatic[i].pitch + ((i >= 5) ? 2 : (i >= 2) ? 1 : 0) + ((i >= 6) ? 1 : 0);
+    check(semitones[i].pitch == expected, "Chromatic: the step " + std::to_string(i) + " (" +
+          std::to_string(semitones[i].pitch) + ", " + std::to_string(expected) + " expected)");
+  }
+  handleNoteOn(PANEL_CH, 60, 100);
   run_loop();
-  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 124, "Note On 120: Seq Transpose +60");
-  handleNoteOn(PANEL_CH, 119, 127);
-  run_loop();
-  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 123, "Note On 119: Seq Transpose +59");
-  handleNoteOn(PANEL_CH, 60, 64);
-  run_loop();
-  check(g_synth.current_controller_value(SEQ_TRANSPOSE) == 64, "Note On 60: Seq Transpose 0");
+  panel_cc(56, 64);
+  panel_cc(51, 0);  // Panel Scale: Major
 }
 
 static bool tx_has(uint8_t status, int data_1, int data_2) {

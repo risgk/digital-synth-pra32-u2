@@ -11,7 +11,7 @@
 |              Messages         | x             | x             |                                       |
 |              Altered          | ************* |               |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Note                          | x             | 0-127         | Seq Transpose $11                     |
+| Note                          | x             | 0-127         | Seq Transpose, Seq Pitch Ofst $11     |
 | Number       : True Voice     | ************* | x             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
 | Velocity     Note ON          | x             | x             |                                       |
@@ -125,9 +125,10 @@
 |                               |   the Basic Channel + the value (0-3, a synth that the channel goes   |
 |                               |   to), on the channel; Dump Panel: those of the Panel and Step        |
 |                               |   Sequencer Parameters, on the Panel Channel                          |
-|                               | $11: Note On: Seq Transpose by the note (60 as 0, e.g. 48 as -12;     |
-|                               |   -60 to +60: 120 and up as +60), as by #61; kept after the Note Off  |
-|                               |   (latched); the velocity is ignored (0 as the Note Off)              |
+|                               | $11: Note On: by the note (60 as 0; -60 to +60: 120 and up as +60),   |
+|                               |   the octaves as Seq Transpose (#61, by 12), and within the octave as |
+|                               |   Seq Pitch Ofst (#95, 5 a semitone, 0 to +55); kept after the Note   |
+|                               |   Off (latched); the velocity is ignored (0 as the Note Off)          |
 |                               | $12: Forwarded to the channel that the panel plays: that of the Step  |
 |                               |   Sequencer (the channel that the panel selects + Seq Ch Ofst) in Seq |
 |                               |   and K+S, and the channel that the panel selects in Key and Drn (not |
