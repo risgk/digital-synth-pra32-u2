@@ -561,6 +561,22 @@ static void test_forward() {
   s_tx_messages.clear();
   run_loop();
   check(s_tx_messages.empty(), "Moved back: nothing to reset (#64 off)");
+
+  // Key Mode: to the channel selected (Ch 1), not to that of the Step Sequencer (Ch 2 by Seq Ch Ofst +1)
+  panel_cc(60, 8);   // Seq Ch Ofst: +1
+  panel_cc(53, 0);   // Panel Play Mode: Key
+  s_tx_messages.clear();
+  panel_cc(1, 70);
+  check(g_synth.current_controller_value(MODULATION) == 70, "Key: #1 to the channel selected (Ch 1)");
+  check(tx_has(0xB0, 1, 70) && !tx_has(0xB1, 1, 70), "Key: #1 transmitted on Ch 1, not on Ch 2");
+  s_tx_messages.clear();
+  panel_cc(53, 127);  // Panel Play Mode: Seq (to Ch 2): reset on Ch 1
+  check(g_synth.current_controller_value(MODULATION) == 0, "Key to Seq: #1 reset on Ch 1");
+  check(tx_has(0xB0, 1, 0), "Key to Seq: the reset transmitted on Ch 1");
+  panel_cc(1, 50);
+  check(tx_has(0xB1, 1, 50), "Seq: #1 to Ch 2");
+  panel_cc(1, 0);
+  panel_cc(60, 0);
 }
 
 // The values shown on the panel

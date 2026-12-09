@@ -652,7 +652,7 @@ static void __not_in_flash_func(handlePitchBendNow)(byte channel, int bend)
   processAllPendingProgramChanges();
 
 #if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
-  if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (forwarded to the Step Sequencer)
+  if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (forwarded to the channel that the panel plays)
     PRA32_U2_ControlPanel_on_panel_ch_pitch_bend(bend);
     return;
   }
@@ -683,7 +683,7 @@ static void __not_in_flash_func(handleAfterTouchChannelNow)(byte channel, byte p
   processAllPendingProgramChanges();
 
 #if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
-  if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (forwarded to the Step Sequencer)
+  if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (forwarded to the channel that the panel plays)
     PRA32_U2_ControlPanel_on_panel_ch_after_touch_channel(pressure);
     return;
   }

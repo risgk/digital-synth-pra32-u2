@@ -782,10 +782,11 @@ static __attribute__((noinline)) void __not_in_flash_func(PRA32_U2_ControlPanel_
 }
 
 // The performance controls on the Panel Channel (Pitch Bend, Channel Pressure, Modulation #1, Breath #2, Expression
-// #11, General Purpose 1-4 #16-19, Sustain #64, and Portamento Sw #65), forwarded to the channel of the Step Sequencer
-// (to the synth, and transmitted as the notes by Panel MIDI Tx Nte, C+N, and A+N), so that a keyboard on the Panel
-// Channel (the Note Ons: Seq Transpose) plays them too; when the channel changes, those forwarded (but General Purpose
-// 1-4, as Reset All Controllers) are reset on the channel before (e.g. not to keep the Sustain on)
+// #11, General Purpose 1-4 #16-19, Sustain #64, and Portamento Sw #65), forwarded to the channel that the panel plays:
+// that of the Step Sequencer in Seq and K+S, and the channel selected in Key and Drn (to the synth, and transmitted as
+// the notes by Panel MIDI Tx Nte, C+N, and A+N), so that a keyboard on the Panel Channel (the Note Ons: Seq Transpose)
+// plays them too; when the channel changes (also by Panel Play Mode), those forwarded (but General Purpose 1-4, as Reset
+// All Controllers) are reset on the channel before (e.g. not to keep the Sustain on)
 static uint8_t s_forwarded_ch   = 0;  // 1-16 (0: none)
 static uint8_t s_forwarded_bits = 0;  // bit 0: Pitch Bend, 1: Channel Pressure, 2-6: #1, #2, #11, #64, and #65 (not at the reset values)
 
@@ -804,9 +805,14 @@ static INLINE int32_t PRA32_U2_ControlPanel_forwarded_bit(uint8_t number) {
   return -2;  // not forwarded
 }
 
-// The channel of the Step Sequencer for a forward, or 0 if not (the Panel Channel itself: not forwarded to itself)
+// The channel to forward to: that of the Step Sequencer (Seq and K+S), or the channel selected (Key and Drn)
+static INLINE uint8_t PRA32_U2_ControlPanel_forward_target_ch() {
+  return PRA32_U2_ControlPanel_mode_has_seq() ? PRA32_U2_ControlPanel_seq_ch() : getTargetMIDICh(s_current_synth);
+}
+
+// The channel for a forward, or 0 if not (the Panel Channel itself: not forwarded to itself)
 static uint8_t PRA32_U2_ControlPanel_forward_ch(uint32_t bit, boolean reset_value) {
-  uint8_t channel = PRA32_U2_ControlPanel_seq_ch();
+  uint8_t channel = PRA32_U2_ControlPanel_forward_target_ch();
   if (PRA32_U2_ControlPanel_is_panel_ch(channel)) {
     return 0;
   }
@@ -870,9 +876,9 @@ static boolean PRA32_U2_ControlPanel_forward_control_change(uint8_t number, uint
   return true;
 }
 
-// Those forwarded reset on the channel before, if the channel of the Step Sequencer has changed (checked every loop)
+// Those forwarded reset on the channel before, if the channel to forward to has changed (checked every loop)
 static INLINE void PRA32_U2_ControlPanel_reset_forwarded_if_moved() {
-  if ((s_forwarded_bits == 0) || (PRA32_U2_ControlPanel_seq_ch() == s_forwarded_ch)) {
+  if ((s_forwarded_bits == 0) || (PRA32_U2_ControlPanel_forward_target_ch() == s_forwarded_ch)) {
     return;
   }
   uint8_t channel = s_forwarded_ch;
@@ -3059,8 +3065,8 @@ static void PRA32_U2_ControlPanel_select_target(uint8_t offset) {
 // - Panel Play (#111): 64-127 as the Play key pressed (Key Mode) or the Step Sequencer started (Seq and K+S),
 //   and 0-63 as released or stopped; in Drn, 64-127 retriggers the note
 // - Note On: Seq Transpose by the note (60 as 0), kept after the Note Off (see PRA32_U2_ControlPanel_on_panel_ch_note_on())
-// - Performance controls (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65): forwarded to the channel of
-//   the Step Sequencer (see PRA32_U2_ControlPanel_forward_control_change()); not Polyphonic Key Pressure
+// - Performance controls (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65): forwarded to the channel that
+//   the panel plays (see PRA32_U2_ControlPanel_forward_control_change()); not Polyphonic Key Pressure
 #if defined(PRA32_U2_USE_CONTROL_PANEL)
 static uint8_t s_panel_ch_basic_ch = 0xFF;  // MIDI Basic Ch (#57) to set by Set Basic Ch (#114), none at first
 
@@ -3155,7 +3161,7 @@ void PRA32_U2_ControlPanel_on_panel_ch_control_change(uint8_t number, uint8_t va
     return;
   }
 
-  if (PRA32_U2_ControlPanel_forward_control_change(number, value)) {  // a performance control: to the Step Sequencer
+  if (PRA32_U2_ControlPanel_forward_control_change(number, value)) {  // a performance control: to the channel played
     return;
   }
 
@@ -3194,7 +3200,7 @@ void PRA32_U2_ControlPanel_on_panel_ch_note_on(uint8_t pitch, uint8_t velocity)
 #endif  // defined(PRA32_U2_USE_CONTROL_PANEL)
 }
 
-// Pitch Bend and Channel Pressure on the Panel Channel: forwarded to the channel of the Step Sequencer (see
+// Pitch Bend and Channel Pressure on the Panel Channel: forwarded to the channel that the panel plays (see
 // PRA32_U2_ControlPanel_forward_control_change())
 void PRA32_U2_ControlPanel_on_panel_ch_pitch_bend(int bend)
 {

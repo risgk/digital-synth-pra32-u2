@@ -1964,10 +1964,17 @@ function generalPurposeDst(index, value, absolute) {
 // (the Web browser expands the running status, and a real-time message, e.g. Timing Clock, is an event of its own),
 // and each message is sent as a whole, so the messages from the inputs are merged without being mixed.
 // System Exclusive is not received (sysex: false), and is dropped if any (as a data without a status byte is)
-function onMIDIMessage(event) {
+// displayOnly: a message shown as one on MIDI Ch, not passed on (a performance control on the Panel CC Ch, which
+// PRA32-U2 forwards to MIDI Ch; see panelForwardedMessage())
+function onMIDIMessage(event, displayOnly) {
   var status = event.data[0];
   if (!(status >= 0x80) || (status == 0xF0) || (status == 0xF7)) {
     return;
+  }
+
+  const forwarded = displayOnly ? null : panelForwardedMessage(event.data);
+  if (forwarded) {
+    onMIDIMessage({ data: forwarded }, true);
   }
 
   if ((event.data[0] == (CONTROL_CHANGE | panelCCCh())) && (event.data.length >= 3)) {
@@ -2053,6 +2060,9 @@ function onMIDIMessage(event) {
     }
   }
 
+  if (displayOnly) {
+    return;
+  }
   kbdTrackMessage(event.data);
   if (midiOutput) {
     midiOutput.send(event.data);
@@ -5404,6 +5414,26 @@ function panelStore() {
 // and then the Basic Ch of the editor (so that the Panel CC Ch follows it); kept in the flash by Write (to Device)
 function panelBasicCh() {
   return panelSettings.basicCh + 1;
+}
+
+// A performance control on the Panel CC Ch (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65), as PRA32-U2
+// forwards it to the channel that the panel plays (that of the Step Sequencer in Seq and K+S, and Panel Target Ch in Key and
+// Drn), on that channel, if it is MIDI Ch (to show it), or null
+const PANEL_FORWARDED_CCS = [1, 2, 11, 16, 17, 18, 19, 64, 65];
+
+function panelForwardedMessage(data) {
+  const status = data[0] & 0xF0;
+  if (((data[0] & 0x0F) != panelCCCh()) ||
+      !((status == PITCH_BEND) || (status == CH_PRESSURE) || ((status == CONTROL_CHANGE) && PANEL_FORWARDED_CCS.includes(data[1])))) {
+    return null;
+  }
+  const mode = PANEL_PLAY_MODES[((panelValues[53] || 0) * 10 + 128) >> 8];
+  const seqOfst = ((mode == "Seq") || (mode == "K+S")) ? ((panelValues[60] || 0) >> 3) : 0;
+  const ch = (panelSettings.basicCh + ((panelValues[58] || 0) & 0x0F) + seqOfst) & 0x0F;
+  if ((ch != midi_ch) || (ch == panelCCCh())) {
+    return null;
+  }
+  return [status | ch].concat(Array.from(data).slice(1));
 }
 
 function panelSetBasicCh(basicCh) {

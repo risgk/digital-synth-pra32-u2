@@ -127,11 +127,13 @@
 |                               | $11: Note On: Seq Transpose by the note (60 as 0, e.g. 48 as -12;     |
 |                               |   -60 to +60: 120 and up as +60), as by #61; kept after the Note Off  |
 |                               |   (latched); the velocity is ignored (0 as the Note Off)              |
-|                               | $12: Forwarded to the channel of the Step Sequencer (the channel that |
-|                               |   the panel selects + Seq Ch Ofst; not to the Panel Channel itself),  |
-|                               |   to the synth, and transmitted with Panel MIDI Tx Nte, C+N, and A+N; |
-|                               |   when the channel moves, those forwarded are reset on the channel    |
-|                               |   before (but #16-19, as by Reset All Controllers)                    |
+|                               | $12: Forwarded to the channel that the panel plays: that of the Step  |
+|                               |   Sequencer (the channel that the panel selects + Seq Ch Ofst) in Seq |
+|                               |   and K+S, and the channel that the panel selects in Key and Drn (not |
+|                               |   to the Panel Channel itself), to the synth, and transmitted with    |
+|                               |   Panel MIDI Tx Nte, C+N, and A+N; when the channel moves (also by    |
+|                               |   Panel Play Mode), those forwarded are reset on the channel before   |
+|                               |   (but #16-19, as by Reset All Controllers)                           |
 |                               | $13: #16-23 before v3.29.0                                            |
 +-------------------------------+-----------------------------------------------------------------------+
   Mode 1: Omni On,  Poly          Mode 2: Omni On,  Mono          o: Yes                                 

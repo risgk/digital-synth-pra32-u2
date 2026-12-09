@@ -231,9 +231,10 @@
     - A Note On on the Panel Channel sets Seq Transpose by the note (60 as 0, e.g. 48 as -12; -60 to +60), kept after the Note Off (the velocity is ignored),
       so that a keyboard transposes the Step Sequencer; it takes effect as Seq Transpose does (at the start of the loop, or of each shift with 4x4)
     - The performance controls on the Panel Channel (Pitch Bend, Channel Pressure, Modulation #1, Breath #2, Expression #11, General Purpose 1-4 #16-19,
-      Sustain Pedal #64, and Portamento Sw #65) are forwarded to the channel of the Step Sequencer (the channel that the panel selects + Seq Ch Ofst),
-      so that the keyboard plays the sound of the Step Sequencer too: to the synth, and transmitted with Panel MIDI Tx Nte, C+N, and A+N
-        - When the channel of the Step Sequencer moves (e.g. by Seq Ch Ofst), those forwarded are reset on the channel before (e.g. the Sustain Pedal off),
+      Sustain Pedal #64, and Portamento Sw #65) are forwarded to the channel that the panel plays: that of the Step Sequencer (the channel that the panel
+      selects + Seq Ch Ofst) in Seq Mode and K+S, and the channel that the panel selects in Key Mode and Drn, so that the keyboard plays that sound too:
+      to the synth, and transmitted with Panel MIDI Tx Nte, C+N, and A+N
+        - When the channel moves (e.g. by Seq Ch Ofst, or by Panel Play Mode), those forwarded are reset on the channel before (e.g. the Sustain Pedal off),
           but General Purpose 1-4 (as by Reset All Controllers)
         - Not Polyphonic Key Pressure; not to the Panel Channel itself (e.g. by Seq Ch Ofst +14)
     - Seq Pitch 0-7 are CC #41-48 (CC #16-23 before v3.29.0), so that #16-19 are General Purpose 1-4
@@ -249,13 +250,15 @@
         - MIDI In goes on to MIDI Out (as the other messages), so the values go back to PRA32-U2, the same (nothing changes)
         - NOTE: Select PRA32-U2 as "MIDI In" only to get the values, and then back to "(None)" (or to a MIDI keyboard): as MIDI In goes on
           to MIDI Out, the MIDI Clocks of PRA32-U2 (Panel MIDI Tx) would come back to it, and with Seq Clock Src Aut, keep going round
-          (the Step Sequencer far too fast; Int stops it)
+          (the Step Sequencer far too fast; Int stops it); with Panel MIDI Tx Nte, C+N, or A+N, the notes and the performance controls forwarded
+          (see the Panel Channel above) would come back too (e.g. a note played twice)
     - The operations on the Panel Channel from MIDI In (e.g. a MIDI controller) are taken as PRA32-U2 takes them (ready at 0-31, and done at 96-127),
       so that the editor and PRA32-U2 keep the same values: Seq Rand Pitch and V/P (CC #112, #113) and Init Panel Prms (CC #104) are done by the editor
       instead (as its buttons, with the values sent); Set Basic Ch (CC #114) is passed on, and the Basic Ch of the editor follows it; Panel Play
       and Panel Key (CC #111, #110) are passed on, and shown. After Read Panel Prms or Undo Read (CC #103, #106), get the values by Get Panel
     - A Note On on the Panel Channel from MIDI In (e.g. a MIDI keyboard) is passed on, and the editor sets Seq Transpose as PRA32-U2 does;
-      the performance controls are passed on too (forwarded by PRA32-U2)
+      the performance controls are passed on too (forwarded by PRA32-U2), and shown (as those of "MIDI Ch") if the channel that PRA32-U2 forwards them to
+      is "MIDI Ch"
     - The values are kept (in the browser, and in the files of Export) by the names of the panel parameters (e.g. "SEQ_TEMPO"), as the synth parameters are
     - "Key" plays Panel Play Pitch while pressed (Panel Key, CC #110), as the Play Key in Key Mode and K+S; "Play" ("Seq Play" in K+S and Seq Mode)
       starts and stops (Panel Play, CC #111) the note in Key Mode, or the Step Sequencer in K+S and Seq Mode; in Drn, both retrigger the note

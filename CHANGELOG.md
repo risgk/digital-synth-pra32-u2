@@ -13,8 +13,11 @@
     - PRA32-U2/P: a Note On on the Panel Channel sets Seq Transpose by the note (60 as 0, e.g. 48 as -12; kept after the Note Off),
       so that a keyboard transposes the Step Sequencer; PRA32-U2 Editor follows it from MIDI In
     - PRA32-U2/P: the performance controls on the Panel Channel (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65) are forwarded
-      to the channel of the Step Sequencer (also transmitted with Panel MIDI Tx Nte, C+N, and A+N), and reset on it when the channel moves
-        - **Not compatible**: Seq Pitch 0-7 on the Panel Channel are CC #41-48 (#16-23 before), as in PRA32-U2 Editor
+      to the channel that the panel plays (of the Step Sequencer in Seq and K+S, and the one selected in Key and Drn; also transmitted with
+      Panel MIDI Tx Nte, C+N, and A+N), and reset on it when the channel moves
+        - **Not compatible**: Seq Pitch 0-7 on the Panel Channel are CC #41-48 (#16-23 before), as in PRA32-U2 Editor; use PRA32-U2 Editor
+          of the same version (with an older one, Send Panel sends Seq Pitch 0-3 as #16-19, which move the parameters of Assign #16-19)
+        - PRA32-U2 Editor: those from MIDI In on the Panel CC Ch are shown if forwarded to MIDI Ch
     - PRA32-U2 Editor: the 7 markers of Seq Velo/Prm 0-7 (the 7 choices of Prb and Gat, and the center), snapped to with Prb and Gat
     - The choices reserved for the future are shown as "-" (e.g. Voice Mode [Pol|-|-|Mon|LP|Lgt], [Pol|Pol|Mon|Mon|LP|Lgt] before),
       working as the choice next to them, as before
