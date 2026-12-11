@@ -29,11 +29,19 @@ public:
 private:
   class ParameterRow;
 
-  // The same as JUCE's default look and feel, except that the value texts of the sliders are left-justified,
-  // with the font of the rows
+  // The same as JUCE's default look and feel, except that the thumbs of the sliders are larger, and the value texts
+  // of the sliders are left-justified, with the font of the rows
   class LookAndFeel : public juce::LookAndFeel_V4 {
   public:
     static constexpr float ROW_FONT_HEIGHT = 14.0f;  // 15 in JUCE's Label; a little smaller, for the lower rows
+
+    // The thumb of a slider: 16 px across, as in PRA32-U2 Editor (about 10 px, half the height of the slider, in
+    // JUCE's LookAndFeel_V4, which takes this as the size of the thumb and as the indent of the track at each end)
+    static constexpr int THUMB_SIZE = 16;
+
+    int getSliderThumbRadius(juce::Slider&) override {
+      return THUMB_SIZE;
+    }
 
     juce::Label* createSliderTextBox(juce::Slider& slider) override {
       auto* label = juce::LookAndFeel_V4::createSliderTextBox(slider);

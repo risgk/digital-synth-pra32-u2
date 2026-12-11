@@ -30,7 +30,8 @@ PRA32-U2 Native: a software synthesizer (VST3 plugin and standalone application)
     - VST3, AU, and Standalone: a generic parameter editor (sliders and values, the same as JUCE's,
       with wider parameter names, and the names and the values left-justified)
         - The sound parameters are shown in the same order as PRA32-U2 Editor, with the supplements in [] in the names
-        - The sliders have the markers as in PRA32-U2 Editor (e.g. 6 markers for "Osc 1 Wave")
+        - The sliders have the markers and the thumbs (16 px) as in PRA32-U2 Editor (e.g. 6 markers for "Osc 1 Wave"); dragged near a marker
+          of a switch (e.g. "Osc 1 Wave", and "Osc 1 Morph" with Osc 1 Wave WT), the thumb snaps to it, as in PRA32-U2 Editor
         - The header shows the name and the version, and the "Program Change"
           button (the same style as the "Options" button of the Standalone) sends Program Change #16-31 (the Factory Presets, e.g. "#16 Synth Pad")
           to itself (not the host's presets, so that the host does not change the sound when it loads the project)

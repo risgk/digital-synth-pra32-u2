@@ -244,7 +244,7 @@ int PRA32U2Engine::getMarkers(uint8_t controlNumber, const uint8_t** markerValue
   case FILTER_MODE     :  // LP, BR, HP, BP, and LP
     *markerValues = MARKERS_5;
     return 5;
-  case OSC_1_MORPH     :  // Can be used as a 6-way switch (the markers of the sliders do not pull the values)
+  case OSC_1_MORPH     :  // Can be used as a 6-way switch (the wave tables with Osc 1 Wave WT, see getSnapMarkers())
     *markerValues = MARKERS_6_C;
     return 7;
   case DELAY_MODE      :
@@ -278,6 +278,27 @@ int PRA32U2Engine::getMarkers(uint8_t controlNumber, const uint8_t** markerValue
     *markerValues = nullptr;
     return 0;
   }
+}
+
+// The same as sliderSnapMarkers() of PRA32-U2 Editor (pra32-u2-editor.html)
+int PRA32U2Engine::getSnapMarkers(uint8_t controlNumber, uint8_t osc1Wave, const uint8_t** markerValues) {
+  static const uint8_t MARKERS_6[] = { 0, 26, 51, 77, 102, 127 };
+
+  if (controlNumber == OSC_1_MORPH) {  // With Osc 1 Wave WT (index 4), the wave tables 0-5, as the 6 choices
+    *markerValues = ((((osc1Wave * 10) + 128) >> 8) == 4) ? MARKERS_6 : nullptr;
+    return (*markerValues != nullptr) ? 6 : 0;
+  }
+
+  const int numMarkers = getMarkers(controlNumber, markerValues);
+  if ((numMarkers == 2) || (numMarkers == 3) || (numMarkers == 6)) {  // The switches (not 5, the center, nor 6 and the center)
+    return numMarkers;
+  }
+  *markerValues = nullptr;
+  return 0;
+}
+
+bool PRA32U2Engine::isOsc1Wave(uint8_t controlNumber) {
+  return controlNumber == OSC_1_WAVE;
 }
 
 // The same as setRandomChorus() of PRA32-U2 Editor (pra32-u2-editor.html)

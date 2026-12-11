@@ -82,7 +82,7 @@
         - 77 (64-89): Wave Table 3 (Sync & Ring)
         - 102 (90-115): Wave Table 4 (8+0 to 0+8)
         - 127 (116-127): Wave Table 5 (6+0 to 0+10)
-        - Shown: "WT0" to "WT5"; the slider of PRA32-U2 Editor snaps to the 6 tables
+        - Shown: "WT0" to "WT5"; the sliders of PRA32-U2 Editor and PRA32-U2 Native snap to the 6 tables
     - Pulse Wave: 2 values a step
         - 0: Pulse 100% = Saw 100% + Reverse Saw 100% (min)
         - 32 (31-32): Pulse 50% + Saw 50% = Saw 100% + Reverse Saw 50%
