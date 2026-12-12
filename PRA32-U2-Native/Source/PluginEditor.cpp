@@ -64,9 +64,9 @@ public:
     g.setColour(findColour(juce::Slider::textBoxTextColourId).withAlpha(0.6f));
     for (const uint8_t value : m_markers) {
       const float x = static_cast<float>(getPositionOfValue(static_cast<double>(value)));
-      // Below the thumb (4 px long, as in PRA32-U2 Editor)
+      // Below the thumb (4 px long, as in PRA32-U2 Editor; 2 px wide)
       const float top = centreY + static_cast<float>(thumbSize / 2 + 1);
-      g.drawLine(x, top, x, top + 4.0f, 1.0f);
+      g.fillRect(juce::Rectangle<float>(std::round(x) - 1.0f, top, 2.0f, 4.0f));
     }
   }
 
