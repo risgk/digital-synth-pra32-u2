@@ -373,7 +373,7 @@
     - 0, 16-19 (General Purpose Controller 1-4), 48-51 (Assign #16-#19), 64 (Sustain Pedal), 80 (Voice Group Mode), 106 (Write Parameters to Program), 111-119 (Randomize Synth and Program Change by CC), and 120-127 (the Channel Mode Messages): Off
     - e.g. 74: Filter Cutoff, 71: Filter Resonance, 47: Osc 1 Shape, 20: Osc 1 Morph, and 1: Modulation Wheel
     - Shown: the number, or "Off"
-- Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1]: How General Purpose Controller 1-4 (Control Change #16-19) control the parameters of Assign #16-#19 (see Performance Controllers)
+- Assign Mode [Jmp|-|-|Cat|Rl2|Rl1]: How General Purpose Controller 1-4 (Control Change #16-19) control the parameters of Assign #16-#19 (see Performance Controllers)
     - 0 (0-38): Jump (Jmp), At once, as the Control Change of the number (the parameter jumps to the value)
     - 64 (39-89): Catch (Cat), From when the value comes to that of the parameter (the same, or across it), as the VRs of the panel of PRA32-U2/P,
       so that the parameter does not jump (e.g. after a Program Change, or the parameter changed otherwise); the parameter then follows it

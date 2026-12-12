@@ -104,7 +104,8 @@
 |                            49 | x             | o             | Assign #17 $12                        |
 |                            50 | x             | o             | Assign #18 $12                        |
 |                            51 | x             | o             | Assign #19 $12                        |
-|                            42 | x             | o             | Assign Mode [Jmp|Cat|Rl2|Rl1] $12     |
+|                            42 | x             | o             | Assign Mode $12                       |
+|                               |               |               |   [Jmp|-|-|Cat|Rl2|Rl1]               |
 |                            41 | x             | o             | Assign Range $12                      |
 |                               |               |               |                                       |
 |                            95 | x             | o             | Distortion Drive                      |

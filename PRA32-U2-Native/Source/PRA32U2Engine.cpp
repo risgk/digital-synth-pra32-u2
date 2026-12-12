@@ -122,7 +122,7 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
   { ASSIGN_17      , "Assign #17"                         },
   { ASSIGN_18      , "Assign #18"                         },
   { ASSIGN_19      , "Assign #19"                         },
-  { ASSIGN_MODE    , "Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1]"  },
+  { ASSIGN_MODE    , "Assign Mode [Jmp|-|-|Cat|Rl2|Rl1]"      },
   { ASSIGN_RANGE   , "Assign Range"                           },
 
   { DISTORTION     , "Distortion Drive"                       },

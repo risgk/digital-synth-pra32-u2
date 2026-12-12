@@ -1867,7 +1867,7 @@ function updateGeneralPurposeIndicators() {
   }
 }
 
-// Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1]: 0 (Jmp), 1 (Cat), 2 (Rl2), and 3 (Rl1), as PRA32_U2_assign_mode()
+// Assign Mode [Jmp|-|-|Cat|Rl2|Rl1]: 0 (Jmp), 1 (Cat), 2 (Rl2), and 3 (Rl1), as PRA32_U2_assign_mode()
 function assignMode() {
   var index = (((parseInt(localStorage.getItem("key" + controlNumberToStringMap.get(ASSIGN_MODE))) || 0) * 10) + 128) >> 8;
   return (index < 4) ? (index >> 1) : (index - 2);
@@ -4678,7 +4678,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl"><input  id="inputASSIGN_19      "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(ASSIGN_19      , value)"><span    id="spanASSIGN_19      " >-</span><span   id="span2ASSIGN_19      " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name"><b>Assign</b> Mode <span class="sup">[Jmp|Jmp|Cat|Cat|Rl2|Rl1]</span> <span class="cc">CC#42</span></div>
+  <div class="param-name"><b>Assign</b> Mode <span class="sup">[Jmp|-|-|Cat|Rl2|Rl1]</span> <span class="cc">CC#42</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputASSIGN_MODE    "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(ASSIGN_MODE    , value)"><span    id="spanASSIGN_MODE    " >-</span><span   id="span2ASSIGN_MODE    " >-</span></div>
 </div>
 <div class="param">

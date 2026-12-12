@@ -346,7 +346,7 @@ static INLINE boolean PRA32_U2_assign_dst_off(uint8_t dst) {
          (dst == SUSTAIN_PEDAL) || (dst == VOICE_GRP_MODE) || (dst == WRITE_P_TO_PROG) || (dst >= SP_RAND_CTRL);
 }
 
-// Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1], 6 ways as the other parameters of 6 choices: 0 Jmp (0-38), 1 Cat (39-89),
+// Assign Mode [Jmp|-|-|Cat|Rl2|Rl1], 6 ways as the other parameters of 6 choices: 0 Jmp (0-38), 1 Cat (39-89),
 // 2 Rl2 (90-115), and 3 Rl1 (116-127)
 static INLINE uint32_t PRA32_U2_assign_mode(uint8_t controller_value) {
   uint32_t index = ((controller_value * 10) + 128) >> 8;  // 0-5
