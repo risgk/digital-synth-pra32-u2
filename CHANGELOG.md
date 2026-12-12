@@ -1,32 +1,35 @@
 ## Digital Synth PRA32-U2 Changelog
 
 - v3.29.0 (2026-??-??):
-    - **PRA32-U2/P: Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
-        - Vel: the velocity of each step, as before; Prb: the probability (0/6-6/6); Gat: the gate time (Off, and 1/6-6/6)
-        - With Prb and Gat, the velocity is Panel Play Velo, and Seq Velo/Prm 0-7 are read as the 7 choices at 4, 24, ..., and 124
-          (e.g. 64 is 3/6: 50%, and the half of a step), shifted by -60 to +60 with Seq Pattern 4x4 (as Seq Pitch); a step not played by the probability,
-          and one of Off, is a rest
-    - PRA32-U2/P: Seq Pattern 4x4: Seq Velo/Prm 4-7 shift 0 too, to 0-127 (1-127 before), so that a step can be played by a shift alone
-      (e.g. Vel 0 shifted by +40: the velocity 40); the steps not On by Seq On Steps stay silent
-        - **Not compatible**: a step of Seq Velo 0 is played with a shift up, and one shifted to 0 or below is silent; Seq Pitch 0 for the rests
-    - PRA32-U2/P: Seq Rand Velo is now Seq Rand V/P, which randomizes Seq Velo/Prm 0-3 (the pattern) alone with Seq Pattern 4x4, as Seq Rand Pitch
-    - PRA32-U2/P: Panel Scale, Panel Pitch Ofst, Seq Pitch Ofst, Panel Transpose, and Seq Transpose take effect on the Step Sequencer
-      from the next step (at the start of the loop before)
-    - PRA32-U2/P: Seq Num Steps shortened while playing: Reverse and Bounce go into the new length at once (the steps past it before)
-    - PRA32-U2/P: a Note On on the Panel Channel sets Seq Transpose (the octaves) and Seq Pitch Ofst (within the octave, by Panel Scale)
-      by the note (60 as 0; kept after the Note Off), so that a keyboard transposes the Step Sequencer; PRA32-U2 Editor follows it from MIDI In
-    - PRA32-U2/P: the performance controls on the Panel Channel (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65; Polyphonic
-      Key Pressure as Channel Pressure, the last value) are forwarded
-      to the channel that the panel plays (of the Step Sequencer in Seq and K+S, and the one selected in Key and Drn; also transmitted with
-      Panel MIDI Tx Nte, C+N, and A+N), and reset on it when the channel moves
-        - **Not compatible**: Seq Pitch 0-7 on the Panel Channel are CC #41-48 (#16-23 before), as in PRA32-U2 Editor; use PRA32-U2 Editor
-          of the same version (with an older one, Send Panel sends Seq Pitch 0-3 as #16-19, which move the parameters of Assign #16-19)
-        - PRA32-U2 Editor: those from MIDI In on the Panel CC Ch are shown if forwarded to MIDI Ch
-    - PRA32-U2 Editor: the 7 markers of Seq Velo/Prm 0-7 (the 7 choices of Prb and Gat, and the center), snapped to with Prb and Gat
-    - PRA32-U2 Editor: the markers of the sliders 2 px wide, centered on the thumbs (1 px, a half pixel to the left, before)
-    - PRA32-U2 Native: the thumbs (16 px, about 10 px before) and the markers (2 px wide, 1 px before) of the sliders larger,
-      and the sliders longer (2 px a step, so that the thumbs are on the markers), and the sliders of the switches snap
-      to their markers when dragged near them (also Osc 1 Morph with Osc 1 Wave WT), as in PRA32-U2 Editor
+    - PRA32-U2/P: Step Sequencer
+        - **Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
+            - Vel: the velocity of each step, as before; Prb: the probability (0/6-6/6); Gat: the gate time (Off, and 1/6-6/6)
+            - With Prb and Gat, the velocity is Panel Play Velo, and Seq Velo/Prm 0-7 are read as the 7 choices at 4, 24, ..., and 124
+              (e.g. 64 is 3/6: 50%, and the half of a step), shifted by -60 to +60 with Seq Pattern 4x4 (as Seq Pitch); a step not played
+              by the probability, and one of Off, is a rest
+        - Seq Pattern 4x4: Seq Velo/Prm 4-7 shift 0 too, to 0-127 (1-127 before), so that a step can be played by a shift alone
+          (e.g. Vel 0 shifted by +40: the velocity 40); the steps not On by Seq On Steps stay silent
+            - **Not compatible**: a step of Seq Velo 0 is played with a shift up, and one shifted to 0 or below is silent; Seq Pitch 0 for the rests
+        - Seq Rand Velo is now Seq Rand V/P, which randomizes Seq Velo/Prm 0-3 (the pattern) alone with Seq Pattern 4x4, as Seq Rand Pitch
+        - Panel Scale, Panel Pitch Ofst, Seq Pitch Ofst, Panel Transpose, and Seq Transpose take effect from the next step
+          (at the start of the loop before)
+        - Seq Num Steps shortened while playing: Reverse and Bounce go into the new length at once (the steps past it before)
+    - PRA32-U2/P: Panel Channel
+        - A Note On sets Seq Transpose (the octaves) and Seq Pitch Ofst (within the octave, by Panel Scale) by the note (60 as 0;
+          kept after the Note Off), so that a keyboard transposes the Step Sequencer; PRA32-U2 Editor follows it from MIDI In
+        - The performance controls (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65; Polyphonic Key Pressure as
+          Channel Pressure, the last value) are forwarded to the channel that the panel plays (of the Step Sequencer in Seq and K+S,
+          and the one selected in Key and Drn; also transmitted with Panel MIDI Tx Nte, C+N, and A+N), and reset on it when the channel moves
+            - **Not compatible**: Seq Pitch 0-7 on the Panel Channel are CC #41-48 (#16-23 before), as in PRA32-U2 Editor; use PRA32-U2 Editor
+              of the same version (with an older one, Send Panel sends Seq Pitch 0-3 as #16-19, which move the parameters of Assign #16-19)
+            - PRA32-U2 Editor: those from MIDI In on the Panel CC Ch are shown if forwarded to MIDI Ch
+    - PRA32-U2 Editor
+        - The 7 markers of Seq Velo/Prm 0-7 (the 7 choices of Prb and Gat, and the center), snapped to with Prb and Gat
+        - The markers of the sliders 2 px wide, centered on the thumbs (1 px, a half pixel to the left, before)
+    - PRA32-U2 Native: the sliders as in PRA32-U2 Editor
+        - The thumbs larger (16 px, about 10 px before), and the markers 2 px wide (1 px before)
+        - Longer, 2 px a step, so that the thumbs are on the markers
+        - The sliders of the switches snap to their markers when dragged near them (also Osc 1 Morph with Osc 1 Wave WT)
     - The choices reserved for the future are shown as "-" (e.g. Voice Mode [Pol|-|-|Mon|LP|Lgt], [Pol|Pol|Mon|Mon|LP|Lgt] before),
       working as the choice next to them, as before
     - PRA32-U2 Panel Test (tests/pra32-u2-panel-test.cpp): the Step Sequencer and the values shown, built with GCC (also in the GitHub Actions workflow)
