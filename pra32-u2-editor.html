@@ -579,60 +579,60 @@ span.cc {
   margin: 5px 2px 5px 2px;  /* the track at the middle of the value, as the slider of Chrome with markers */
 }
 /* Markers below a slider: drawn as the background of the slider cell (the input is at 3px, and a marker of the value v
-   is at the center of the thumb for v, 1px wide and 4px high, just below the thumb; e.g. 74px for 64 in a 149px slider cell).
+   is at the center of the thumb for v, 2px wide and 4px high, just below the thumb; e.g. 74px-76px for 64 in a 149px slider cell).
    The center (64) for [- to +] and [N to S]; the 2 ends for [Off|On]; the 2 ends and the center; the 6 values of a 6-way
    switch; the 5 values of Filter Mode (LP, BR, HP, BP, and LP); and the 6 values and the center for Osc 1 Morph, which can be used as a 6-way switch,
    and the 7 values (4, 24, ..., 104, and 124) for Seq Velo/Prm 0-7, the 7 choices of the probability and the gate time, and
    the shifts -60 to +60 (the center: also the velocity 64, and the shift 0) */
 .param-ctrl {
-  --marker-0: calc(2px + var(--thumb-size) / 2);                     /* the left of the marker for 0 */
+  --marker-0: calc(2px + var(--thumb-size) / 2);                     /* the left of the marker for 0 (1px left of the center) */
   --marker-span: calc(var(--slider-width) - 6px - var(--thumb-size));  /* the travel of the thumb */
   --marker-y: calc(5px + var(--thumb-size));                          /* just below the thumb */
 }
 .soft-marker-c {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-2 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-3 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-6 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 26/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 51/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 77/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 102/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 26/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 51/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 77/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 102/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-5 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 32/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 96/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 32/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 96/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-7 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 4/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 24/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 44/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 84/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 104/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 124/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 4/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 24/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 44/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 84/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 104/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 124/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-6-c {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 26/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 51/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 77/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 102/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 26/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 51/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 77/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 102/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
 }
 
 /* ---- Soft keyboard: C-1 - G9 (37 keys, C3 - C6, in a 960px window), scrolled by the octave buttons or the scroll bar ---- */

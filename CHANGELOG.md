@@ -23,6 +23,7 @@
           of the same version (with an older one, Send Panel sends Seq Pitch 0-3 as #16-19, which move the parameters of Assign #16-19)
         - PRA32-U2 Editor: those from MIDI In on the Panel CC Ch are shown if forwarded to MIDI Ch
     - PRA32-U2 Editor: the 7 markers of Seq Velo/Prm 0-7 (the 7 choices of Prb and Gat, and the center), snapped to with Prb and Gat
+    - PRA32-U2 Editor: the markers of the sliders 2 px wide, centered on the thumbs (1 px, a half pixel to the left, before)
     - PRA32-U2 Native: the thumbs (16 px, about 10 px before) and the markers (2 px wide, 1 px before) of the sliders larger,
       and the sliders longer (2 px a step, so that the thumbs are on the markers), and the sliders of the switches snap
       to their markers when dragged near them (also Osc 1 Morph with Osc 1 Wave WT), as in PRA32-U2 Editor
