@@ -6,7 +6,8 @@
 namespace {
 
 const int NAME_WIDTH_MIN = 200;  // The width of the names is measured with the font (it differs among the OSes)
-const int SLIDER_WIDTH   = 220;
+const int TRACK_LENGTH   = 254;  // 2 px for each of the 127 steps, so that the thumb and the markers are at whole pixels
+const int SLIDER_WIDTH   = TRACK_LENGTH + (2 * 16);  // With the indent of the thumb (THUMB_SIZE in PluginEditor.h) at each end
 const int VALUE_WIDTH    = 90;
 const int ROW_HEIGHT     = 30;   // 40 in JUCE's generic editor; lower, so that 20 rows fit in a 720 px high screen
 const int VISIBLE_ROWS   = 20;   // The default; the height can be changed
@@ -64,7 +65,7 @@ public:
     g.setColour(findColour(juce::Slider::textBoxTextColourId).withAlpha(0.6f));
     for (const uint8_t value : m_markers) {
       const float x = static_cast<float>(getPositionOfValue(static_cast<double>(value)));
-      // Below the thumb (4 px long, as in PRA32-U2 Editor; 2 px wide)
+      // Below the thumb (4 px long, as in PRA32-U2 Editor; 2 px wide, centred on the thumb, at a whole pixel by TRACK_LENGTH)
       const float top = centreY + static_cast<float>(thumbSize / 2 + 1);
       g.fillRect(juce::Rectangle<float>(std::round(x) - 1.0f, top, 2.0f, 4.0f));
     }
