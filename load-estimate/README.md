@@ -116,7 +116,7 @@ and "Other" is the rest (e.g. Debug Print).
 On the way to v3.29.0 (c172f255, with Seq Prm Mode): the estimates the same as v3.28.0 above in all the cases and the modules;
 the RAM: 395316 (75%), 444776 (84%), 416836 (79%), 467048 (89%), 347484 (66%), and 381348 (72%), in the order of the table above
 
-On the device on the way to v3.29.0 (1b3be713, with Seq Prm Mode, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), no notes, 1118 us (84%; `min(loop)` 1087 us; `max(audio)` 1098 us; `underruns` 0), the same as at 2f4be36d below
+On the device on the way to v3.29.0 (d84655f6, with Seq Prm Mode, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), no notes, 1114 us (84%; `min(loop)` 1086 us; `max(audio)` 1097 us; `underruns` 0), about the same as at 2f4be36d below
 
 On the device on the way to v3.28.0 (4067f482, PRA32-U2/M (Lite), Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Osc 1 Wave Sin) by MIDI Channel 16 (Layering), no notes, 1223 us (92%; `min(loop)` 1211 us; `max(audio)` 1217 us; `underruns` 0), against the estimate (87%); the same with the linear interpolation of the Chorus (1223 us, the estimate 85%), and 1157 us with the Chorus bypassed (the estimate 81%): the Chorus takes more on the device (66 us; the estimate 47 us), and its cubic interpolation the same as the linear one in these builds, though about 26 instructions more a channel a sample (about 20 us, as the estimate's 24 us): most likely made up by the placement of the code in the RAM, which shifts the load on the device by tens of us
 
