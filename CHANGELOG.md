@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.29.0 (2026-??-??):
+- v3.29.0 (2026-12-13):
     - PRA32-U2/P: Step Sequencer
         - **Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
             - Vel: the velocity of each step, as before; Prb: the probability (0/6-6/6); Gat: the gate time (Off, and 1/6-6/6)
