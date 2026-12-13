@@ -542,7 +542,7 @@ span.cc {
   padding: 4px 1px 0 1px;
   align-self: end;
 }
-/* A name is on 1 line. A name too long for its width (e.g. "Voice Mode [Pol|Pol|Mon|Mon|LP|Lgt] CC#46")
+/* A name is on 1 line. A name too long for its width (e.g. "Voice Assign Mode [1|-|-|3|4|2] CC#110")
    gets the letters closer together ("tight"), and smaller if still too long ("tighter"), by fitParamNames().
    If it is still too long, it wraps ("wrap"); the names of a row share their height */
 .param-name {
@@ -579,49 +579,60 @@ span.cc {
   margin: 5px 2px 5px 2px;  /* the track at the middle of the value, as the slider of Chrome with markers */
 }
 /* Markers below a slider: drawn as the background of the slider cell (the input is at 3px, and a marker of the value v
-   is at the center of the thumb for v, 1px wide and 4px high, just below the thumb; e.g. 74px for 64 in a 149px slider cell).
+   is at the center of the thumb for v, 2px wide and 4px high, just below the thumb; e.g. 74px-76px for 64 in a 149px slider cell).
    The center (64) for [- to +] and [N to S]; the 2 ends for [Off|On]; the 2 ends and the center; the 6 values of a 6-way
-   switch; the 5 values of Filter Mode (LP, BR, HP, BP, and LP); and the 6 values and the center for Osc 1 Morph, which can be used as a 6-way switch */
+   switch; the 5 values of Filter Mode (LP, BR, HP, BP, and LP); and the 6 values and the center for Osc 1 Morph, which can be used as a 6-way switch,
+   and the 7 values (4, 24, ..., 104, and 124) for Seq Velo/Prm 0-7, the 7 choices of the probability and the gate time, and
+   the shifts -60 to +60 (the center: also the velocity 64, and the shift 0) */
 .param-ctrl {
-  --marker-0: calc(2px + var(--thumb-size) / 2);                     /* the left of the marker for 0 */
+  --marker-0: calc(2px + var(--thumb-size) / 2);                     /* the left of the marker for 0 (1px left of the center) */
   --marker-span: calc(var(--slider-width) - 6px - var(--thumb-size));  /* the travel of the thumb */
   --marker-y: calc(5px + var(--thumb-size));                          /* just below the thumb */
 }
 .soft-marker-c {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-2 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-3 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-6 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 26/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 51/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 77/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 102/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 26/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 51/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 77/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 102/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-5 {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 32/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 96/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 32/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 96/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
+}
+.soft-markers-7 {
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 4/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 24/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 44/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 84/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 104/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 124/127) var(--marker-y) / 2px 4px no-repeat;
 }
 .soft-markers-6-c {
-  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 26/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 51/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 77/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 102/127) var(--marker-y) / 1px 4px no-repeat,
-              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 1px 4px no-repeat;
+  background: linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 0/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 26/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 51/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 64/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 77/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 102/127) var(--marker-y) / 2px 4px no-repeat,
+              linear-gradient(#101010, #101010) calc(var(--marker-0) + var(--marker-span) * 127/127) var(--marker-y) / 2px 4px no-repeat;
 }
 
 /* ---- Soft keyboard: C-1 - G9 (37 keys, C3 - C6, in a 960px window), scrolled by the octave buttons or the scroll bar ---- */
@@ -918,7 +929,7 @@ span.cc {
 }
 </style>
 <script>
-const APP_NAME_VERSION = "PRA32-U2 Editor v3.28.0";
+const APP_NAME_VERSION = "PRA32-U2 Editor v3.29.0";
 
 // localStorage that throws (e.g. disabled by the Web browser) is replaced by one in memory, as the start of the page
 // reads it without try / catch. The settings are then kept only until the page is closed
@@ -1856,7 +1867,7 @@ function updateGeneralPurposeIndicators() {
   }
 }
 
-// Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1]: 0 (Jmp), 1 (Cat), 2 (Rl2), and 3 (Rl1), as PRA32_U2_assign_mode()
+// Assign Mode [Jmp|-|-|Cat|Rl2|Rl1]: 0 (Jmp), 1 (Cat), 2 (Rl2), and 3 (Rl1), as PRA32_U2_assign_mode()
 function assignMode() {
   var index = (((parseInt(localStorage.getItem("key" + controlNumberToStringMap.get(ASSIGN_MODE))) || 0) * 10) + 128) >> 8;
   return (index < 4) ? (index >> 1) : (index - 2);
@@ -1953,10 +1964,17 @@ function generalPurposeDst(index, value, absolute) {
 // (the Web browser expands the running status, and a real-time message, e.g. Timing Clock, is an event of its own),
 // and each message is sent as a whole, so the messages from the inputs are merged without being mixed.
 // System Exclusive is not received (sysex: false), and is dropped if any (as a data without a status byte is)
-function onMIDIMessage(event) {
+// displayOnly: a message shown as one on MIDI Ch, not passed on (a performance control on the Panel CC Ch, which
+// PRA32-U2 forwards to MIDI Ch; see panelForwardedMessage())
+function onMIDIMessage(event, displayOnly) {
   var status = event.data[0];
   if (!(status >= 0x80) || (status == 0xF0) || (status == 0xF7)) {
     return;
+  }
+
+  const forwarded = displayOnly ? null : panelForwardedMessage(event.data);
+  if (forwarded) {
+    onMIDIMessage({ data: forwarded }, true);
   }
 
   if ((event.data[0] == (CONTROL_CHANGE | panelCCCh())) && (event.data.length >= 3)) {
@@ -1964,6 +1982,15 @@ function onMIDIMessage(event) {
       return;
     }
     panelOnReceiveValue(event.data[1], event.data[2]);  // the panel parameters (e.g. by Get Panel)
+  }
+
+  // A Note On on the Panel Channel: by the note (60 as 0, -60 to +60), the octaves as Seq Transpose and within the octave as
+  // Seq Pitch Ofst (5 a semitone), as PRA32-U2 takes it (passed on)
+  if ((event.data[0] == (NOTE_ON | panelCCCh())) && (event.data.length >= 3) && (event.data[2] > 0)) {
+    var note = Math.min(event.data[1], 120) - 60;
+    var octave = Math.floor(note / 12);
+    panelOnReceiveValue(61, 64 + (octave * 12));
+    panelOnReceiveValue(95, 64 + ((note - (octave * 12)) * 5));
   }
 
   if (event.data[0] == (CONTROL_CHANGE | midi_ch)) {
@@ -2037,6 +2064,9 @@ function onMIDIMessage(event) {
     }
   }
 
+  if (displayOnly) {
+    return;
+  }
   kbdTrackMessage(event.data);
   if (midiOutput) {
     midiOutput.send(event.data);
@@ -3192,13 +3222,14 @@ function updateSliderFill(input) {
 // the thumb dragged near a marker (within SLIDER_SNAP_DISTANCE) goes to it, as a datalist of Chrome did, so that
 // the values of the choices are easy to take. Not by the keys (a step a key), nor for the other markers (e.g. the
 // center of [- to +], and Filter Mode and Osc 1 Morph, which change smoothly between them; but Osc 1 Morph with Osc 1 Wave
-// WT, the wave tables)
+// WT, the wave tables, and Seq Velo/Prm 0-7 with Prb and Gat, the 7 choices; but not the shifts of Seq Pattern 4x4)
 const SLIDER_SNAP_DISTANCE = 4;
 const SLIDER_SNAP_MARKERS = {
   "soft-markers-2": [0, 127],
   "soft-markers-3": [0, 64, 127],
   "soft-markers-6": [0, 26, 51, 77, 102, 127],
 };
+const SLIDER_SNAP_MARKERS_7 = [4, 24, 44, 64, 84, 104, 124];  // Seq Velo/Prm 0-7 with Prb and Gat (not by the class)
 var sliderSnapByPointer = false;
 
 function sliderSnapMarkers(input) {
@@ -3210,6 +3241,14 @@ function sliderSnapMarkers(input) {
   if ((input.id == "input" + controlNumberToStringMap.get(OSC_1_MORPH)) &&
       ((((parseInt(localStorage.getItem("keyOSC_1_WAVE     ")) || 0) * 10 + 128) >> 8) == 4)) {
     return SLIDER_SNAP_MARKERS["soft-markers-6"];
+  }
+  // Seq Velo/Prm 0-7 (#70-77) with Prb and Gat, the 7 choices; not with Vel, nor the shifts (4-7 with Seq Pattern 4x4)
+  var panelMatch = /^inputPanel(\d+)$/.exec(input.id);
+  if (panelMatch) {
+    var cc = parseInt(panelMatch[1]);
+    if ((cc >= 70) && (cc <= 77)) {
+      return ((panelPrmMode() != "Vel") && !((cc >= 74) && panelPattern4x4())) ? SLIDER_SNAP_MARKERS_7 : null;
+    }
   }
   for (var name in SLIDER_SNAP_MARKERS) {
     if (ctrl.classList.contains(name)) {
@@ -4463,7 +4502,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl soft-markers-6"><input  id="inputEG_OSC_DST     "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(EG_OSC_DST     , value)"><span    id="spanEG_OSC_DST     " >-</span><span   id="span2EG_OSC_DST     " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name"><b>Voice</b> Mode <span class="sup">[Pol|Pol|Mon|Mon|LP|Lgt]</span> <span class="cc">CC#46</span></div>
+  <div class="param-name"><b>Voice</b> Mode <span class="sup">[Pol|-|-|Mon|LP|Lgt]</span> <span class="cc">CC#46</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputVOICE_MODE     "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(VOICE_MODE     , value)"><span    id="spanVOICE_MODE     " >-</span><span   id="span2VOICE_MODE     " >-</span></div>
 </div>
 <div class="param">
@@ -4579,7 +4618,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl soft-marker-c"><input  id="inputA_D_KEY_TRK    "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(A_D_KEY_TRK    , value)"><span    id="spanA_D_KEY_TRK    " >-</span><span   id="span2A_D_KEY_TRK    " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name"><b>Voice</b> Assign Mode <span class="sup">[1|1|3|3|4|2]</span> <span class="cc">CC#110</span></div>
+  <div class="param-name"><b>Voice</b> Assign Mode <span class="sup">[1|-|-|3|4|2]</span> <span class="cc">CC#110</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputVOICE_ASGN_MODE"  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(VOICE_ASGN_MODE, value)"><span    id="spanVOICE_ASGN_MODE" >-</span><span   id="span2VOICE_ASGN_MODE" >-</span></div>
 </div>
 <div class="param">
@@ -4605,7 +4644,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl"><input  id="inputAFT_T_LFO_AMT  "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(AFT_T_LFO_AMT  , value)"><span    id="spanAFT_T_LFO_AMT  " >-</span><span   id="span2AFT_T_LFO_AMT  " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name"><b>Portamento</b> Mode <span class="sup">[ESw|ESw|LSw|LSw|LAu|EAu]</span> <span class="cc">CC#34</span></div>
+  <div class="param-name"><b>Portamento</b> Mode <span class="sup">[ESw|-|-|LSw|LAu|EAu]</span> <span class="cc">CC#34</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputPORTA_MODE     "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(PORTA_MODE     , value)"><span    id="spanPORTA_MODE     " >-</span><span   id="span2PORTA_MODE     " >-</span></div>
 </div>
 <div class="param">
@@ -4639,7 +4678,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl"><input  id="inputASSIGN_19      "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(ASSIGN_19      , value)"><span    id="spanASSIGN_19      " >-</span><span   id="span2ASSIGN_19      " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name"><b>Assign</b> Mode <span class="sup">[Jmp|Jmp|Cat|Cat|Rl2|Rl1]</span> <span class="cc">CC#42</span></div>
+  <div class="param-name"><b>Assign</b> Mode <span class="sup">[Jmp|-|-|Cat|Rl2|Rl1]</span> <span class="cc">CC#42</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputASSIGN_MODE    "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(ASSIGN_MODE    , value)"><span    id="spanASSIGN_MODE    " >-</span><span   id="span2ASSIGN_MODE    " >-</span></div>
 </div>
 <div class="param">
@@ -4659,7 +4698,7 @@ function getStoredCCValueString(index, number) {
   <div class="param-ctrl"><input  id="inputDISTORTION     "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(DISTORTION     , value)"><span    id="spanDISTORTION     " >-</span><span   id="span2DISTORTION     " >-</span></div>
 </div>
 <div class="param">
-  <div class="param-name">FX Routing <span class="sup">[Dst|Cho|Dly|Dly|Cmp|Dry]</span> <span class="cc">CC#77</span></div>
+  <div class="param-name">FX Routing <span class="sup">[Dst|Cho|-|Dly|Cmp|Dry]</span> <span class="cc">CC#77</span></div>
   <div class="param-ctrl soft-markers-6"><input  id="inputFX_ROUTING     "  type="range" min="0" max="127" step="1" oninput="onChangeControlChange(FX_ROUTING     , value)"><span    id="spanFX_ROUTING     " >-</span><span   id="span2FX_ROUTING     " >-</span></div>
 </div>
 <div class="param-spacer" aria-hidden="true"></div>
@@ -4713,9 +4752,9 @@ function getStoredCCValueString(index, number) {
 </div>
 <div class="section misc">
 <div class="misc-group"><span>Actions</span><div class="misc-buttons">
-<button type="button" onclick="panelRandomizeSteps(16)">Seq Randomize Pitch <span class="cc">CC#112</span></button>
-<button type="button" onclick="panelRandomizeSteps(70)">Seq Randomize Velo <span class="cc">CC#113</span></button>
-<button type="button" id="buttonPanelUndo" onclick="panelUndo()" title="Back to the panel parameters before the last change (Seq Randomize Pitch/Velo, Initialize, User Preset, Import, or a move of a slider or a check box) (Ctrl+Z, with the focus here)">Undo</button>
+<button type="button" onclick="panelRandomizeSteps(41)">Seq Randomize Pitch <span class="cc">CC#112</span></button>
+<button type="button" onclick="panelRandomizeSteps(70)">Seq Randomize Velo/Prm <span class="cc">CC#113</span></button>
+<button type="button" id="buttonPanelUndo" onclick="panelUndo()" title="Back to the panel parameters before the last change (Seq Randomize Pitch/Velo/Prm, Initialize, User Preset, Import, or a move of a slider or a check box) (Ctrl+Z, with the focus here)">Undo</button>
 <button type="button" id="buttonPanelRedo" onclick="panelRedo()" title="Forward again to the panel parameters before Undo (Ctrl+Y or Ctrl+Shift+Z, with the focus here)">Redo</button></div></div>
 </div>
 <div class="section misc">
@@ -4828,11 +4867,27 @@ function panelSigned(v) { return (v > 0 ? "+" : "") + v; }
 function panelHex2(v) { return "x" + v.toString(16).toUpperCase().padStart(2, "0"); }
 
 const PANEL_PLAY_MODES = ["Key", "Key", "K+S", "K+S", "Drn", "Seq"];
+// Seq Prm Mode (#63): what Seq Velo/Prm 0-7 are, as PRA32-U2/P (the 6 choices)
+const PANEL_PRM_MODES = ["Vel", "Vel", "Prb", "Prb", "Gat", "Gat"];
+function panelPrmMode() { return PANEL_PRM_MODES[((panelValues[63] || 0) * 10 + 128) >> 8]; }
+// Seq Velo/Prm as PRA32-U2/P shows it: the velocity (Vel), the probability in % (Prb, [0/6|1/6|2/6|3/6|4/6|5/6|6/6], rounded;
+// PRA32-U2/P shows 100% as "100", in 3 letters), or the gate time (Gat, [Off|1/6|2/6|3/6|4/6|5/6|6/6]), read as the 7 choices
+// at 4, 24, ..., and 124 by (the value + 6) / 20 (64 is the half, 3/6)
+function panelVeloPrmLevel(v) { return Math.floor((v + 6) / 20); }
+// The shift of Seq Velo/Prm 4-7 with Seq Pattern 4x4: -63 to +63 with Vel, and -60 to +60 with Prb and Gat (as Seq Pitch 4-7)
+function panelVeloPrmShift(v) { return (panelPrmMode() == "Vel") ? Math.max(v - 64, -63) : panelClamp(v - 64, -60, 60); }
+function panelVeloPrmText(v) {
+  switch (panelPrmMode()) {
+  case "Prb": return Math.round(panelVeloPrmLevel(v) * 100 / 6) + "%";
+  case "Gat": { const level = panelVeloPrmLevel(v); return (level == 0) ? "Off" : level + "/6"; }
+  }
+  return String(v);
+}
 
 // [category, name, supplement, CC#, default, display, markers (the class of PRA32-U2 Editor)], in groups (rows of 4)
 const PANEL_PARAM_GROUPS = [
   // In the order of the pages of the panel (B-0 to B-3), 2 a page (MIDI Basic Ch of B-3 is an empty cell here)
-  [["Panel", "Play Mode",  "[Key|Key|K+S|K+S|Drn|Seq]", 53, 0,   v => PANEL_PLAY_MODES[(v * 10 + 128) >> 8],    "soft-markers-6"],
+  [["Panel", "Play Mode",  "[Key|-|-|K+S|Drn|Seq]",     53, 0,   v => PANEL_PLAY_MODES[(v * 10 + 128) >> 8],    "soft-markers-6"],
    ["Panel", "Scale",      "[Maj|Min|Mel|MaP|MiP|Chr]", 51, 0,   v => PANEL_SCALES[(v * 10 + 128) >> 8],        "soft-markers-6"],
    ["Panel", "Pitch Ofst", "[- to +]",                  56, 64,  v => panelSigned(panelClamp(v - 64, -60, 60)), "soft-marker-c"],
    ["Panel", "Transpose",  "[- to +]",                  52, 64,  v => panelSigned(v - 64),                      "soft-marker-c"],
@@ -4840,7 +4895,7 @@ const PANEL_PARAM_GROUPS = [
    ["Panel", "Play Velo",  "",                          55, 64,  v => String(v),                                ""],
    null,
    ["Panel", "MIDI Tx",    "[Off|Clk|All|Nte|C+N|A+N]", 59, 26,  v => ["Off", "Clk", "All", "Nte", "C+N", "A+N"][(v * 10 + 128) >> 8], "soft-markers-6"]],
-  // B-4 to B-10 (the empty one of B-8; Seq On Steps and Seq Act Steps, each with the check boxes of the steps beside it,
+  // B-4 to B-10 (Seq On Steps and Seq Act Steps, each with the check boxes of the steps beside it,
   // take the last row)
   [["Seq", "Rx St/Sp",   "[Off|On]",                  94, 0,   v => ["Off", "On"][(v * 2 + 128) >> 8],          "soft-markers-2"],
    ["Seq", "Ch Ofst",    "[+0 to +15]",               60, 0,   v => "+" + (v >> 3),                              ""],
@@ -4851,17 +4906,17 @@ const PANEL_PARAM_GROUPS = [
    ["Seq", "Direction",  "[Fwd|Rvs|Bnc]",             89, 0,   v => ["Fwd", "Rvs", "Bnc"][(v * 4 + 128) >> 8],  "soft-markers-3"],
    ["Seq", "Num Steps",  "",                          88, 32,  v => String(Math.max((v - 2) >> 2, 0) + 1),      ""],
    ["Seq", "Pattern",    "[Std|4x4]",                 62, 0,   v => (v >= 64) ? "4x4" : "Std",                   "soft-markers-2"],
-   null,
+   ["Seq", "Prm Mode",   "[Vel|-|-|Prb|-|Gat]",       63, 0,   v => PANEL_PRM_MODES[(v * 10 + 128) >> 8],       "soft-markers-6"],
    ["Seq", "Pitch Ofst", "[- to +]",                  95, 64,  v => panelSigned(panelClamp(v - 64, -60, 60)),   "soft-marker-c"],
    ["Seq", "Transpose",  "[- to +]",                  61, 64,  v => panelSigned(v - 64),                        "soft-marker-c"],
    ["Seq", "On Steps",   "",                          93, 127, v => panelHex2(v),                               ""],
    ["Seq", "Act Steps",  "",                          90, 127, v => panelHex2(v),                               ""]],
   // B-12 to B-19
-  // (Seq Pattern 4x4: Pitch 4-7 and Velo 4-7 are the shifts, added to the offsets and to the velocity)
-  [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [["Seq", "Pitch " + i, "", 16 + i, [4, 22, 37, 57, 72, 89, 107, 124][i],
+  // (Seq Pattern 4x4: Pitch 4-7 and Velo/Prm 4-7 are the shifts, added to the offsets and to Velo/Prm)
+  [0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [["Seq", "Pitch " + i, "", 41 + i, [4, 22, 37, 57, 72, 89, 107, 124][i],
                                           v => ((i >= 4) && panelPattern4x4()) ? panelSigned(panelClamp(v - 64, -60, 60)) : panelPitchName(v), ""],
-                                         ["Seq", "Velo " + i,  "", 70 + i, 64,
-                                          v => ((i >= 4) && panelPattern4x4()) ? panelSigned(Math.max(v - 64, -63)) : String(v), ""]]),
+                                         ["Seq", "Velo/Prm " + i,  "", 70 + i, 64,
+                                          v => ((i >= 4) && panelPattern4x4()) ? panelSigned(panelVeloPrmShift(v)) : panelVeloPrmText(v), "soft-markers-7"]]),
 ];
 const PANEL_PARAMS = PANEL_PARAM_GROUPS.flat().filter(p => p);
 const PANEL_ON_STEPS_CC = 93, PANEL_ACT_STEPS_CC = 90;
@@ -4942,8 +4997,8 @@ const PANEL_PARAM_NAMES = [
   [85, "SEQ_TEMPO"      ], [86, "SEQ_CLOCK_SRC"  ], [87, "SEQ_GATE_TIME"  ], [88, "SEQ_NUM_STEPS"  ],
   [89, "SEQ_DIRECTION"  ], [90, "SEQ_ACT_STEPS"  ], [92, "SEQ_STEP_NOTE"  ], [93, "SEQ_ON_STEPS"   ],
   [94, "SEQ_RX_ST_SP"   ], [95, "SEQ_PIT_OFST"   ], [60, "SEQ_CH_OFST"    ], [61, "SEQ_TRANSPOSE"  ],
-  [62, "SEQ_PATTERN"    ],
-  ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [16 + i, "SEQ_PITCH_" + i]),
+  [62, "SEQ_PATTERN"    ], [63, "SEQ_PRM_MODE"   ],
+  ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [41 + i, "SEQ_PITCH_" + i]),
   ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [70 + i, "SEQ_VELO_" + i]),
 ];
 
@@ -5090,7 +5145,7 @@ function panelOnReceiveValue(cc, value) {
 
 // The operations and the keys on the Panel Channel from MIDI In (e.g. a MIDI controller), taken as PRA32-U2 takes them,
 // so that the editor and PRA32-U2 keep the same values: an operation is ready at 0-31 and done at 96-127 (not ready at
-// first). Seq Rand Pitch and Velo (#112, #113) and Init Panel Prms (#104) are done by the editor instead (as its buttons,
+// first). Seq Rand Pitch and Velo/Prm (#112, #113) and Init Panel Prms (#104) are done by the editor instead (as its buttons,
 // sending the values; not passed on, nor their ready values); Set Basic Ch (#114, to MIDI Basic Ch #57) is passed on, and
 // the Basic Ch of the editor follows it (so that the Panel CC Ch stays that of PRA32-U2); Panel Play (#111) and Panel Key
 // (#110) are passed on, and shown. Returns true if the message is done here (not to be passed on). Read Panel Prms and
@@ -5113,7 +5168,7 @@ function panelOnReceiveOperation(data) {
       if (cc == 104) {
         panelInitValues();
       } else if (cc == 112) {
-        panelRandomizeSteps(16);
+        panelRandomizeSteps(41);
       } else if (cc == 113) {
         panelRandomizeSteps(70);
       } else {  // Set Basic Ch: passed on (on the Panel Channel before), and then the editor follows it
@@ -5170,15 +5225,17 @@ const PANEL_NAME_TOOLTIPS = {
   87: "Of a step",
   89: "Fwd: Forward, Rvs: Reverse, Bnc: Bounce",
   88: "Steps (with Seq Pattern 4x4, the length of each shift)",
-  62: "Std: Standard, 4x4: Seq Pitch/Velo 0-3 as the pattern, and 4-7 as the shifts",
-  95: "Added to Seq Pitch 0-7 (-60 to +60), and to Panel Pitch Ofst",
-  61: "Semitones, added to Panel Transpose",
+  62: "Std: Standard, 4x4: Seq Pitch/Velo/Prm 0-3 as the pattern, and 4-7 as the shifts",
+  63: "What Seq Velo/Prm 0-7 are: Vel: the velocity, Prb: the probability, Gat: the gate time (with Prb and Gat, the velocity is Panel Play Velo)",
+  95: "Added to Seq Pitch 0-7 (-60 to +60), and to Panel Pitch Ofst; set by a Note On on the Panel CC Ch too (within the octave, 5 a semitone: 0 to +55)",
+  61: "Semitones, added to Panel Transpose; set by a Note On on the Panel CC Ch too (60 as 0, the octaves: -60 to +60, by 12; within the octave as Seq Pitch Ofst; kept after the Note Off)",
   93: "Bit 0: Step 1 On, ..., bit 6: Step 7 On (Step 0 always On); with Seq Pattern 4x4 too (Step 4-7: the pattern again)",
   90: "Bit 0: Step 1 Active, ..., bit 6: Step 7 Active (Step 0 always Active)",
 };
 [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
-  PANEL_NAME_TOOLTIPS[16 + i] = "The note (Off at 0)" + ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-60 to +60)" : "");
-  PANEL_NAME_TOOLTIPS[70 + i] = "The velocity" + ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-63 to +63)" : "");
+  PANEL_NAME_TOOLTIPS[41 + i] = "The note (Off at 0)" + ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-60 to +60)" : "");
+  PANEL_NAME_TOOLTIPS[70 + i] = "The velocity (Vel; Off at 0), the probability (Prb; never at 0-13), or the gate time (Gat; Off at 0-13), by Seq Prm Mode" +
+                                ((i >= 4) ? "; with Seq Pattern 4x4, the shift (-63 to +63 with Vel, -60 to +60 with Prb and Gat)" : "");
 });
 const PANEL_CHOICE_NAMES = {
   "Key": "Key Mode", "K+S": "Key + Seq Mode", "Drn": "Drone Mode", "Seq": "Step Sequencer Mode",
@@ -5187,11 +5244,12 @@ const PANEL_CHOICE_NAMES = {
   "C+N": "MIDI Clock and the notes", "A+N": "MIDI Clock, Start, Stop, and the notes",
   "4": "Quarter Note", "8": "Eighth Note", "16": "Sixteenth Note", "Aut": "Auto", "Int": "Internal", "Ext": "External (MIDI Clock)",
   "Fwd": "Forward", "Rvs": "Reverse", "Bnc": "Bounce", "Std": "Standard", "4x4": "The pattern and the shifts",
+  "Vel": "Velocity", "Prb": "Probability", "Gat": "Gate Time",
 };
 
 function panelValueTooltip(cc, value, text) {
   switch (cc) {
-  case 53: case 51: case 59: case 94: case 92: case 86: case 89: case 62:
+  case 53: case 51: case 59: case 94: case 92: case 86: case 89: case 62: case 63:
     return PANEL_CHOICE_NAMES[text] || "";
   case 52: case 61:
     return text + " semitones";
@@ -5204,9 +5262,11 @@ function panelValueTooltip(cc, value, text) {
   case 93: case 90:
     return ((cc == 93) ? "On: Steps " : "Active: Steps ") + [0, 1, 2, 3, 4, 5, 6, 7].filter(i => (i == 0) || ((value >> (i - 1)) & 1)).join(", ");
   }
-  if ((cc >= 20 && cc <= 23) && panelPattern4x4()) { return "The shift " + text; }
-  if ((cc >= 74 && cc <= 77) && panelPattern4x4()) { return "The shift " + text + " of the velocity"; }
-  if ((cc >= 16 && cc <= 23) || (cc == 54)) { return (text == "Off") ? "No note" : ""; }
+  if ((cc >= 45 && cc <= 48) && panelPattern4x4()) { return "The shift " + text; }
+  if ((cc >= 74 && cc <= 77) && panelPattern4x4()) { return "The shift " + text + " of Velo/Prm"; }
+  if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Prb")) { return "The probability (" + panelVeloPrmLevel(value) + "/6)"; }
+  if ((cc >= 70 && cc <= 77) && (panelPrmMode() == "Gat")) { return (text == "Off") ? "No note (a rest)" : text + " of a step"; }
+  if ((cc >= 41 && cc <= 48) || (cc == 54)) { return (text == "Off") ? "No note" : ""; }
   return "";
 }
 
@@ -5264,8 +5324,8 @@ function onClickPanelPlay() {
 function sendPanelCurrent() {
   panelSendCC(58, panelValues[58]);
   // The Panel Parameters first (the Scale and the offsets that the pitches need), and then the others
-  [51, 52, 53, 54, 55, 56, 59, 60, 61, 62, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95].forEach(cc => panelSendCC(cc, panelValues[cc]));
-  for (let i = 0; i < 8; i++) { panelSendCC(16 + i, panelValues[16 + i]); panelSendCC(70 + i, panelValues[70 + i]); }
+  [51, 52, 53, 54, 55, 56, 59, 60, 61, 62, 63, 85, 86, 87, 88, 89, 90, 92, 93, 94, 95].forEach(cc => panelSendCC(cc, panelValues[cc]));
+  for (let i = 0; i < 8; i++) { panelSendCC(41 + i, panelValues[41 + i]); panelSendCC(70 + i, panelValues[70 + i]); }
 }
 
 function panelInitValues() {
@@ -5277,11 +5337,11 @@ function panelInitValues() {
   sendPanelCurrent();
 }
 
-// Randomizes Seq Pitch 0-7 (16) or Seq Velo 0-7 (24) in the editor, and sends them, so that the editor shows the values
+// Randomizes Seq Pitch 0-7 (41) or Seq Velo/Prm 0-7 (70) in the editor, and sends them, so that the editor shows the values
 function panelRandomizeSteps(firstCC) {
   panelPushUndo();
-  // Seq Pattern 4x4 (#62 at 64 and more): Seq Pitch 0-3 only (the pattern; 4-7 are the shifts), as PRA32-U2
-  const steps = ((firstCC == 16) && (panelValues[62] >= 64)) ? 4 : 8;
+  // Seq Pattern 4x4 (#62 at 64 and more): Seq Pitch/Velo/Prm 0-3 only (the pattern; 4-7 are the shifts), as PRA32-U2
+  const steps = (panelValues[62] >= 64) ? 4 : 8;
   for (let i = 0; i < steps; i++) {
     panelValues[firstCC + i] = Math.floor(Math.random() * 128);
     panelSendCC(firstCC + i, panelValues[firstCC + i]);
@@ -5358,6 +5418,31 @@ function panelStore() {
 // and then the Basic Ch of the editor (so that the Panel CC Ch follows it); kept in the flash by Write (to Device)
 function panelBasicCh() {
   return panelSettings.basicCh + 1;
+}
+
+// A performance control on the Panel CC Ch (Pitch Bend, Channel Pressure, #1, #2, #11, #16-19, #64, and #65; Polyphonic Key
+// Pressure as Channel Pressure), as PRA32-U2
+// forwards it to the channel that the panel plays (that of the Step Sequencer in Seq and K+S, and Panel Target Ch in Key and
+// Drn), on that channel, if it is MIDI Ch (to show it), or null
+const PANEL_FORWARDED_CCS = [1, 2, 11, 16, 17, 18, 19, 64, 65];
+
+function panelForwardedMessage(data) {
+  const status = data[0] & 0xF0;
+  if (((data[0] & 0x0F) != panelCCCh()) ||
+      !((status == PITCH_BEND) || (status == CH_PRESSURE) || (status == 0xA0) ||
+        ((status == CONTROL_CHANGE) && PANEL_FORWARDED_CCS.includes(data[1])))) {
+    return null;
+  }
+  const mode = PANEL_PLAY_MODES[((panelValues[53] || 0) * 10 + 128) >> 8];
+  const seqOfst = ((mode == "Seq") || (mode == "K+S")) ? ((panelValues[60] || 0) >> 3) : 0;
+  const ch = (panelSettings.basicCh + ((panelValues[58] || 0) & 0x0F) + seqOfst) & 0x0F;
+  if ((ch != midi_ch) || (ch == panelCCCh())) {
+    return null;
+  }
+  if (status == 0xA0) {  // Polyphonic Key Pressure: as Channel Pressure (the last value)
+    return [CH_PRESSURE | ch, data[2]];
+  }
+  return [status | ch].concat(Array.from(data).slice(1));
 }
 
 function panelSetBasicCh(basicCh) {
@@ -5439,7 +5524,7 @@ function setupPanel() {
   ch.selectedIndex = panelSettings.basicCh;
   panelUpdateTargetOptions();
 
-  // The parameters, as those of PRA32-U2 Editor (the steps as Seq Pitch N and Seq Velo N side by side)
+  // The parameters, as those of PRA32-U2 Editor (the steps as Seq Pitch N and Seq Velo/Prm N side by side)
   PANEL_PARAM_GROUPS.forEach((group, g) => {
     const container = document.getElementById((g === 0) ? "divPanelParamsPanel" : "divPanelParamsSeq");
     const div = document.createElement("div");

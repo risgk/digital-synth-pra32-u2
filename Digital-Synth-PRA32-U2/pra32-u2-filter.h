@@ -1,11 +1,11 @@
 #pragma once
 
-// refs https://www.discodsp.net/VAFilterDesign_2.1.2.pdf (The Art of VA Filter Design)
-// refs https://www.kvraudio.com/forum/viewtopic.php?t=349859 (Cheap non-linear zero-delay filters)
-// refs https://webaudio.github.io/Audio-EQ-Cookbook/Audio-EQ-Cookbook.txt
-// refs https://jatinchowdhury18.medium.com/complex-nonlinearities-episode-4-nonlinear-biquad-filters-ae6b3f23cb0e
-// refs https://www.willpirkle.com/fx-book/project-gallery/
-// refs https://www.willpirkle.com/synthlabdm/
+// refs https://www.discodsp.net/VAFilterDesign_2.1.2.pdf (The Art of VA Filter Design, by Vadim Zavalishin)
+// refs https://www.kvraudio.com/forum/viewtopic.php?t=349859 (Cheap non-linear zero-delay filters, by mystran)
+// refs https://webaudio.github.io/Audio-EQ-Cookbook/Audio-EQ-Cookbook.txt (Audio EQ Cookbook, by Robert Bristow-Johnson)
+// refs https://jatinchowdhury18.medium.com/complex-nonlinearities-episode-4-nonlinear-biquad-filters-ae6b3f23cb0e (by Jatin Chowdhury)
+// refs https://www.willpirkle.com/fx-book/project-gallery/ (by Will Pirkle)
+// refs https://www.willpirkle.com/synthlabdm/ (by Will Pirkle)
 
 #include "pra32-u2-common.h"
 #include <cstdint>

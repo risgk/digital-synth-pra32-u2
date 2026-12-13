@@ -1,11 +1,13 @@
 #include "PluginEditor.h"
 
 #include <cmath>
+#include <functional>
 
 namespace {
 
 const int NAME_WIDTH_MIN = 200;  // The width of the names is measured with the font (it differs among the OSes)
-const int SLIDER_WIDTH   = 220;
+const int TRACK_LENGTH   = 254;  // 2 px for each of the 127 steps, so that the thumb and the markers are at whole pixels
+const int SLIDER_WIDTH   = TRACK_LENGTH + (2 * 16);  // With the indent of the thumb (THUMB_SIZE in PluginEditor.h) at each end
 const int VALUE_WIDTH    = 90;
 const int ROW_HEIGHT     = 30;   // 40 in JUCE's generic editor; lower, so that 20 rows fit in a 720 px high screen
 const int VISIBLE_ROWS   = 20;   // The default; the height can be changed
@@ -18,14 +20,36 @@ const float HEADER_FONT_HEIGHT = 15.0f;
 
 }  // namespace
 
-// A slider with the markers (short lines below the track), the same as PRA32-U2 Editor
+// A slider with the markers (short lines below the track), the same as PRA32-U2 Editor; dragged near a marker of a
+// switch, it snaps to it (see PRA32U2Engine::getSnapMarkers()), not by the keys nor the text
 class MarkedSlider : public juce::Slider {
 public:
+  using SnapMarkersGetter = std::function<int(const uint8_t**)>;
+
   MarkedSlider() : juce::Slider(juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight) {}
 
   void setMarkers(const uint8_t* values, int numValues) {
     m_markers.assign(values, values + numValues);
     repaint();
+  }
+
+  void setSnapMarkersGetter(SnapMarkersGetter getter) {
+    m_snapMarkersGetter = std::move(getter);
+  }
+
+  double snapValue(double attemptedValue, DragMode dragMode) override {
+    if ((dragMode == notDragging) || !m_snapMarkersGetter) {
+      return attemptedValue;
+    }
+    const uint8_t* snapMarkers = nullptr;
+    const int numSnapMarkers = m_snapMarkersGetter(&snapMarkers);
+    const double value = std::round(attemptedValue);
+    for (int i = 0; i < numSnapMarkers; ++i) {
+      if (std::abs(value - snapMarkers[i]) <= PRA32U2Engine::kSnapDistance) {
+        return snapMarkers[i];
+      }
+    }
+    return attemptedValue;
   }
 
   void paint(juce::Graphics& g) override {
@@ -37,22 +61,27 @@ public:
 
     const auto layout = getLookAndFeel().getSliderLayout(*this);
     const float centreY = static_cast<float>(layout.sliderBounds.getCentreY());
+    const int thumbSize = getLookAndFeel().getSliderThumbRadius(*this);  // (the size across, in LookAndFeel_V4)
     g.setColour(findColour(juce::Slider::textBoxTextColourId).withAlpha(0.6f));
     for (const uint8_t value : m_markers) {
       const float x = static_cast<float>(getPositionOfValue(static_cast<double>(value)));
-      g.drawLine(x, centreY + 5.0f, x, centreY + 9.0f, 1.0f);
+      // Below the thumb (4 px long, as in PRA32-U2 Editor; 2 px wide, centred on the thumb, at a whole pixel by TRACK_LENGTH)
+      const float top = centreY + static_cast<float>(thumbSize / 2 + 1);
+      g.fillRect(juce::Rectangle<float>(std::round(x) - 1.0f, top, 2.0f, 4.0f));
     }
   }
 
 private:
   std::vector<uint8_t> m_markers;
+  SnapMarkersGetter    m_snapMarkersGetter;
 };
 
 // A row of a parameter: the name, the slider, and the value text (e.g. "26 [Sqr]"), which can be edited
 class PRA32U2NativeAudioProcessorEditor::ParameterRow : public juce::Component {
 public:
+  // osc1WaveParameter: that of Osc 1 Wave (for the snap of Osc 1 Morph), nullptr if none
   ParameterRow(juce::RangedAudioParameter& parameter, uint8_t controlNumber, const juce::String& name,
-               juce::LookAndFeel& lookAndFeel)
+               juce::LookAndFeel& lookAndFeel, const juce::AudioParameterInt* osc1WaveParameter)
   : m_nameWidth(NAME_WIDTH_MIN)
   , m_attachment(parameter, m_slider)
   {
@@ -68,6 +97,10 @@ public:
     const uint8_t* markerValues = nullptr;
     const int numMarkers = PRA32U2Engine::getMarkers(controlNumber, &markerValues);
     m_slider.setMarkers(markerValues, numMarkers);
+    m_slider.setSnapMarkersGetter([controlNumber, osc1WaveParameter](const uint8_t** snapMarkers) {
+      const uint8_t osc1Wave = osc1WaveParameter ? static_cast<uint8_t>(osc1WaveParameter->get()) : 0;
+      return PRA32U2Engine::getSnapMarkers(controlNumber, osc1Wave, snapMarkers);
+    });
     addAndMakeVisible(m_slider);
   }
 
@@ -87,7 +120,7 @@ public:
     auto area = getLocalBounds();
     m_name.setBounds(area.removeFromLeft(m_nameWidth));
     area.removeFromLeft(8);
-    m_slider.setBounds(area.reduced(0, (ROW_HEIGHT - 20) / 2));
+    m_slider.setBounds(area);  // The full height of the row, for the thumb and the markers (the value text 20 px high)
   }
 
 private:
@@ -130,11 +163,17 @@ PRA32U2NativeAudioProcessorEditor::PRA32U2NativeAudioProcessorEditor(PRA32U2Nati
   }
 
   const auto& parameters = processor.getSoundParameters();
+  const juce::AudioParameterInt* osc1WaveParameter = nullptr;
+  for (size_t i = 0; i < parameters.size(); ++i) {
+    if (PRA32U2Engine::isOsc1Wave(PRA32U2Engine::getParameterInfo(static_cast<int>(i)).controlNumber)) {
+      osc1WaveParameter = parameters[i];
+    }
+  }
   for (size_t i = 0; i < parameters.size(); ++i) {
     m_rows.push_back(std::make_unique<ParameterRow>(*parameters[i],
                                                     PRA32U2Engine::getParameterInfo(static_cast<int>(i)).controlNumber,
                                                     PRA32U2NativeAudioProcessor::getSoundParameterFullName(static_cast<int>(i)),
-                                                    m_lookAndFeel));
+                                                    m_lookAndFeel, osc1WaveParameter));
     m_content.addAndMakeVisible(*m_rows.back());
   }
 

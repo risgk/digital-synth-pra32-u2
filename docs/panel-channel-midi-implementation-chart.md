@@ -11,22 +11,27 @@
 |              Messages         | x             | x             |                                       |
 |              Altered          | ************* |               |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Note                          | x             | x             |                                       |
+| Note                          | x             | 0-127         | Seq Transpose, Seq Pitch Ofst $11     |
 | Number       : True Voice     | ************* | x             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
 | Velocity     Note ON          | x             | x             |                                       |
 |              Note OFF         | x             | x             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| After        Key's            | x             | x             |                                       |
-| Touch        Ch's             | x             | x             |                                       |
+| After        Key's            | x             | o             | As Ch's (the last value) $12          |
+| Touch        Ch's             | x             | o             | Forwarded $12                         |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Pitch Bend                    | x             | x             |                                       |
+| Pitch Bend                    | x             | o             | Forwarded $12                         |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Control                 16-23 | x             | o             | Seq Pitch 0-7                         |
+| Control                     1 | x             | o             | Modulation $12                        |
+| Change $9                   2 | x             | o             | Breath Controller $12                 |
+|                            11 | x             | o             | Expression $12                        |
+|                         16-19 | x             | o             | General Purpose 1-4 $12               |
 |                               |               |               |                                       |
-| Change $9                  51 | x             | o             | Panel Scale [Maj|Min|Mel|MaP|MiP|Chr] |
+|                         41-48 | x             | o             | Seq Pitch 0-7 $13                     |
+|                               |               |               |                                       |
+|                            51 | x             | o             | Panel Scale [Maj|Min|Mel|MaP|MiP|Chr] |
 |                            52 | x             | o             | Panel Transpose [- to +]              |
-|                            53 | x             | o             | Panel Play Mode [Key|K+S|Drn|Seq] $8  |
+|                            53 | x             | o             | Panel Play Mode $8                    |
 |                            54 | x             | o             | Panel Play Pitch                      |
 |                            55 | x             | o             | Panel Play Velo                       |
 |                            56 | x             | o             | Panel Pitch Ofst [- to +]             |
@@ -37,8 +42,12 @@
 |                            60 | x             | o             | Seq Ch Ofst [+0 to +15]               |
 |                            61 | x             | o             | Seq Transpose [- to +]                |
 |                            62 | x             | o             | Seq Pattern [Std|4x4]                 |
+|                            63 | x             | o             | Seq Prm Mode [Vel|-|-|Prb|-|Gat]      |
 |                               |               |               |                                       |
-|                         70-77 | x             | o             | Seq Velo 0-7                          |
+|                            64 | x             | o             | Sustain Pedal $12                     |
+|                            65 | x             | o             | Portamento Sw $12                     |
+|                               |               |               |                                       |
+|                         70-77 | x             | o             | Seq Velo/Prm 0-7                      |
 |                               |               |               |                                       |
 |                            85 | x             | o             | Seq Tempo                             |
 |                            86 | x             | o             | Seq Clock Src [Aut|Int|Ext]           |
@@ -60,7 +69,7 @@
 |                           110 | x             | o             | Panel Key [Off|On] $7                 |
 |                           111 | x             | o             | Panel Play [Off|On] $4                |
 |                           112 | x             | o             | Seq Rand Pitch $3                     |
-|                           113 | x             | o             | Seq Rand Velo $3                      |
+|                           113 | x             | o             | Seq Rand V/P $3                       |
 |                           114 | x             | o             | Set Basic Ch $3 $5                    |
 |                           115 | x             | o             | Dump Synth $10                        |
 |                           116 | x             | o             | Dump Panel $10                        |
@@ -105,16 +114,29 @@
 |                               |   C+N, and A+N); see README-PRA32-U2-P.md                             |
 |                               | $7 : 64-127: as the Play key pressed (Key Mode and K+S), or the note  |
 |                               |   retriggered (Drn); 0-63: as released; nothing in Seq Mode           |
-|                               | $8 : [Key|Key|K+S|K+S|Drn|Seq]: Key 0-38, K+S 39-89, Drn 90-115, and  |
+|                               | $8 : [Key|-|-|K+S|Drn|Seq]: Key 0-38, K+S 39-89, Drn 90-115, and      |
 |                               |   Seq 116-127; Drn (Drone Mode): Key Mode with the note always on     |
 |                               |   (Panel Play Pitch Off stops it; the Play key retriggers it)         |
 |                               | $9 : Transmitted by Dump Panel: the values now of the Panel and Step  |
-|                               |   Sequencer Parameters (all but the operations, #102-106 and #110-116)|
+|                               |   Sequencer Parameters (all but the operations, #102-106 and #110-116,|
+|                               |   and the performance controls, $12)                                  |
 |                               | $10: The values now as Control Changes, by the port that it came from |
 |                               |   (USB MIDI or UART MIDI), at once: Dump Synth: those of the synth of |
 |                               |   the Basic Channel + the value (0-3, a synth that the channel goes   |
 |                               |   to), on the channel; Dump Panel: those of the Panel and Step        |
 |                               |   Sequencer Parameters, on the Panel Channel                          |
+|                               | $11: Note On: by the note (60 as 0; -60 to +60: 120 and up as +60),   |
+|                               |   the octaves as Seq Transpose (#61, by 12), and within the octave as |
+|                               |   Seq Pitch Ofst (#95, 5 a semitone, 0 to +55); kept after the Note   |
+|                               |   Off (latched); the velocity is ignored (0 as the Note Off)          |
+|                               | $12: Forwarded to the channel that the panel plays: that of the Step  |
+|                               |   Sequencer (the channel that the panel selects + Seq Ch Ofst) in Seq |
+|                               |   and K+S, and the channel that the panel selects in Key and Drn (not |
+|                               |   to the Panel Channel itself), to the synth, and transmitted with    |
+|                               |   Panel MIDI Tx Nte, C+N, and A+N; when the channel moves (also by    |
+|                               |   Panel Play Mode), those forwarded are reset on the channel before   |
+|                               |   (but #16-19, as by Reset All Controllers)                           |
+|                               | $13: #16-23 before v3.29.0                                            |
 +-------------------------------+-----------------------------------------------------------------------+
   Mode 1: Omni On,  Poly          Mode 2: Omni On,  Mono          o: Yes                                 
   Mode 3: Omni Off, Poly          Mode 4: Omni Off, Mono          x: No                                  

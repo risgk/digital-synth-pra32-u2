@@ -2,7 +2,7 @@
  * Digital Synth PRA32-U2
  */
 
-#define PRA32_U2_VERSION                       "v3.28.0   "
+#define PRA32_U2_VERSION                       "v3.29.0   "
 
 //#define PRA32_U2_USE_DEBUG_PRINT
 
@@ -649,6 +649,11 @@ void __not_in_flash_func(handleNoteOn)(byte channel, byte pitch, byte velocity)
   if ((channel - 1) == g_midi_ch) {
     processPendingProgramChange();
     g_synth.note_on(pitch, velocity);
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  } else if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (see PRA32_U2_ControlPanel_on_panel_ch_note_on())
+    processPendingProgramChange();
+    PRA32_U2_ControlPanel_on_panel_ch_note_on(pitch, velocity);
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
   }
 }
 
@@ -684,6 +689,11 @@ void __not_in_flash_func(handlePitchBend)(byte channel, int bend)
   if ((channel - 1) == g_midi_ch) {
     processPendingProgramChange();
     g_synth.pitch_bend((bend + 8192) & 0x7F, (bend + 8192) >> 7);
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  } else if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (forwarded to the channel that the panel plays)
+    processPendingProgramChange();
+    PRA32_U2_ControlPanel_on_panel_ch_pitch_bend(bend);
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
   }
 }
 
@@ -692,6 +702,11 @@ void __not_in_flash_func(handleAfterTouchPoly)(byte channel, byte note, byte pre
   if ((channel - 1) == g_midi_ch) {
     processPendingProgramChange();
     g_synth.after_touch_poly(note, pressure);
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  } else if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (as Channel Pressure, forwarded to the channel that the panel plays)
+    processPendingProgramChange();
+    PRA32_U2_ControlPanel_on_panel_ch_after_touch_channel(pressure);
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
   }
 }
 
@@ -700,6 +715,11 @@ void __not_in_flash_func(handleAfterTouchChannel)(byte channel, byte pressure)
   if ((channel - 1) == g_midi_ch) {
     processPendingProgramChange();
     g_synth.after_touch_channel(pressure);
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  } else if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (forwarded to the channel that the panel plays)
+    processPendingProgramChange();
+    PRA32_U2_ControlPanel_on_panel_ch_after_touch_channel(pressure);
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
   }
 }
 

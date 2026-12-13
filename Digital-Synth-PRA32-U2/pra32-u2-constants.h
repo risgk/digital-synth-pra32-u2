@@ -287,6 +287,7 @@ const uint8_t   PANEL_MIDI_TX   = 128 + 58;
 const uint8_t   SEQ_CH_OFST     = 128 + 59;
 const uint8_t   SEQ_TRANSPOSE   = 128 + 60;
 const uint8_t   SEQ_PATTERN     = 128 + 61;
+const uint8_t   SEQ_PRM_MODE    = 128 + 62;
 
 
 

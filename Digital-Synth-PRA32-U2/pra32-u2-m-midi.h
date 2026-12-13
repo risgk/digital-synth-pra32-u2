@@ -527,6 +527,13 @@ static void __not_in_flash_func(handleNoteOnNow)(byte channel, byte pitch, byte 
 {
   processAllPendingProgramChanges();
 
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (see PRA32_U2_ControlPanel_on_panel_ch_note_on())
+    PRA32_U2_ControlPanel_on_panel_ch_note_on(pitch, velocity);
+    return;
+  }
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+
   uint32_t first, last;
   switch (noteRoute(channel, first, last)) {
   case ROUTE_SYNTH:
@@ -644,6 +651,13 @@ static void __not_in_flash_func(handlePitchBendNow)(byte channel, int bend)
 {
   processAllPendingProgramChanges();
 
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (forwarded to the channel that the panel plays)
+    PRA32_U2_ControlPanel_on_panel_ch_pitch_bend(bend);
+    return;
+  }
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+
   uint32_t first, last;
   if (channelRoute(channel, first, last) != ROUTE_NONE) {
     for (uint32_t s = first; s <= last; s++) {
@@ -656,6 +670,13 @@ static void __not_in_flash_func(handleAfterTouchPolyNow)(byte channel, byte note
 {
   processAllPendingProgramChanges();
 
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (as Channel Pressure, forwarded to the channel that the panel plays)
+    PRA32_U2_ControlPanel_on_panel_ch_after_touch_channel(pressure);
+    return;
+  }
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+
   uint32_t first, last;
   if (channelRoute(channel, first, last) != ROUTE_NONE) {
     for (uint32_t s = first; s <= last; s++) {
@@ -667,6 +688,13 @@ static void __not_in_flash_func(handleAfterTouchPolyNow)(byte channel, byte note
 static void __not_in_flash_func(handleAfterTouchChannelNow)(byte channel, byte pressure)
 {
   processAllPendingProgramChanges();
+
+#if defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
+  if ((channel - 1) == ((g_midi_ch + 14) & 0x0F)) {  // the Panel Channel (forwarded to the channel that the panel plays)
+    PRA32_U2_ControlPanel_on_panel_ch_after_touch_channel(pressure);
+    return;
+  }
+#endif  // defined(PRA32_U2_USE_CONTROL_PANEL) && defined(PRA32_U2_USE_PANEL_CHANNEL)
 
   uint32_t first, last;
   if (channelRoute(channel, first, last) != ROUTE_NONE) {

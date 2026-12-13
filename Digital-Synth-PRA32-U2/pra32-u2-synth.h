@@ -171,6 +171,7 @@ static uint8_t s_program_table_panel_parameters[] = {
   SEQ_CH_OFST    ,
   SEQ_TRANSPOSE  ,
   SEQ_PATTERN    ,
+  SEQ_PRM_MODE   ,
 
 
 };
@@ -226,6 +227,7 @@ const uint8_t   DEFAULT_PANEL_MIDI_TX   = 26 ;  // Clk
 const uint8_t   DEFAULT_SEQ_CH_OFST     = 0  ;  // +0
 const uint8_t   DEFAULT_SEQ_TRANSPOSE   = 64 ;  // 0
 const uint8_t   DEFAULT_SEQ_PATTERN     = 0  ;  // Std
+const uint8_t   DEFAULT_SEQ_PRM_MODE    = 0  ;  // Vel
 
 
 
@@ -344,7 +346,7 @@ static INLINE boolean PRA32_U2_assign_dst_off(uint8_t dst) {
          (dst == SUSTAIN_PEDAL) || (dst == VOICE_GRP_MODE) || (dst == WRITE_P_TO_PROG) || (dst >= SP_RAND_CTRL);
 }
 
-// Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1], 6 ways as the other parameters of 6 choices: 0 Jmp (0-38), 1 Cat (39-89),
+// Assign Mode [Jmp|-|-|Cat|Rl2|Rl1], 6 ways as the other parameters of 6 choices: 0 Jmp (0-38), 1 Cat (39-89),
 // 2 Rl2 (90-115), and 3 Rl1 (116-127)
 static INLINE uint32_t PRA32_U2_assign_mode(uint8_t controller_value) {
   uint32_t index = ((controller_value * 10) + 128) >> 8;  // 0-5
@@ -670,6 +672,7 @@ public:
       m_program_table_panel[i][SEQ_CH_OFST    ] = DEFAULT_SEQ_CH_OFST    ;
       m_program_table_panel[i][SEQ_TRANSPOSE  ] = DEFAULT_SEQ_TRANSPOSE  ;
       m_program_table_panel[i][SEQ_PATTERN    ] = DEFAULT_SEQ_PATTERN    ;
+      m_program_table_panel[i][SEQ_PRM_MODE   ] = DEFAULT_SEQ_PRM_MODE   ;
 
 
     }
@@ -1365,7 +1368,7 @@ if constexpr (NO_FX == false) {
       break;
     case FX_ROUTING     :
       // Every synth has its own FX Routing, as the FX input that its output is added to
-      // (PRA32-U2/M); [Dst|Cho|Dly|Dly|Cmp|Dry] (Dst was Cho until v3.17.5, Cmp was Byp until v3.15.0)
+      // (PRA32-U2/M); [Dst|Cho|-|Dly|Cmp|Dry] (Dst was Cho until v3.17.5, Cmp was Byp until v3.15.0)
       {
         static const uint8_t fx_routing_table[6] PRA32_U2_TABLE_IN_RAM(fx_routing_table) =
           { FX_BUS_DIST, FX_BUS_CHORUS, FX_BUS_DELAY, FX_BUS_DELAY, FX_BUS_COMP, FX_BUS_DRY };
@@ -1390,7 +1393,7 @@ if constexpr (NO_FX == false) {
       update_portamento();
       break;
     case PORTA_MODE     :
-      // [ESw|ESw|LSw|LSw|LAu|EAu]: ESw (0-38) and LSw (39-89) by Portamento Switch, LAu (90-115) and EAu (116-127)
+      // [ESw|-|-|LSw|LAu|EAu]: ESw (0-38) and LSw (39-89) by Portamento Switch, LAu (90-115) and EAu (116-127)
       // always; LSw and LAu linear (as GM2), ESw and EAu exponential
       m_portamento_mode_cc = (controller_value < 90);
       m_osc.set_portamento_linear((controller_value >= 39) && (controller_value < 116));

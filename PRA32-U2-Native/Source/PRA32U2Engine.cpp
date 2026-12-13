@@ -72,7 +72,7 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
 
   { EG_OSC_AMT     , "EG Mod Amt [- to +]"                       },
   { EG_OSC_DST     , "EG Mod Dst [P|FR|1M|2P|F|1S]"           },
-  { VOICE_MODE     , "Voice Mode [Pol|Pol|Mon|Mon|LP|Lgt]"    },
+  { VOICE_MODE     , "Voice Mode [Pol|-|-|Mon|LP|Lgt]"        },
   { PORTAMENTO     , "Portamento Time"                        },
 
   { LFO_WAVE       , "LFO Wave [Tri|Sin|Nos|Saw|S&H|Sqr]"     },
@@ -106,14 +106,14 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
   { AMP_VEL_SENS   , "Amp Level Velo Sens"                    },
 
   { A_D_KEY_TRK    , "EG Att/Dec Key Track [- to +]"             },
-  { VOICE_ASGN_MODE, "Voice Assign Mode [1|1|3|3|4|2]"        },
+  { VOICE_ASGN_MODE, "Voice Assign Mode [1|-|-|3|4|2]"        },
   { VOICE_GRP_MODE , "Voice Group Mode [Off|Ly2|RLy|RR2|RR4|RR3]" },
   { LFO_TRIG_MODE  , "LFO Trig Mode [Aut|Off|On|VOn|VOf|VAu]" },
 
   { BTH_FILTER_AMT , "Breath Filter Amt [- to +]"                },
   { BTH_AMP_MOD    , "Breath Amp Mode [Off|Q|L|LO|QO|Opn]"    },
   { AFT_T_LFO_AMT  , "After Touch LFO Amt"                    },
-  { PORTA_MODE     , "Portamento Mode [ESw|ESw|LSw|LSw|LAu|EAu]" },
+  { PORTA_MODE     , "Portamento Mode [ESw|-|-|LSw|LAu|EAu]"  },
   { OSC_SAW_W_MODE , "Osc Saw Wave Mode [Str|Cur]"            },
   { STRETCH_TUNE   , "Stretch Tune [- to +]"                     },
   { PAN            , "Pan"                                    },
@@ -122,11 +122,11 @@ const PRA32U2Engine::ParameterInfo s_parameter_names[] = {
   { ASSIGN_17      , "Assign #17"                         },
   { ASSIGN_18      , "Assign #18"                         },
   { ASSIGN_19      , "Assign #19"                         },
-  { ASSIGN_MODE    , "Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1]"  },
+  { ASSIGN_MODE    , "Assign Mode [Jmp|-|-|Cat|Rl2|Rl1]"      },
   { ASSIGN_RANGE   , "Assign Range"                           },
 
   { DISTORTION     , "Distortion Drive"                       },
-  { FX_ROUTING     , "FX Routing [Dst|Cho|Dly|Dly|Cmp|Dry]"   },
+  { FX_ROUTING     , "FX Routing [Dst|Cho|-|Dly|Cmp|Dry]"     },
 
   { CHORUS_MIX     , "Chorus Level"                           },
   { CHORUS_RATE    , "Chorus Rate"                            },
@@ -244,7 +244,7 @@ int PRA32U2Engine::getMarkers(uint8_t controlNumber, const uint8_t** markerValue
   case FILTER_MODE     :  // LP, BR, HP, BP, and LP
     *markerValues = MARKERS_5;
     return 5;
-  case OSC_1_MORPH     :  // Can be used as a 6-way switch (the markers of the sliders do not pull the values)
+  case OSC_1_MORPH     :  // Can be used as a 6-way switch (the wave tables with Osc 1 Wave WT, see getSnapMarkers())
     *markerValues = MARKERS_6_C;
     return 7;
   case DELAY_MODE      :
@@ -278,6 +278,27 @@ int PRA32U2Engine::getMarkers(uint8_t controlNumber, const uint8_t** markerValue
     *markerValues = nullptr;
     return 0;
   }
+}
+
+// The same as sliderSnapMarkers() of PRA32-U2 Editor (pra32-u2-editor.html)
+int PRA32U2Engine::getSnapMarkers(uint8_t controlNumber, uint8_t osc1Wave, const uint8_t** markerValues) {
+  static const uint8_t MARKERS_6[] = { 0, 26, 51, 77, 102, 127 };
+
+  if (controlNumber == OSC_1_MORPH) {  // With Osc 1 Wave WT (index 4), the wave tables 0-5, as the 6 choices
+    *markerValues = ((((osc1Wave * 10) + 128) >> 8) == 4) ? MARKERS_6 : nullptr;
+    return (*markerValues != nullptr) ? 6 : 0;
+  }
+
+  const int numMarkers = getMarkers(controlNumber, markerValues);
+  if ((numMarkers == 2) || (numMarkers == 3) || (numMarkers == 6)) {  // The switches (not 5, the center, nor 6 and the center)
+    return numMarkers;
+  }
+  *markerValues = nullptr;
+  return 0;
+}
+
+bool PRA32U2Engine::isOsc1Wave(uint8_t controlNumber) {
+  return controlNumber == OSC_1_WAVE;
 }
 
 // The same as setRandomChorus() of PRA32-U2 Editor (pra32-u2-editor.html)

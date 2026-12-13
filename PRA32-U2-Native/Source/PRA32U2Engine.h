@@ -24,6 +24,14 @@ public:
   // for "Osc 1 Wave"). Returns the number of the markers (0 if none), and sets markerValues to the values
   static int getMarkers(uint8_t controlNumber, const uint8_t** markerValues);
 
+  // The markers that the slider of a sound parameter snaps to while dragged (within kSnapDistance), the same as
+  // PRA32-U2 Editor: those of the switches of 2, 3, and 6 choices (e.g. "Osc 1 Wave"), and the wave tables of
+  // "Osc 1 Morph" with Osc 1 Wave WT (osc1Wave: the value of Osc 1 Wave); not the others (e.g. the center of [- to +],
+  // and "Filter Mode", which changes smoothly). Returns the number of the markers (0 if none)
+  static constexpr int kSnapDistance = 4;
+  static int getSnapMarkers(uint8_t controlNumber, uint8_t osc1Wave, const uint8_t** markerValues);
+  static bool isOsc1Wave(uint8_t controlNumber);
+
   // Whether a sound parameter is randomized by "Randomize FX", the same as PRA32-U2 Editor (e.g. "Chorus Level")
   static bool isRandomizedAsFx(uint8_t controlNumber);
 

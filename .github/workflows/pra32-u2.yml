@@ -3,7 +3,8 @@
 # - UF2: built with arduino-cli (Ubuntu), the same as the Arduino IDE builds (see README.md)
 # - PRA32-U2 Native (with "native" or "release_tag" only, as it takes the longest): built with Visual Studio 2022
 #   (Windows), Xcode (macOS), and GCC (Linux), and validated with pluginval (and auval for AU) (see PRA32-U2-Native/README.md)
-# - PRA32-U2 Web: built with Emscripten (Ubuntu), and tested with Node.js (see PRA32-U2-Web/README.md)
+# - PRA32-U2 Web: built with Emscripten (Ubuntu), and tested with Node.js (see PRA32-U2-Web/README.md), after
+#   PRA32-U2 Panel Test (the Step Sequencer and the values shown of PRA32-U2/M/P, built with GCC: tests/pra32-u2-panel-test.cpp)
 # - PRA32-U2 Load Estimate (with "load_estimate" only): the table of load-estimate/README.md,
 #   in the summary of the run (about 12 min)
 name: PRA32-U2 Build (UF2, Native, and Web)
@@ -241,6 +242,12 @@ jobs:
       name: ${{ steps.build.outputs.name }}
     steps:
       - uses: actions/checkout@v6
+
+      - name: Panel Test
+        run: |
+          mkdir -p tests/build
+          g++ -std=c++17 -O2 -o tests/build/pra32-u2-panel-test tests/pra32-u2-panel-test.cpp
+          tests/build/pra32-u2-panel-test
 
       - name: Install Emscripten
         run: |

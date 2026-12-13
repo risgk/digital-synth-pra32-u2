@@ -27,6 +27,8 @@
 - The values are rounded; a value other than 0 is not shown as 0 (e.g. Filter Drive "+1" for +0.25 dB), and Delay Feedback 49.6% is "49%"
 - Where 127 is taken as 128 (e.g. Osc 1 Shape), it is shown as 128
 - The values are of the parameters themselves, without the modulations (e.g. Filter Cutoff without the EG, the LFO, and Filter Key Track)
+- "-" in the choices (e.g. Voice Mode [Pol|-|-|Mon|LP|Lgt]): reserved, as the choice next to it for now (e.g. Pol at 13-38, and Mon at 39-63),
+  and shown as it works (e.g. "Pol"); it may become another choice in the future
 
 ## Control Change Parameters
 
@@ -80,7 +82,7 @@
         - 77 (64-89): Wave Table 3 (Sync & Ring)
         - 102 (90-115): Wave Table 4 (8+0 to 0+8)
         - 127 (116-127): Wave Table 5 (6+0 to 0+10)
-        - Shown: "WT0" to "WT5"; the slider of PRA32-U2 Editor snaps to the 6 tables
+        - Shown: "WT0" to "WT5"; the sliders of PRA32-U2 Editor and PRA32-U2 Native snap to the 6 tables
     - Pulse Wave: 2 values a step
         - 0: Pulse 100% = Saw 100% + Reverse Saw 100% (min)
         - 32 (31-32): Pulse 50% + Saw 50% = Saw 100% + Reverse Saw 50%
@@ -182,10 +184,10 @@
     - 77 (64-89): Osc 2 Pitch
     - 102 (90-115): Filter Cutoff
     - 127 (116-127): Osc 1 Shape
-- Voice Mode [Pol|Pol|Mon|Mon|LP|Lgt]
+- Voice Mode [Pol|-|-|Mon|LP|Lgt]
     - 0 (0-12): Polyphonic (LFO Single Trigger)
-    - 26 (13-38): Polyphonic (LFO Single Trigger)
-    - 51 (39-63): Monophonic (EG & LFO Multi Trigger)
+    - 26 (13-38): - (Pol for now)
+    - 51 (39-63): - (Mon for now)
     - 77 (64-89): Monophonic (EG & LFO Multi Trigger)
     - 102 (90-115): Legato Portamento (Monophonic, EG & LFO Single Trigger, Auto Portamento)
     - 127 (116-127): Legato (Monophonic, EG & LFO Single Trigger)
@@ -290,10 +292,10 @@
     - +0 (63-64): Delta Value = +0 / octave (Delta Second = 1x / octave)
     - +63 (127): Delta Value = +12 / octave (Delta Second = 2.37x / octave)
     - Shown: the % of +-12 / octave (e.g. "+50", and "100")
-- Voice Assign Mode [1|1|3|3|4|2]: The voice assignment in the Polyphonic Mode
+- Voice Assign Mode [1|-|-|3|4|2]: The voice assignment in the Polyphonic Mode
     - 0 (0-12): Mode 1, Free voice with next number has priority (Round Robin), Release is effective
-    - 26 (13-38): Mode 1, Free voice with next number has priority (Round Robin), Release is effective
-    - 51 (39-63): Mode 3, Reuse note-off voices, Free voice with next number has priority (Round Robin), Release and polyphonic after touch are effective
+    - 26 (13-38): - (Mode 1 for now)
+    - 51 (39-63): - (Mode 3 for now)
     - 77 (64-89): Mode 3, Reuse note-off voices, Free voice with next number has priority (Round Robin), Release and polyphonic after touch are effective
     - 102 (90-115): Mode 4, Reuse note-off voices, Free voice with small number has priority, Portamento and polyphonic after touch are effective
     - 127 (116-127): Mode 2, Free voice with small number has priority, Portamento is effective
@@ -343,13 +345,13 @@
     - NOTE: With LFO Wave Sqr and LFO Rate 0, the LFO stays at 1.0, and so the after touch (and Modulation Wheel) modulates
       LFO Mod Dst (by LFO Mod Amt) and the Cutoff (by LFO Filter Amt) directly (LFO Depth 0 for none without them);
       with LFO Trig Mode Aut, On, VOn, or VAu, where a note on restarts the phase (with Off and VOf, it stays where it is, 0.0 in some cases)
-- Portamento Mode [ESw|ESw|LSw|LSw|LAu|EAu]: What turns on and off the Portamento, and how the pitch moves
+- Portamento Mode [ESw|-|-|LSw|LAu|EAu]: What turns on and off the Portamento, and how the pitch moves
     - 0 (0-12): Exponential Switch (ESw), The Portamento is on only while Portamento Switch (Control Change #65) is On (64-127);
       the pitch approaches the note exponentially, by the time of "Portamento Time"
-    - 26 (13-38): Exponential Switch (ESw)
-    - 51 (39-63): Linear Switch (LSw), The Portamento is on only while Portamento Switch is On; the pitch moves linearly, at the rate
+    - 26 (13-38): - (ESw for now)
+    - 51 (39-63): - (LSw for now)
+    - 77 (64-89): Linear Switch (LSw), The Portamento is on only while Portamento Switch is On; the pitch moves linearly, at the rate
       of "Portamento Time" (as GM2)
-    - 77 (64-89): Linear Switch (LSw)
     - 102 (90-115): Linear Auto (LAu), The Portamento is always on; the pitch moves linearly
     - 127 (116-127): Exponential Auto (EAu), The Portamento is always on; the pitch approaches the note exponentially
     - NOTE: In Legato Portamento (Voice Mode: LP), the Portamento is effective only for the legato notes, also while it is on
@@ -371,7 +373,7 @@
     - 0, 16-19 (General Purpose Controller 1-4), 48-51 (Assign #16-#19), 64 (Sustain Pedal), 80 (Voice Group Mode), 106 (Write Parameters to Program), 111-119 (Randomize Synth and Program Change by CC), and 120-127 (the Channel Mode Messages): Off
     - e.g. 74: Filter Cutoff, 71: Filter Resonance, 47: Osc 1 Shape, 20: Osc 1 Morph, and 1: Modulation Wheel
     - Shown: the number, or "Off"
-- Assign Mode [Jmp|Jmp|Cat|Cat|Rl2|Rl1]: How General Purpose Controller 1-4 (Control Change #16-19) control the parameters of Assign #16-#19 (see Performance Controllers)
+- Assign Mode [Jmp|-|-|Cat|Rl2|Rl1]: How General Purpose Controller 1-4 (Control Change #16-19) control the parameters of Assign #16-#19 (see Performance Controllers)
     - 0 (0-38): Jump (Jmp), At once, as the Control Change of the number (the parameter jumps to the value)
     - 64 (39-89): Catch (Cat), From when the value comes to that of the parameter (the same, or across it), as the VRs of the panel of PRA32-U2/P,
       so that the parameter does not jump (e.g. after a Program Change, or the parameter changed otherwise); the parameter then follows it
@@ -398,11 +400,11 @@
     - Shown: the dB (e.g. "+6", and "+32")
     - NOTE: On a single note of the Saw Wave, which has every harmonic already, the Distortion changes the tone little; it is heard best on a chord (from a Distortion Drive of about 30 up), with a high Filter Resonance (about 110 or above, from a Distortion Drive of about 72 up), or with the Sine or the Triangle Wave
     - NOTE: Changed by "Randomize FX" (of PRA32-U2 Editor and PRA32-U2 Native), not by "Randomize Synth"
-- FX Routing [Dst|Cho|Dly|Dly|Cmp|Dry]: Where the output is input to the FX (connected in series: Distortion -> Chorus -> Delay -> Output Compressor)
+- FX Routing [Dst|Cho|-|Dly|Cmp|Dry]: Where the output is input to the FX (connected in series: Distortion -> Chorus -> Delay -> Output Compressor)
     - 0 (0-12): Dst (through the Distortion, the Chorus, the Delay, and the Output Compressor)
     - 26 (13-38): Chorus (through the Chorus, the Delay, and the Output Compressor, not the Distortion)
-    - 51 (39-63): Delay (through the Delay and the Output Compressor)
-    - 77 (64-89): Delay
+    - 51 (39-63): - (Delay for now)
+    - 77 (64-89): Delay (through the Delay and the Output Compressor)
     - 102 (90-115): Comp (through the Output Compressor only)
     - 127 (116-127): Dry (through none of them)
         - The output is still delayed by 1 ms and lowered by 2.5 dB (x 0.75) as the others, and is clipped (soft clipping) if it is too loud

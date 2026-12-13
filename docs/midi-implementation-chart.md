@@ -1,6 +1,6 @@
 ```
-  [Polyphonic Synthesizer]                                        Date: 2026-12-07                       
-  Model: Digital Synth PRA32-U2   MIDI Implementation Chart       Version: 3.28.0                        
+  [Polyphonic Synthesizer]                                        Date: 2026-12-13                       
+  Model: Digital Synth PRA32-U2   MIDI Implementation Chart       Version: 3.29.0                        
 +-------------------------------+---------------+---------------+---------------------------------------+
 | Function...                   | Transmitted   | Recognized    | Remarks                               |
 +-------------------------------+---------------+---------------+---------------------------------------+
@@ -18,19 +18,19 @@
 |              Note OFF         | x $11         | o             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
 | After        Key's            | x             | o             |                                       |
-| Touch        Ch's             | x             | o             |                                       |
+| Touch        Ch's             | x $14         | o             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Pitch Bend                    | x             | o             |                                       |
+| Pitch Bend                    | x $14         | o             |                                       |
 +-------------------------------+---------------+---------------+---------------------------------------+
-| Control                     1 | x             | o             | Modulation Wheel                      |
-| Change $13                  2 | x             | o             | Breath Controller                     |
-|                            11 | x             | o             | Expression                            |
-|                            64 | x             | o             | Sustain Pedal [Off|On]                |
-|                            65 | x             | o             | Portamento Switch [Off|On] $7         |
-|                            16 | x             | o             | General Purpose Controller 1 $12      |
-|                            17 | x             | o             | General Purpose Controller 2 $12      |
-|                            18 | x             | o             | General Purpose Controller 3 $12      |
-|                            19 | x             | o             | General Purpose Controller 4 $12      |
+| Control                     1 | x $14         | o             | Modulation Wheel                      |
+| Change $13                  2 | x $14         | o             | Breath Controller                     |
+|                            11 | x $14         | o             | Expression                            |
+|                            64 | x $14         | o             | Sustain Pedal [Off|On]                |
+|                            65 | x $14         | o             | Portamento Switch [Off|On] $7         |
+|                            16 | x $14         | o             | General Purpose Controller 1 $12      |
+|                            17 | x $14         | o             | General Purpose Controller 2 $12      |
+|                            18 | x $14         | o             | General Purpose Controller 3 $12      |
+|                            19 | x $14         | o             | General Purpose Controller 4 $12      |
 |                               |               |               |                                       |
 |                           102 | x             | o             | Osc 1 Wave [Saw|Sqr|Tri|Sin|WT|Pls]   |
 |                            23 | x             | o             | Mixer Noise/Sub Osc [N to S]          |
@@ -54,7 +54,7 @@
 |                               |               |               |                                       |
 |                            89 | x             | o             | EG Mod Amt [- to +]                   |
 |                             8 | x             | o             | EG Mod Dst [P|FR|1M|2P|F|1S]          |
-|                            46 | x             | o             | Voice Mode [Pol|Pol|Mon|Mon|LP|Lgt]   |
+|                            46 | x             | o             | Voice Mode [Pol|-|-|Mon|LP|Lgt]       |
 |                             5 | x             | o             | Portamento Time                       |
 |                               |               |               |                                       |
 |                            33 | x             | o             | LFO Wave [Tri|Sin|Nos|Saw|S&H|Sqr]    |
@@ -88,14 +88,14 @@
 |                            63 | x             | o             | Amp Level Velo Sens                   |
 |                               |               |               |                                       |
 |                            44 | x             | o             | EG Att/Dec Key Track [- to +]         |
-|                           110 | x             | o             | Voice Assign Mode [1|1|3|3|4|2]       |
+|                           110 | x             | o             | Voice Assign Mode [1|-|-|3|4|2]       |
 |                            80 | x             | o             | Voice Group Mode $10                  |
 |                            88 | x             | o $9          | LFO Trig Mode [Aut|Off|On|VOn|VOf|VAu]|
 |                               |               |               |                                       |
 |                            60 | x             | o             | Breath Filter Amt [- to +]            |
 |                            61 | x             | o             | Breath Amp Mode [Off|Q|L|LO|QO|Opn]   |
 |                            37 | x             | o             | After Touch LFO Amt                   |
-|                            34 | x             | o             | Portamento Mode [ESw|LSw|LAu|EAu]     |
+|                            34 | x             | o             | Portamento Mode [ESw|-|-|LSw|LAu|EAu] |
 |                            83 | x             | o             | Osc Saw Wave Mode [Str|Cur]           |
 |                            22 | x             | o             | Stretch Tune [- to +]                 |
 |                            10 | x             | o             | Pan                                   |
@@ -104,11 +104,12 @@
 |                            49 | x             | o             | Assign #17 $12                        |
 |                            50 | x             | o             | Assign #18 $12                        |
 |                            51 | x             | o             | Assign #19 $12                        |
-|                            42 | x             | o             | Assign Mode [Jmp|Cat|Rl2|Rl1] $12     |
+|                            42 | x             | o             | Assign Mode $12                       |
+|                               |               |               |   [Jmp|-|-|Cat|Rl2|Rl1]               |
 |                            41 | x             | o             | Assign Range $12                      |
 |                               |               |               |                                       |
 |                            95 | x             | o             | Distortion Drive                      |
-|                            77 | x             | o             | FX Routing [Dst|Cho|Dly|Dly|Cmp|Dry]  |
+|                            77 | x             | o             | FX Routing [Dst|Cho|-|Dly|Cmp|Dry]    |
 |                               |               |               |                                       |
 |                            93 | x             | o             | Chorus Level                          |
 |                            58 | x             | o             | Chorus Rate                           |
@@ -181,6 +182,10 @@
 |                               |   synth parameters (all but #1, 2, 11, 64, 65, 16-19, 87, 106, and    |
 |                               |   111-119), e.g. for Get Current of PRA32-U2 Editor (see              |
 |                               |   README-PRA32-U2-P.md)                                               |
+|                               | $14: o in PRA32-U2/P by Panel MIDI Tx (Nte, C+N, and A+N): those on   |
+|                               |   the Panel Channel (Polyphonic Key Pressure as Channel Pressure),    |
+|                               |   forwarded to the channel that the panel plays (see                  |
+|                               |   panel-channel-midi-implementation-chart.md)                         |
 +-------------------------------+-----------------------------------------------------------------------+
   Mode 1: Omni On,  Poly          Mode 2: Omni On,  Mono          o: Yes                                 
   Mode 3: Omni Off, Poly          Mode 4: Omni Off, Mono          x: No                                  

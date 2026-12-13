@@ -74,11 +74,11 @@ The load of each module is the average of core 0 / core 1 (`--modules`), in "Pol
 "Synth" is the rest of the synth (the voices, the parameters, and the mixing), "Sketch" is `loop()` and `loop1()` (MIDI and the panel),
 and "Other" is the rest (e.g. Debug Print).
 
-#### v3.28.0
+#### v3.29.0
 
 | Case (core 0 / core 1, max) | PRA32-U2 | PRA32-U2/M/P | PRA32-U2 (Lite) | PRA32-U2/M (Lite) |
 | :-- | --: | --: | --: | --: |
-| #0 Synth Pad, 4 notes | 68% / 65% | 74% / 70% | 72% / 1% | 88% / 1% |
+| #0 Synth Pad, 4 notes | 68% / 65% | 74% / 69% | 72% / 1% | 88% / 1% |
 | Poly: #5 Sync Lead (Osc 1 Wave Sqr) in Poly with Delay Mode Rev, 4 notes | 80% / 75% | 83% / 78% | 74% / 1% | 88% / 1% |
 | Poly, with Note On and Off of another note by UART MIDI (Running Status) and USB MIDI | 81% / 75% | 84% / 78% | 75% / 1% | 90% / 1% |
 | Poly, with Program Change #0 (Poly itself) back to back by UART MIDI (Running Status) and USB MIDI | 84% / 75% | 86% / 78% | 78% / 1% | 91% / 1% |
@@ -111,7 +111,9 @@ and "Other" is the rest (e.g. Debug Print).
 
 | RAM (global variables) | PRA32-U2 | PRA32-U2/M | PRA32-U2/P | PRA32-U2/M/P | PRA32-U2 (Lite) | PRA32-U2/M (Lite) |
 | :-- | --: | --: | --: | --: | --: | --: |
-| | 395316 (75%) | 444768 (84%) | 416400 (79%) | 466596 (88%) | 347476 (66%) | 381340 (72%) |
+| | 395316 (75%) | 444776 (84%) | 417076 (79%) | 467328 (89%) | 347484 (66%) | 381348 (72%) |
+
+On the device on the way to v3.29.0 (d84655f6, with Seq Prm Mode, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), no notes, 1114 us (84%; `min(loop)` 1086 us; `max(audio)` 1097 us; `underruns` 0), about the same as at 2f4be36d below
 
 On the device on the way to v3.28.0 (4067f482, PRA32-U2/M (Lite), Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Osc 1 Wave Sin) by MIDI Channel 16 (Layering), no notes, 1223 us (92%; `min(loop)` 1211 us; `max(audio)` 1217 us; `underruns` 0), against the estimate (87%); the same with the linear interpolation of the Chorus (1223 us, the estimate 85%), and 1157 us with the Chorus bypassed (the estimate 81%): the Chorus takes more on the device (66 us; the estimate 47 us), and its cubic interpolation the same as the linear one in these builds, though about 26 instructions more a channel a sample (about 20 us, as the estimate's 24 us): most likely made up by the placement of the code in the RAM, which shifts the load on the device by tens of us
 

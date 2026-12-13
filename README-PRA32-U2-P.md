@@ -91,7 +91,8 @@
 #### Group B
 
 - Panel Parameters
-    - Panel Play Mode [Key|Key|K+S|K+S|Drn|Seq]: Key Mode, Key + Seq Mode, Drone Mode, Step Sequencer Mode
+    - Panel Play Mode [Key|-|-|K+S|Drn|Seq]: Key Mode, Key + Seq Mode, Drone Mode, Step Sequencer Mode
+        - "-": reserved, as the choice next to it for now (Key at 13-38, and K+S at 39-63)
         - Drn: Key Mode with the note always on (from when selected), at Panel Play Pitch; Panel Play Pitch Off (0) stops it,
           and the Play Key (and Panel Key and Panel Play) retriggers it (e.g. after Panic)
         - K+S: the Step Sequencer (started and stopped by Next Key + Play Key, Panel Play, or MIDI Start/Stop), and the Play Key that plays
@@ -137,27 +138,44 @@
     - Seq Tempo: 30-240 BPM (in steps of 2 BPM)
     - Seq Gate Time [1/6|2/6|3/6|4/6|5/6|6/6]
     - Seq Direction [Fwd|Rvs|Bnc]: Forward, Reverse, Bounce (Seq Mode before)
-    - Seq Num Steps (Number of Steps): 1-32 (current step mod 8 is used as the index for Seq Pitch and Seq Velo; with Seq Pattern 4x4, the length of each shift)
+    - Seq Num Steps (Number of Steps): 1-32 (current step mod 8 is used as the index for Seq Pitch and Seq Velo/Prm; with Seq Pattern 4x4, the length of each shift)
     - Seq Pattern [Std|4x4]: Standard (0-63, the default), 4x4 (64-127)
-        - 4x4: Seq Pitch 0-7 and Seq Velo 0-7 as the pattern (0-3) and the shifts (4-7): the pattern is played again and again,
-          shifted by Seq Pitch 4, 5, 6, and 7 in turn (each added to the offsets, as Seq Pitch Ofst, -60 to +60), and Seq Velo 4-7 (each added to
-          the velocity, 64 as 0, -63 to +63; 1-127); Seq Num Steps is the length of each shift (e.g. 8 for the pattern twice)
+        - 4x4: Seq Pitch 0-7 and Seq Velo/Prm 0-7 as the pattern (0-3) and the shifts (4-7): the pattern is played again and again,
+          shifted by Seq Pitch 4, 5, 6, and 7 in turn (each added to the offsets, as Seq Pitch Ofst, -60 to +60), and Seq Velo/Prm 4-7 (each added to
+          Seq Velo/Prm 0-3, 64 as 0, -63 to +63 with Vel, and -60 to +60 with Prb and Gat, as Seq Pitch 4-7; 0-127, also from or to 0: e.g. a step of Vel 0 is played with a shift up, and the rests are by Seq Pitch 0); Seq Num Steps is the length of each shift (e.g. 8 for the pattern twice)
         - 4x4: Seq On Steps works on the steps as Std (current step mod 8: Step 4-7 are the pattern again, with Seq Num Steps 5 or more);
           Seq Act Steps (Step 1-3) works on the pattern, and (Step 5-7) on the shifts (the shift by Seq Pitch 4 is always Active);
-          Seq Direction works on the pattern; Panel Scale, Panel Pitch Ofst, Panel Transpose, Seq Pitch Ofst, and Seq Transpose take effect at each shift;
-          Seq Rand Pitch randomizes Seq Pitch 0-3 (the pattern) alone
+          Seq Direction works on the pattern;
+          Seq Rand Pitch and Seq Rand V/P randomize Seq Pitch 0-3 and Seq Velo/Prm 0-3 (the pattern) alone
         - NOTE: The shifts move the pitches of the pattern in the steps of the pitch values (as Panel Pitch Ofst), not by the degrees of the scale:
           a chord of the pattern is not kept (e.g. C, E, G, and C shifted by -30 in Maj are G, A, C, and G)
+    - Seq Prm Mode (Parameter Mode) [Vel|-|-|Prb|-|Gat]: what Seq Velo/Prm 0-7 are: Velocity (0-38, the default), Probability (39-89),
+      Gate Time (90-127)
+        - "-": reserved, as the choice next to it for now (Vel at 13-38, Prb at 39-63, and Gat at 90-115)
+        - Vel: the velocity of each step (0 is silent), as before
+        - Prb and Gat: Seq Velo/Prm 0-7 are taken as 4-124 (0-3 as 4, and 125-127 as 124, as Seq Pitch), and read as the 7 choices at
+          4, 24, 44, 64, 84, 104, and 124 (by (the value + 6) / 20, rounded down: 0-13, 14-33, ..., 94-113, and 114-127);
+          the velocity is Panel Play Velo
+        - Prb: the probability of each step [0/6|1/6|2/6|3/6|4/6|5/6|6/6] (0-13 is never, 54-73 is 3/6, and 114-127 is always),
+          shown in % (rounded: e.g. 17% for 1/6; "100" on the display for 100%)
+            - A step that is not played is a rest (the note before off at its start, also with Seq Gate Time 6/6);
+              the rests (Seq Pitch 0, and the steps not On by Seq On Steps) are not by the probability
+        - Gat: the gate time of each step [Off|1/6|2/6|3/6|4/6|5/6|6/6] (0-13 is Off, a rest as a step not played with Prb;
+          54-73 is 3/6, as Seq Gate Time by default), instead of Seq Gate Time (which is not used then)
+        - When it is changed, Seq Velo/Prm 0-7 keep their values (e.g. Vel 64 is 3/6, 50%, with Prb, and 3/6 with Gat)
+        - NOTE: More modes may be added (in the 6 choices: Vel, Vel, Prb, Prb, Gat, and Gat)
     - Seq Pitch Ofst (Offset) [- to +]: Offset Seq Pitch 0-7 (min -60 to max +60), added to Panel Pitch Ofst
     - Seq Transpose [- to +]: Transpose Seq Pitch 0-7, added to Panel Transpose (e.g. -12 for the Step Sequencer an octave lower than the Play Key)
+        - Panel Scale, Panel Pitch Ofst, Seq Pitch Ofst, Panel Transpose, and Seq Transpose take effect from the next step (the next note)
+        - Also set by a Note On on the [Panel Channel](#panel-channel) (60 as 0)
     - Seq On Steps: bit 0 is Step 1 On, ..., bit 6 is Step 7 On (Step 0 is always On)
     - Seq Act Steps (Active Steps): bit 0 is Step 1 Active, ..., bit 6 is Step 7 Active (Step 0 is always Active)
-    - Seq Pitch 0-7: 0 is Off, 1-4 is lowest, 124-127 is highest
+    - Seq Pitch 0-7: 0 is Off (a rest), 1-4 is lowest, 124-127 is highest
       (with Seq Pattern 4x4, Seq Pitch 4-7 are the shifts, 64 as 0: 0-4 is -60, not Off)
-    - Seq Velo 0-7 (Velocity 0-7)
+    - Seq Velo/Prm 0-7 (Velocity/Parameter 0-7): the velocity, the probability, and the gate time, by Seq Prm Mode (Seq Velo 0-7 before)
 - Step Sequencer Operations
     - Seq Rand Pitch (Randomize Pitch 0-7, or 0-3 with Seq Pattern 4x4): Change the value from 0-31 [Rdy] to 96-127 [Exe]
-    - Seq Rand Velo (Randomize Velo 0-7): Change the value from 0-31 [Rdy] to 96-127 [Exe]
+    - Seq Rand V/P (Randomize Velo/Prm 0-7, or 0-3 with Seq Pattern 4x4; Seq Rand Velo before): Change the value from 0-31 [Rdy] to 96-127 [Exe]
 - Control Parameters (see [Performance Controllers](./docs/parameter-guide.md#performance-controllers) in the Parameter Guide)
     - Pitch Bend: the MSB only (64 is the center, and 127 is the max, +8191)
     - Modulation Wheel
@@ -211,6 +229,20 @@
   and the operations (Write Panel Prms, Seq Rand Pitch, etc.), as the panel does: see the [MIDI Implementation Chart of the Panel Channel](./docs/panel-channel-midi-implementation-chart.md)
     - Enabled by default: comment out `#define PRA32_U2_USE_PANEL_CHANNEL` not to use it
     - The CC numbers are only those that the synth parameters use (the others are left free), except those that a DAW or a keyboard may send by itself
+    - A Note On on the Panel Channel sets Seq Transpose and Seq Pitch Ofst by the note (60 as 0; -60 to +60), kept after the Note Off (the velocity is ignored),
+      so that a keyboard transposes the Step Sequencer: the octaves as Seq Transpose (-60 to +60, by 12), and within the octave as Seq Pitch Ofst
+      (5 a semitone, 0 to +55), so that the pitches go by Panel Scale (e.g. 62 moves C to D and E to F in Maj, and 59 is Seq Transpose -12 with
+      Seq Pitch Ofst +55); it takes effect from the next step, as they do
+        - NOTE: With a scale other than Chromatic, a semitone is a step of the pitch values (as Panel Pitch Ofst), not a degree of the scale:
+          a pitch may move by a degree more or less than the others, by where its value is (e.g. with 62, most C to D, but some to E)
+    - The performance controls on the Panel Channel (Pitch Bend, Channel Pressure, Modulation #1, Breath #2, Expression #11, General Purpose 1-4 #16-19,
+      Sustain Pedal #64, and Portamento Sw #65) are forwarded to the channel that the panel plays: that of the Step Sequencer (the channel that the panel
+      selects + Seq Ch Ofst) in Seq Mode and K+S, and the channel that the panel selects in Key Mode and Drn, so that the keyboard plays that sound too:
+      to the synth, and transmitted with Panel MIDI Tx Nte, C+N, and A+N
+        - When the channel moves (e.g. by Seq Ch Ofst, or by Panel Play Mode), those forwarded are reset on the channel before (e.g. the Sustain Pedal off),
+          but General Purpose 1-4 (as by Reset All Controllers)
+        - Polyphonic Key Pressure is forwarded as Channel Pressure (the last value, of any key); not to the Panel Channel itself (e.g. by Seq Ch Ofst +14)
+    - Seq Pitch 0-7 are CC #41-48 (CC #16-23 before v3.29.0), so that #16-19 are General Purpose 1-4
 - "Panel & Step Sequencer" of [PRA32-U2 Editor](./README.md#pra32-u2-editor) (hidden by default) edits them by the Panel Channel
   (also those of PRA32-U2/M/P Web (Built-in))
     - "Basic Ch": that of PRA32-U2 (not "MIDI Ch" of the editor); "Set Basic Ch (to Device)" changes it on PRA32-U2 too (kept by Write)
@@ -223,11 +255,15 @@
         - MIDI In goes on to MIDI Out (as the other messages), so the values go back to PRA32-U2, the same (nothing changes)
         - NOTE: Select PRA32-U2 as "MIDI In" only to get the values, and then back to "(None)" (or to a MIDI keyboard): as MIDI In goes on
           to MIDI Out, the MIDI Clocks of PRA32-U2 (Panel MIDI Tx) would come back to it, and with Seq Clock Src Aut, keep going round
-          (the Step Sequencer far too fast; Int stops it)
+          (the Step Sequencer far too fast; Int stops it); with Panel MIDI Tx Nte, C+N, or A+N, the notes and the performance controls forwarded
+          (see the Panel Channel above) would come back too (e.g. a note played twice)
     - The operations on the Panel Channel from MIDI In (e.g. a MIDI controller) are taken as PRA32-U2 takes them (ready at 0-31, and done at 96-127),
-      so that the editor and PRA32-U2 keep the same values: Seq Rand Pitch and Velo (CC #112, #113) and Init Panel Prms (CC #104) are done by the editor
+      so that the editor and PRA32-U2 keep the same values: Seq Rand Pitch and V/P (CC #112, #113) and Init Panel Prms (CC #104) are done by the editor
       instead (as its buttons, with the values sent); Set Basic Ch (CC #114) is passed on, and the Basic Ch of the editor follows it; Panel Play
       and Panel Key (CC #111, #110) are passed on, and shown. After Read Panel Prms or Undo Read (CC #103, #106), get the values by Get Panel
+    - A Note On on the Panel Channel from MIDI In (e.g. a MIDI keyboard) is passed on, and the editor sets Seq Transpose and Seq Pitch Ofst as PRA32-U2 does;
+      the performance controls are passed on too (forwarded by PRA32-U2), and shown (as those of "MIDI Ch") if the channel that PRA32-U2 forwards them to
+      is "MIDI Ch"
     - The values are kept (in the browser, and in the files of Export) by the names of the panel parameters (e.g. "SEQ_TEMPO"), as the synth parameters are
     - "Key" plays Panel Play Pitch while pressed (Panel Key, CC #110), as the Play Key in Key Mode and K+S; "Play" ("Seq Play" in K+S and Seq Mode)
       starts and stops (Panel Play, CC #111) the note in Key Mode, or the Step Sequencer in K+S and Seq Mode; in Drn, both retrigger the note
@@ -273,7 +309,7 @@
 
 | Page           | Parameter A          | Parameter B          |
 | :------------- | :------------------- | :------------------- |
-| A-0 Info       | PRA32-U2/P           | v3.28.0              |
+| A-0 Info       | PRA32-U2/P           | v3.29.0              |
 | A-1 Voice a    | Voice Mode           | Voice Asgn Mode      |
 | A-2 Voice b    | Voice Group Mode     |                      |
 | A-3 Pitch a    | Portamento Time      | Portamento Mode      |
@@ -320,18 +356,18 @@
 | B-5 Seq b      | Seq Step Note        | Seq Clock Src        |
 | B-6 Seq c      | Seq Tempo            | Seq Gate Time        |
 | B-7 Seq d      | Seq Direction        | Seq Num Steps        |
-| B-8 Seq e      | Seq Pattern          |                      |
+| B-8 Seq e      | Seq Pattern          | Seq Prm Mode         |
 | B-9 Seq f      | Seq Pitch Ofst       | Seq Transpose        |
 | B-10 Seq g     | Seq On Steps         | Seq Act Steps        |
-| B-11 Seq h     | Seq Rand Pitch       | Seq Rand Velo        |
-| B-12 Seq 0     | Seq Pitch 0          | Seq Velo 0           |
-| B-13 Seq 1     | Seq Pitch 1          | Seq Velo 1           |
-| B-14 Seq 2     | Seq Pitch 2          | Seq Velo 2           |
-| B-15 Seq 3     | Seq Pitch 3          | Seq Velo 3           |
-| B-16 Seq 4     | Seq Pitch 4          | Seq Velo 4           |
-| B-17 Seq 5     | Seq Pitch 5          | Seq Velo 5           |
-| B-18 Seq 6     | Seq Pitch 6          | Seq Velo 6           |
-| B-19 Seq 7     | Seq Pitch 7          | Seq Velo 7           |
+| B-11 Seq h     | Seq Rand Pitch       | Seq Rand V/P         |
+| B-12 Seq 0     | Seq Pitch 0          | Seq Velo/Prm 0       |
+| B-13 Seq 1     | Seq Pitch 1          | Seq Velo/Prm 1       |
+| B-14 Seq 2     | Seq Pitch 2          | Seq Velo/Prm 2       |
+| B-15 Seq 3     | Seq Pitch 3          | Seq Velo/Prm 3       |
+| B-16 Seq 4     | Seq Pitch 4          | Seq Velo/Prm 4       |
+| B-17 Seq 5     | Seq Pitch 5          | Seq Velo/Prm 5       |
+| B-18 Seq 6     | Seq Pitch 6          | Seq Velo/Prm 6       |
+| B-19 Seq 7     | Seq Pitch 7          | Seq Velo/Prm 7       |
 | B-20 Control a | Pitch Bend           | Modulation Wheel     |
 | B-21 Control b | Breath Controller    | Expression           |
 | B-22 Control c | Sustain Pedal        | Portamento Switch    |
