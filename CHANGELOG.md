@@ -1,5 +1,7 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.29.1 (2026-??-??):
+    - Tested with Arduino-Pico version 6.4.0
 - v3.29.0 (2026-12-13):
     - PRA32-U2/P: Step Sequencer
         - **Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
