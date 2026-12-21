@@ -639,7 +639,8 @@ span.cc {
 
 /* The bar of the keyboard is the summary (a list item, not a flex box, for the marker), with the label and the groups
    of the controls in a flex box after the marker, which wraps them by the group in a narrow window with a space
-   between the lines; Hold and Panic at the right end. The controls are hidden while the keyboard is hidden */
+   between the lines; Hold and Panic at the right end. The controls stay while the keyboard is hidden: the keys of
+   the PC keyboard still play, with the octave buttons and Hold, and Panic turns off what is left on */
 .kbd-bar-items {
   display: inline-flex;
   flex-wrap: wrap;
@@ -661,10 +662,6 @@ span.cc {
 .kbd-bar #spanKbdLabel {
   display: inline-block;
 }
-/* Hidden, the bar keeps Panic (a note left on still needs it); Hold is turned off by hiding */
-#kbdDetails:not([open]) .kbd-octave, #kbdDetails:not([open]) .kbd-hold, #kbdDetails:not([open]) .kbd-hint, #kbdDetails:not([open]) .kbd-vel {
-  display: none;
-}
 .kbd-vel {
   white-space: nowrap;
 }
@@ -682,8 +679,8 @@ span.cc {
   color: var(--pra32-color-dark);
   font-weight: bold;
 }
-/* The keys of the PC keyboard, small and gray (as the control numbers) */
-.kbd-hint {
+/* The keys of the PC keyboard, small and gray (as the control numbers), the note of A too */
+.kbd-hint, .kbd-hint span {
   font-size: 10px;
   color: #808080;
 }
@@ -3562,7 +3559,7 @@ function createKeyboard() {
     Array.from(kbdPointers.keys()).forEach(kbdRelease);
   });
 
-  // The PC keyboard (while the keyboard is shown), as in DAWs: A - K (the middle row) are the white keys of C - C,
+  // The PC keyboard (also while the keyboard is hidden), as in DAWs: A - K (the middle row) are the white keys of C - C,
   // W - U (the upper row) are the black keys, and Z / X shift the octave (as the octave buttons).
   // The keys are by their positions (event.code), so the same in any keyboard layout and input mode.
   // C (A) is the C of the middle octave of the visible area (C4 by default). A key held is kept as a pointer
@@ -3587,8 +3584,7 @@ function createKeyboard() {
     if (event.repeat || kbdPointers.has(id)) {
       return;
     }
-    var base = Math.round((kbdGetCenter() - KBD_CENTER_OFFSET) / 12) * 12;  // the C of the middle octave
-    var note = base + offset;
+    var note = kbdPcBase() + offset;
     if ((note >= KBD_NOTE_MIN) && (note <= KBD_NOTE_MAX)) {
       kbdPress(id, note);
     }
@@ -3610,7 +3606,10 @@ function createKeyboard() {
   scroll.addEventListener("scroll", function() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function() {
-      localStorage.setItem("keyKbdCenter128", kbdGetCenter().toFixed(2));
+      if (scroll.clientWidth) {
+        localStorage.setItem("keyKbdCenter128", kbdGetCenter().toFixed(2));
+      }
+      kbdUpdateHint();
     }, 200);
   });
   // The center is kept when the width of the window changes (and the keys are fitted to it)
@@ -3669,11 +3668,14 @@ function createKeyboard() {
   });
   details.addEventListener("toggle", function() {
     localStorage.setItem("keyKbdOpen", details.open ? "1" : "0");
-    // Hiding lets go of the keys held and turns Hold off, so that no note is left on with nothing in sight to turn it off
-    // but Panic
+    // Hiding lets go of the keys held by the pointer, which can no longer be let go of; Hold stays, as its button and
+    // the keys of the PC keyboard do
     if (!details.open) {
-      Array.from(kbdPointers.keys()).forEach(kbdRelease);
-      kbdSetHold(false);
+      Array.from(kbdPointers.keys()).forEach(function(id) {
+        if (!String(id).startsWith("key:")) {
+          kbdRelease(id);
+        }
+      });
     }
     if (details.open) {
       kbdFitScale();
@@ -3914,26 +3916,44 @@ function getValidVelocity(id, lastVelocity) {
 const KBD_PC_KEYS = ["KeyA", "KeyW", "KeyS", "KeyE", "KeyD", "KeyF", "KeyT", "KeyG", "KeyY", "KeyH", "KeyU", "KeyJ",
                      "KeyK"];
 
-// The PC keyboard plays only while the keyboard is shown, without Ctrl, Alt, or Command (the shortcuts of the
+// The PC keyboard plays (while the keyboard is shown or hidden) without Ctrl, Alt, or Command (the shortcuts of the
 // Web browser), and not in a select (e.g. "MIDI Ch", which selects an item by a letter) or a text field
 function kbdPcKeyEnabled(event) {
   var target = event.target;
   var tag = target.tagName;
-  return document.getElementById("kbdDetails").open &&
-         !event.ctrlKey && !event.altKey && !event.metaKey &&
+  return !event.ctrlKey && !event.altKey && !event.metaKey &&
          (tag != "SELECT") && (tag != "TEXTAREA") && !target.isContentEditable &&
          !((tag == "INPUT") && (target.type != "range") && (target.type != "button"));
 }
 
-// The center of the visible area of the keyboard, in semitones (of the upper half) from the left end (C-1)
+// The center of the visible area of the keyboard, in semitones (of the upper half) from the left end (C-1);
+// while the keyboard is hidden (and cannot be scrolled), the one kept
 function kbdGetCenter() {
   var scroll = document.getElementById("kbdScroll");
+  if (!document.getElementById("kbdDetails").open || !scroll.clientWidth) {
+    var center = parseFloat(localStorage.getItem("keyKbdCenter128"));
+    return isNaN(center) ? (KBD_CENTER_NOTE + transpose - KBD_NOTE_MIN) + KBD_CENTER_OFFSET : center;
+  }
   return (scroll.scrollLeft + (scroll.clientWidth / 2)) / kbdKeyPx;
+}
+
+// The note of A of the PC keyboard: the C of the middle octave of the visible area (C4 by default)
+function kbdPcBase() {
+  return Math.round((kbdGetCenter() - KBD_CENTER_OFFSET) / 12) * 12;
+}
+
+// The hint of the PC keyboard shows the note of A (e.g. "A = C4"), which the octave buttons and Z / X shift
+function kbdUpdateHint() {
+  var span = document.getElementById("spanKbdHintOctave");
+  if (span) {
+    span.textContent = "C" + (kbdPcBase() / 12 - 1);
+  }
 }
 
 function kbdSetCenter(center) {
   var scroll = document.getElementById("kbdScroll");
   scroll.scrollLeft = (center * kbdKeyPx) - (scroll.clientWidth / 2);
+  kbdUpdateHint();
 }
 
 // The center of 37 keys from C(3 + transpose / 12) (C3 - C6 by default)
@@ -3946,6 +3966,7 @@ function kbdScrollToTranspose() {
   var center = (note - KBD_NOTE_MIN) + KBD_CENTER_OFFSET;
   kbdSetCenter(center);
   localStorage.setItem("keyKbdCenter128", center.toFixed(2));  // not measured, as the keyboard may be hidden
+  kbdUpdateHint();
 }
 
 // An octave from the current position (also after the scroll bar), with the center of 37 keys from a C:
@@ -4785,7 +4806,7 @@ function getStoredCCValueString(index, number) {
 <summary class="kbd-bar"><span class="kbd-bar-items"><span id="spanKbdLabel">Software Keyboard</span>
 <span class="kbd-octave"><button type="button" onclick="kbdShiftOctave(-1)" title="Octave Down">&#9664;</button>
 <button type="button" onclick="kbdShiftOctave(1)" title="Octave Up">&#9654;</button></span>
-<span class="kbd-hint">PC Keys: A - K, Z / X</span>
+<span class="kbd-hint">PC Keys: A - K (A = <span id="spanKbdHintOctave">C4</span>), Z / X</span>
 <span class="kbd-vel">Velocity On <input type="number" id="inputNoteOnVelocity" min="1" max="127" step="1">
 Off <input type="number" id="inputNoteOffVelocity" min="1" max="127" step="1"></span>
 <span class="kbd-play"><button type="button" class="kbd-hold" id="buttonKbdHold" aria-pressed="false" onclick="kbdSetHold(!kbdHold)" title="Hold: the keys released keep their notes on, until Hold is turned off">Hold</button>

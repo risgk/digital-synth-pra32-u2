@@ -154,8 +154,8 @@
 - Assign #16-#19 は、パラメーターの名前でも選べます (それぞれの横のリスト)
 - PRA32-U2/P 向けの "Panel & Step Sequencer" (英語版の [Panel Channel](./README-PRA32-U2-P.md#panel-channel) を参照)
 - ボタンやスライダーなどは、どのブラウザーや OS でも同じ見た目 (Chrome 相当) です。タッチ画面では、スライダーのつまみが大きく、ボタンが高くなります
-- Software Keyboard: マウス、タッチ、PC のキーボード (A - K が C - C、W - U が黒鍵、Z / X がオクターブ) で弾けます
-    - パラメーターの下にあり、パラメーターをスクロールしても画面の下に残るので、弾きながらパラメーターを変えられます。隠すこともできます (Panic は表示されたまま。隠すと Hold はオフになります)
+- Software Keyboard: マウス、タッチ、PC のキーボード (A - K が C - C、W - U が黒鍵、Z / X がオクターブ) で弾けます。PC のキーボードは隠している間も弾けて、"PC Keys" に A の音 (例: "A = C4") が出ます
+    - パラメーターの下にあり、パラメーターをスクロールしても画面の下に残るので、弾きながらパラメーターを変えられます。隠すこともできます (バーのオクターブボタン、ベロシティ、Hold、Panic は表示されたまま。隠しても Hold はオフになりません)
     - ノートオンとノートオフのベロシティを入力できます (1-127、初期値はどちらも 64)
     - Hold がオンの間は、離した鍵盤のノートが鳴り続けます (その鍵盤をもう一度押すか、Hold をオフにするか、Panic で止まります)
     - 鍵盤の下のスライダーで、Pitch Bend (離すと中央に戻ります)、Modulation Wheel、Breath Controller、Expression、Sustain Pedal、Portamento Switch、Channel Pressure、General Purpose Controller 1-4 を送れます (Performance Controls。スマホなどでは、鍵盤とは別に隠せます)
