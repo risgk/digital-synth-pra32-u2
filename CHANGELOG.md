@@ -5,6 +5,8 @@
     - PRA32-U2 Editor: Play the PC keyboard while the Software Keyboard is hidden too, with "PC Keys" showing the note of A (e.g. "A = C4"),
       which Z / X and the octave buttons shift; the bar stays while it is hidden (the octave buttons, Velocity, Hold, and Panic), and hiding
       it keeps Hold (as in SPMS-1 Editor)
+    - PRA32-U2 Editor: The PC keyboard follows the octave buttons and Z / X at the ends of the Software Keyboard too (A = C0 - C9),
+      where the keys end before it can scroll further (e.g. on a phone, an octave button did nothing at first at the top before)
 - v3.29.0 (2026-12-13):
     - PRA32-U2/P: Step Sequencer
         - **Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are

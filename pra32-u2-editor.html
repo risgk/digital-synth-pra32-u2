@@ -3927,9 +3927,16 @@ function kbdPcKeyEnabled(event) {
 }
 
 // The center of the visible area of the keyboard, in semitones (of the upper half) from the left end (C-1);
-// while the keyboard is hidden (and cannot be scrolled), the one kept
+// while the keyboard is hidden (and cannot be scrolled), the one kept, and also while it is where it was put (by the
+// octave buttons, Z / X, or as it was), which it may not scroll to at an end (e.g. on a phone), the keys ending first
+var kbdSetScroll = null;  // where kbdSetCenter() scrolled to, the last time, and the center it was given
+var kbdSetCenterValue = null;
 function kbdGetCenter() {
   var scroll = document.getElementById("kbdScroll");
+  if (document.getElementById("kbdDetails").open && scroll.clientWidth &&
+      (kbdSetScroll !== null) && (Math.abs(scroll.scrollLeft - kbdSetScroll) < 1)) {
+    return kbdSetCenterValue;
+  }
   if (!document.getElementById("kbdDetails").open || !scroll.clientWidth) {
     var center = parseFloat(localStorage.getItem("keyKbdCenter128"));
     return isNaN(center) ? (KBD_CENTER_NOTE + transpose - KBD_NOTE_MIN) + KBD_CENTER_OFFSET : center;
@@ -3953,6 +3960,8 @@ function kbdUpdateHint() {
 function kbdSetCenter(center) {
   var scroll = document.getElementById("kbdScroll");
   scroll.scrollLeft = (center * kbdKeyPx) - (scroll.clientWidth / 2);
+  kbdSetScroll = scroll.clientWidth ? scroll.scrollLeft : null;
+  kbdSetCenterValue = center;
   kbdUpdateHint();
 }
 
