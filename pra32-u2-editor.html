@@ -1716,7 +1716,7 @@ function restoreControllers() {
 
 // The transpose of the old keyboard is kept (as "keyTranspose") as the octave of the left end of the keyboard
 function onChangeTranspose(value) {
-  transpose = Math.max(-48, Math.min(60, Math.round(parseInt(value) / 12) * 12));
+  transpose = Math.max(-60, Math.min(60, Math.round(parseInt(value) / 12) * 12));
   localStorage.setItem("keyTranspose", transpose);
   if (window.kbdScrollToTranspose) {
     kbdScrollToTranspose();
