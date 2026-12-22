@@ -74,7 +74,7 @@ The load of each module is the average of core 0 / core 1 (`--modules`), in "Pol
 "Synth" is the rest of the synth (the voices, the parameters, and the mixing), "Sketch" is `loop()` and `loop1()` (MIDI and the panel),
 and "Other" is the rest (e.g. Debug Print).
 
-#### v3.29.0
+#### v3.29.1
 
 | Case (core 0 / core 1, max) | PRA32-U2 | PRA32-U2/M/P | PRA32-U2 (Lite) | PRA32-U2/M (Lite) |
 | :-- | --: | --: | --: | --: |
@@ -111,7 +111,7 @@ and "Other" is the rest (e.g. Debug Print).
 
 | RAM (global variables) | PRA32-U2 | PRA32-U2/M | PRA32-U2/P | PRA32-U2/M/P | PRA32-U2 (Lite) | PRA32-U2/M (Lite) |
 | :-- | --: | --: | --: | --: | --: | --: |
-| | 395316 (75%) | 444776 (84%) | 417076 (79%) | 467328 (89%) | 347484 (66%) | 381348 (72%) |
+| | 395576 (75%) | 445040 (84%) | 417332 (79%) | 467576 (89%) | 347732 (66%) | 381608 (72%) |
 
 On the device on the way to v3.29.1 (3443a65, with Arduino-Pico 6.5.0, the synth the same as at v3.29.0, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev), 1139 us (85%; `min(loop)` 1086 us; `max(audio)` 1099 us; `underruns` 0), `min(loop)` and `max(audio)` about the same as with Arduino-Pico 6.4.0 (below).
 

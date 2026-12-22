@@ -1,6 +1,6 @@
 ## Digital Synth PRA32-U2 Changelog
 
-- v3.29.1 (2026-??-??):
+- v3.29.1 (2026-12-22):
     - PRA32-U2 Editor: Software Keyboard
         - The PC keyboard can be played while the Software Keyboard is hidden too, with "PC Keys" showing the note of A (e.g. "A = C4"),
           which Z / X and the octave buttons shift
