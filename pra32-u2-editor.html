@@ -795,6 +795,14 @@ span.cc {
   border-radius: 0 0 4px 4px;
   z-index: 1;
 }
+/* The line between two white keys is the left border of the upper one alone, 2px: the 1px borders of both would come
+   apart into two lines where the edges fall between the pixels */
+.key.white.after-white {
+  border-left-width: 2px;
+}
+.key.white.before-white {
+  border-right: none;
+}
 .key.white.active {
   background: #ffd9c4;
 }
@@ -3497,14 +3505,20 @@ function createKeyboard() {
     return key;
   }
 
+  function isWhite(note) {
+    return (note >= KBD_NOTE_MIN) && (note <= KBD_NOTE_MAX) && (names[note % 12].indexOf("#") < 0);
+  }
+
   for (var note = KBD_NOTE_MIN; note <= KBD_NOTE_MAX; note++) {
     var name = names[note % 12];
-    var white = (name.indexOf("#") < 0);
-    var upper = createKey(note, "key upper " + (white ? "white" : "black"));
+    var white = isWhite(note);
+    var upper = createKey(note, "key upper " + (white ? "white" : "black") +
+      ((white && isWhite(note - 1)) ? " after-white" : "") + ((white && isWhite(note + 1)) ? " before-white" : ""));
     upper.style.left = "calc(" + (note - KBD_NOTE_MIN) + " * var(--kbd-key-width))";
     kbdKeys[note] = [upper];
     if (white) {
-      var lower = createKey(note, "key lower white");
+      var lower = createKey(note, "key lower white" + ((note > KBD_NOTE_MIN) ? " after-white" : "") +
+        ((note < KBD_NOTE_MAX) ? " before-white" : ""));
       var lowerLeftWidth = kbdLowerLeftWidth(note);
       lower.style.left = "calc(" + (lowerLeftWidth[0] - kbdLowerLeftWidth(KBD_NOTE_MIN)[0]) + " * var(--kbd-key-width))";
       lower.style.width = "calc(" + lowerLeftWidth[1] + " * var(--kbd-key-width))";

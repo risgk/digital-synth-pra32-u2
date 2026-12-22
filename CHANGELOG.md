@@ -7,6 +7,8 @@
       it keeps Hold (as in SPMS-1 Editor)
     - PRA32-U2 Editor: The PC keyboard follows the octave buttons and Z / X at the ends of the Software Keyboard too (A = C-1 - C9, C0 at the lowest before),
       where the keys end before it can scroll further (e.g. on a phone, an octave button did nothing at first at the top before)
+    - PRA32-U2 Editor: The line between two white keys of the Software Keyboard no longer shows as two thin lines on some displays
+      (e.g. at 125% and 175% of the display scale of Windows)
 - v3.29.0 (2026-12-13):
     - PRA32-U2/P: Step Sequencer
         - **Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
