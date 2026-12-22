@@ -1,6 +1,6 @@
-# Digital Synth PRA32-U2 v3.29.0
+# Digital Synth PRA32-U2 v3.29.1
 
-- 2026-12-13 ISGK Instruments
+- 2026-12-22 ISGK Instruments
 - <https://github.com/risgk/digital-synth-pra32-u2>
 - [日本語版 README (抄訳)](./README.ja.md)
 
@@ -187,9 +187,10 @@ graph LR
 - "Panel & Step Sequencer" for PRA32-U2/P (see [Panel Channel](./README-PRA32-U2-P.md#panel-channel))
 - The controls look the same in every Web browser and OS (as in Chrome); on a touch screen, the thumbs of the sliders are larger, and the buttons taller
 - Software Keyboard
-    - Below the parameters, it stays at the bottom of the window while they scroll above it, so that they can be changed while playing; it can be hidden (Panic stays shown; hiding turns Hold off)
+    - Below the parameters, it stays at the bottom of the window while they scroll above it, so that they can be changed while playing; it can be hidden (its bar stays: the octave buttons, Velocity, Hold, and Panic; hiding keeps Hold)
     - While Hold is on, the keys released keep their notes on (pressing a key held again, turning Hold off, or Panic, turns them off)
-    - The PC keyboard can also be played while it is shown (A - K for C - C, W - U for the black keys, and Z / X for the octave);
+    - The PC keyboard can also be played, while it is hidden too (A - K for C - C, W - U for the black keys, and Z / X for the octave;
+      "PC Keys" shows the note of A, e.g. "A = C4");
       some PC keyboards cannot take many keys at the same time (e.g. a chord of 4 notes)
     - The velocities of Note On and Note Off can be entered (1-127, 64 and 64 by default)
     - Pitch Bend (springs back to the center), Modulation Wheel, Breath Controller, Expression, Sustain Pedal, Portamento Switch,
@@ -315,11 +316,11 @@ graph LR
 
 ![CC0](http://i.creativecommons.org/p/zero/1.0/88x31.png)
 
-**Digital Synth PRA32-U2 v3.29.0 by ISGK Instruments (Ryo Ishigaki)**
+**Digital Synth PRA32-U2 v3.29.1 by ISGK Instruments (Ryo Ishigaki)**
 
 To the extent possible under law, ISGK Instruments (Ryo Ishigaki)
 has waived all copyright and related or neighboring rights
-to Digital Synth PRA32-U2 v3.29.0.
+to Digital Synth PRA32-U2 v3.29.1.
 
 You should have received a copy of the CC0 legalcode along with this
 work.  If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.

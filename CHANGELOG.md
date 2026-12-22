@@ -1,5 +1,16 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.29.1 (2026-12-22):
+    - PRA32-U2 Editor: Software Keyboard
+        - The PC keyboard can be played while the Software Keyboard is hidden too, with "PC Keys" showing the note of A (e.g. "A = C4"),
+          which Z / X and the octave buttons shift
+        - Hiding the Software Keyboard keeps its bar (the octave buttons, Velocity, Hold, and Panic) and Hold (Hold turned off before)
+        - The PC keyboard from A = C-1 (C0 at the lowest before) to C9
+    - Fixes: PRA32-U2 Editor: The PC keyboard did not follow the octave buttons and Z / X at the ends of the Software Keyboard, where the
+      keys end before it scrolls (e.g. on a phone, an octave button did nothing at first at the top)
+    - Fixes: PRA32-U2 Editor: The line between two white keys of the Software Keyboard showed as two thin lines on some displays
+      (e.g. at 125% and 175% of the display scale of Windows)
+    - Tested with Arduino-Pico version 6.5.0
 - v3.29.0 (2026-12-13):
     - PRA32-U2/P: Step Sequencer
         - **Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
