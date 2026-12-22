@@ -10,7 +10,7 @@
       keys end before it scrolls (e.g. on a phone, an octave button did nothing at first at the top)
     - Fixes: PRA32-U2 Editor: The line between two white keys of the Software Keyboard showed as two thin lines on some displays
       (e.g. at 125% and 175% of the display scale of Windows)
-    - Tested with Arduino-Pico version 6.4.0
+    - Tested with Arduino-Pico version 6.5.0
 - v3.29.0 (2026-12-13):
     - PRA32-U2/P: Step Sequencer
         - **Seq Prm Mode [Vel|-|-|Prb|-|Gat] added** (Page B-8, CC #63 of the Panel Channel): what Seq Velo/Prm 0-7 (Seq Velo 0-7 before) are
