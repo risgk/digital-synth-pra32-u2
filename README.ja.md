@@ -219,3 +219,5 @@
 ## ライセンス
 
 - CC0 1.0 です。正式な文面は英語版の [License](./README.md#license) を参照してください
+- ビルド済みのファイル (UF2 ファイル、PRA32-U2 Web、PRA32-U2 Native) には、それぞれのライセンスの他のソフトウェアが含まれています。
+  英語版の [Software in the Prebuilt Files](./README.md#software-in-the-prebuilt-files) を参照してください
