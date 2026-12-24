@@ -1,5 +1,7 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.29.2 (2026-??-??):
+    - Tested with Arduino-Pico version 6.5.0
 - v3.29.1 (2026-12-22):
     - PRA32-U2 Editor: Software Keyboard
         - The PC keyboard can be played while the Software Keyboard is hidden too, with "PC Keys" showing the note of A (e.g. "A = C4"),
