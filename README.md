@@ -326,6 +326,21 @@ You should have received a copy of the CC0 legalcode along with this
 work.  If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
 
+### Software in the Prebuilt Files
+
+The prebuilt files contain the following software under their own licenses:
+
+- The UF2 files (the licenses are in the "bin/licenses" folder)
+    - [Arduino-Pico](https://github.com/earlephilhower/arduino-pico) (with ArduinoCore-API): LGPL 2.1
+    - [Raspberry Pi Pico SDK](https://github.com/raspberrypi/pico-sdk): BSD 3-Clause
+    - [TinyUSB](https://github.com/hathach/tinyusb) and [Adafruit TinyUSB Library for Arduino](https://github.com/adafruit/Adafruit_TinyUSB_Arduino): MIT
+    - [Arduino MIDI Library](https://github.com/FortySevenEffects/arduino_midi_library): MIT
+    - [newlib](https://sourceware.org/newlib/): BSD and others
+    - They can be built again with other versions of these, from the source files in this repository (see [Modification Guide](./docs/modification-guide.md))
+- PRA32-U2 Web ("pra32-u2-web-synth.js"): see [PRA32-U2 Web](./PRA32-U2-Web/README.md#license)
+- PRA32-U2 Native: see [PRA32-U2 Native](./PRA32-U2-Native/README.md#license)
+
+
 ### For Your Information
 
 If PRA32-U2 is to be embedded in instruments or others, it would be nice

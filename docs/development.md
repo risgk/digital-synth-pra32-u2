@@ -159,7 +159,8 @@ Basically, a release goes as follows:
    `APP_NAME_VERSION` in "pra32-u2-editor.html"; `_version` in the 3 program JSON files (the 2 files in "presets" and "demo/pra32-u2-m-demo-ode-to-joy.json"); the headings of README.md and README.ja.md,
    and the dates under them ("YYYY-MM-DD ISGK Instruments"); the License of README.md; the Info page in README-PRA32-U2-P.md;
    and the Version and the Date of "docs/midi-implementation-chart.md", all of them at every release
-   (the other documents have no version or date)
+   (the other documents have no version or date);
+   if Arduino-Pico, the Arduino MIDI Library, or Emscripten was updated, also check the licenses in "bin/licenses" and "PRA32-U2-Web/licenses"
 4. Estimate the load with `sh load-estimate/pra32-u2-load-estimate.sh` (it takes the version from "Digital-Synth-PRA32-U2.ino"),
    and replace the tables in [PRA32-U2 Load Estimate](../load-estimate/README.md) with those printed;
    if the sound of the Osc, the Filter, or the Distortion FX changed, also measure the aliasing with `sh aliasing-measurement/pra32-u2-aliasing-measurement.sh`

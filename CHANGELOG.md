@@ -1,6 +1,9 @@
 ## Digital Synth PRA32-U2 Changelog
 
 - v3.29.2 (2026-??-??):
+    - The licenses of the other software in the prebuilt files
+        - The UF2 files: "bin/licenses" (Arduino-Pico, Raspberry Pi Pico SDK, TinyUSB, etc.)
+        - PRA32-U2 Web: at the beginning of "pra32-u2-web-synth.js" (Emscripten, musl, and LLVM)
     - Tested with Arduino-Pico version 6.5.0
 - v3.29.1 (2026-12-22):
     - PRA32-U2 Editor: Software Keyboard
