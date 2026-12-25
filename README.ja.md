@@ -1,6 +1,6 @@
-# Digital Synth PRA32-U2 v3.29.1
+# Digital Synth PRA32-U2 v3.29.2
 
-- 2026-12-22 ISGK Instruments
+- 2026-12-25 ISGK Instruments
 - <https://github.com/risgk/digital-synth-pra32-u2>
 - [English README](./README.md) の抄訳です (英語版が正です)。詳しい仕様は英語版を参照してください
     - 英語のドキュメントは、必要に応じて Web ブラウザーなどの自動翻訳を使ってお読みください
@@ -219,3 +219,5 @@
 ## ライセンス
 
 - CC0 1.0 です。正式な文面は英語版の [License](./README.md#license) を参照してください
+- ビルド済みのファイル (UF2 ファイル、PRA32-U2 Web、PRA32-U2 Native) には、それぞれのライセンスの他のソフトウェアが含まれています。
+  英語版の [Software in the Prebuilt Files](./README.md#software-in-the-prebuilt-files) を参照してください

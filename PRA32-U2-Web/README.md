@@ -96,6 +96,7 @@ node pra32-u2-web-test.js
     - "pra32-u2-web-synth-processor.js": the AudioWorkletProcessor (runs the WebAssembly)
     - "pra32-u2-web-synth-main.js": the main thread part (the virtual MIDI output for PRA32-U2 Editor)
     - "pra32-u2-web-build.js": the build script
+    - "licenses": the licenses of the software in the WebAssembly binary, which the build script puts at the beginning of the output
     - "pra32-u2-web-test.js": the test of the built file with Node.js (plays the Factory Presets
       at 48 kHz, 44.1 kHz, and 96 kHz, and checks that they are silent after the note off; and PRA32-U2/M/P Web by the channels,
       its Step Sequencer by the Panel Channel, and a flood of Program Changes: no stuck notes, and the last program set)
@@ -104,3 +105,5 @@ node pra32-u2-web-test.js
 ## License
 
 - [CC0 1.0](../LICENSE) (the same as PRA32-U2; JUCE is not used)
+- "../pra32-u2-web-synth.js" contains parts of the C and C++ libraries of Emscripten, under their own licenses:
+  Emscripten, musl, and LLVM (libc++ and libc++abi). They are in the "licenses" folder, and at the beginning of the file

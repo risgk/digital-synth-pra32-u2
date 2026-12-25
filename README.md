@@ -1,6 +1,6 @@
-# Digital Synth PRA32-U2 v3.29.1
+# Digital Synth PRA32-U2 v3.29.2
 
-- 2026-12-22 ISGK Instruments
+- 2026-12-25 ISGK Instruments
 - <https://github.com/risgk/digital-synth-pra32-u2>
 - [日本語版 README (抄訳)](./README.ja.md)
 
@@ -316,14 +316,29 @@ graph LR
 
 ![CC0](http://i.creativecommons.org/p/zero/1.0/88x31.png)
 
-**Digital Synth PRA32-U2 v3.29.1 by ISGK Instruments (Ryo Ishigaki)**
+**Digital Synth PRA32-U2 v3.29.2 by ISGK Instruments (Ryo Ishigaki)**
 
 To the extent possible under law, ISGK Instruments (Ryo Ishigaki)
 has waived all copyright and related or neighboring rights
-to Digital Synth PRA32-U2 v3.29.1.
+to Digital Synth PRA32-U2 v3.29.2.
 
 You should have received a copy of the CC0 legalcode along with this
 work.  If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
+
+
+### Software in the Prebuilt Files
+
+The prebuilt files contain the following software under their own licenses:
+
+- The UF2 files (the licenses are in the "bin/licenses" folder)
+    - [Arduino-Pico](https://github.com/earlephilhower/arduino-pico) (with ArduinoCore-API): LGPL 2.1
+    - [Raspberry Pi Pico SDK](https://github.com/raspberrypi/pico-sdk): BSD 3-Clause
+    - [TinyUSB](https://github.com/hathach/tinyusb) and [Adafruit TinyUSB Library for Arduino](https://github.com/adafruit/Adafruit_TinyUSB_Arduino): MIT
+    - [Arduino MIDI Library](https://github.com/FortySevenEffects/arduino_midi_library): MIT
+    - [newlib](https://sourceware.org/newlib/): BSD and others
+    - They can be built again with other versions of these, from the source files in this repository (see [Modification Guide](./docs/modification-guide.md))
+- PRA32-U2 Web ("pra32-u2-web-synth.js"): see [PRA32-U2 Web](./PRA32-U2-Web/README.md#license)
+- PRA32-U2 Native: see [PRA32-U2 Native](./PRA32-U2-Native/README.md#license)
 
 
 ### For Your Information
