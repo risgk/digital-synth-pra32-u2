@@ -6,7 +6,7 @@
         - I2S: BCLK has a small jitter (up to 6.7 ns, in the same pattern each sample), and LRCLK none as before
     - PWM Audio: The PWM carrier is 240 kHz (192 kHz before), as 5 PWM periods a sample (4 before)
         - The samples are written a buffer at a time, for about 2% less of the load
-        - **Not compatible**: `write24()` of "pra32-u2-pwm-audio.h" takes the buffers and the number of frames, for the sketches modified from the earlier versions
+        - For the sketches modified from the earlier versions: `write24()` of "pra32-u2-pwm-audio.h" takes the buffers and the number of frames
         - Not recommended with the Lite of the Customization Examples, whose load is near the limit
     - PRA32-U2 Load Estimate: The Lite is estimated with #30 PWM Lead, the heaviest there
     - Tested with Arduino-Pico version 6.5.0
