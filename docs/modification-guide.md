@@ -155,6 +155,7 @@
         - They also reduce the radio noise (EMI) radiated from the cables carrying the square waves: put them close to the pins
     - Without the RC filters, the PWM ripples (3.3 V square waves) reach the connected device along with the audio,
       and may saturate its input (e.g. of an audio interface) and cause beeps or noises, even when its level meter looks fine
+        - A device with a 44.1 kHz ADC may add a whine (around 10 kHz) even in silence: the RC filters prevent it (as calculated)
         - Reduce the level with a volume control (e.g. a cable with an inline stereo volume control), resistors, or the input gain (volume) of the connected device
         - Start with the volume turned down: at the top, the full 3.3 V square waves reach the device
     - See "PWM audio" in [Hardware design with RP2040](https://datasheets.raspberrypi.com/rp2040/hardware-design-with-rp2040.pdf)
