@@ -46,7 +46,7 @@
       (see [Development](../docs/development.md)) when it matters
 - The cases (MIDI Channel 1 is the Basic Channel)
     - The notes are 60, 64, 67, and 71 (velocity 100), held; the loops are measured after 8 of warm-up
-    - Osc 1 Wave Sqr and Delay Mode Rev are the heaviest of the waves and the Delay Modes, as in #5 Sync Lead (Osc 1 Wave Sqr) with Delay Mode Rev (CC #35 = 127)
+    - Osc 1 Wave Sqr (but Pls on the Lite) and Delay Mode Rev are the heaviest of the waves and the Delay Modes, as in #5 Sync Lead (Osc 1 Wave Sqr) with Delay Mode Rev (CC #35 = 127)
     - "Poly": #5 Sync Lead in Poly (Voice Mode, CC #46 = 0), the heaviest for PRA32-U2
     - "4 Synths" (PRA32-U2/M/P only): the Main Synth and the 3 Sub Synths (Channels 1-4) with #5 Sync Lead in Mono, played together by MIDI Channel 16 (Layering, with Voice Group Mode Ly2, CC #80 = 26),
       the heaviest for PRA32-U2/M/P
@@ -68,7 +68,7 @@
 
 The maximum of core 0 / core 1, of 1333 us. A maximum over 100% is marked with "⚠", and one over 95% with "△"
 (and shown as a warning in the workflow): check such a case on the device with Debug Print.
-On the device, it is measured basically in "4 Synths" (#5 Sync Lead with Delay Mode Rev) on PRA32-U2/M/P, and in the others (e.g. the Lite) as needed,
+On the device, it is measured basically in "4 Synths" on PRA32-U2/M/P (#5 Sync Lead, or #21, the same and never overwritten, on each of MIDI Channels 1-4, and then Delay Mode Rev), and in the others (e.g. the Lite, with #30 PWM Lead) as needed,
 without notes since v3.28.0: all the voices are processed whether they sound or not, so the load is the same (as estimated: 4 notes, 1 note, or none),
 and `max(loop)` is read at its second report after the last message (the first can have the processing of the messages).
 The load of each module is the average of core 0 / core 1 (`--modules`), in "Poly" for PRA32-U2 and in "4 Synths" for PRA32-U2/M/P:
@@ -118,7 +118,7 @@ On the device on the way to v3.30.0 (at 150 MHz, with Arduino-Pico 6.5.0, Debug 
 PRA32-U2/M/P Headless, 4 Synths: #21 Sync Lead (Mono, and Delay Mode Rev), I2S: `max(loop)` 1122 us (84%; `min(loop)` 1096 us; `max(audio)` 1112 us), and
 PWM Audio (GP20 and GP21): 1121 us (84%; `min(loop)` 1097 us; `max(audio)` 1113 us), and by the default pins (GP28 and GP27): 1160 us (87%; `min(loop)` 1097 us; `max(audio)` 1109 us);
 PRA32-U2/M (Lite), I2S, 4 Synths: #30 PWM Lead (Legato, and Delay Mode Rev), with chords played fast by MIDI Channel 16: 1303 us (98%; `min(loop)` 1271 us; `max(audio)` 1280 us), against the estimate (91%).
-`max(loop)` leaves out the writing of the output, which is more with PWM Audio (about 4% of a loop, as estimated), so see `underruns` too
+`max(loop)` leaves out the writing of the output, which is more with PWM Audio (about 4% of a loop, as estimated), so see `underruns` too.
 
 On the device on the way to v3.29.1 (3443a65, with Arduino-Pico 6.5.0, the synth the same as at v3.29.0, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev), 1139 us (85%; `min(loop)` 1086 us; `max(audio)` 1099 us; `underruns` 0), `min(loop)` and `max(audio)` about the same as with Arduino-Pico 6.4.0 (below).
 

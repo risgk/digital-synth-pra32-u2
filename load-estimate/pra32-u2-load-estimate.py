@@ -189,7 +189,7 @@ def ret(uc, value=None):
         uc.reg_write(UC_ARM_REG_R0, value & 0xffffffff)
     uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR) | 1)
 
-# The hardware is stood in for by functions that return 0 at once (but the system clock, and the frames writable): the clocks, the I2S/PWM output,
+# The hardware is stood in for by functions that return at once, 0 but for the system clock and the frames writable: the clocks, the I2S/PWM output,
 # USB and UART, the GPIOs, the ADCs, I2C, the timers, the locks, and the output's wait; never the
 # synth's own functions, the MIDI Library's (on top of the stand-ins for the MIDI input below), the
 # constructors, nor the static initializers.

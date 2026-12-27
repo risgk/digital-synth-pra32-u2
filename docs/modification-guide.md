@@ -72,7 +72,8 @@
 - NOTE: The RP2350 system clock (sysclk) is the standard 150 MHz (not overclocked), regardless of CPU Speed in the Arduino IDE "Tools" menu, and the sampling rate is exactly 48 kHz
 - PRA32-U2's own PIO I2S Output ("pra32-u2-i2s.h") is used (Arduino-Pico I2S Library is not used)
     - The slot width is 32 bits (BCLK = 64 fs), and the 24-bit samples are sent left-justified
-    - BCLK and LRCLK are generated without jitter (the PIO clock divider is an integer)
+    - LRCLK is generated without jitter (a sample is exactly 3125 cycles)
+    - BCLK is of 48 or 49 cycles (the PIO clock divider is fractional), in the same pattern each sample, so its jitter (up to 6.7 ns) is only at multiples of 48 kHz, out of the audible range
     - The output buffer is read by DMA without interrupts (lower CPU usage)
 - Modify `PRA32_U2_I2S_DAC_MUTE_OFF_PIN`, `PRA32_U2_I2S_DATA_PIN`, `PRA32_U2_I2S_BCLK_PIN`,
   `PRA32_U2_I2S_SWAP_BCLK_AND_LRCLK_PINS`, and `PRA32_U2_I2S_SWAP_LEFT_AND_RIGHT`
