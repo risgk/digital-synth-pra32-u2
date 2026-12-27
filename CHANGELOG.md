@@ -1,5 +1,13 @@
 ## Digital Synth PRA32-U2 Changelog
 
+- v3.30.0 (2026-??-??):
+    - **The RP2350 is not overclocked any more**: 150 MHz (153.6 MHz before), with I2S and PWM Audio, the sampling rate exactly 48 kHz as before
+        - About 2% more of the load, in the time that a loop lasts
+        - PWM Audio: 5 PWM periods a sample, a carrier of 240 kHz (4 and 192 kHz before)
+    - PWM Audio: Written a buffer at a time, about 2% less of the load, with the output the same
+        - For a modified sketch: `write24()` of PWM Audio takes the left and the right buffer, and the number of frames
+    - PRA32-U2 Load Estimate: The heaviest sound for the Lite, #30 PWM Lead
+    - PWM Audio is not recommended with the Lite of the Customization Examples, whose load is near the limit
 - v3.29.2 (2026-12-25):
     - The licenses of the other software in the prebuilt files
         - The UF2 files: "bin/licenses" (Arduino-Pico, Raspberry Pi Pico SDK, TinyUSB, etc.)

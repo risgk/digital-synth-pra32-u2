@@ -283,8 +283,9 @@ graph LR
       with MIDI (USB MIDI and UART MIDI), the panel, and Debug Print, as the sketch; core 1 only updates the panel and prints the debug print
     - "Digital-Synth-PRA32-U2.ino.Lite-Core-1-Only.txt" and "Digital-Synth-PRA32-U2-M.ino.Lite-Core-1-Only.txt":
       only the synth and the audio output, without MIDI, the panel, and Debug Print (no sound as it is): a base to play the synth from code of your own, at `// TODO` in `loop()`
-    - PRA32-U2/M (Lite): with the 4 synths of heavy sounds (e.g. #18 FM Piano), the load is near the limit
-      (about 92% on the device, with no notes; up to 92% estimated, with Program Changes back to back)
+    - PRA32-U2/M (Lite): with the 4 synths of heavy sounds, the load is near the limit
+      (e.g. #30 PWM Lead: up to 98% on the device, with chords played fast; up to 95% estimated, with MIDI messages back to back)
+    - PWM Audio is not recommended with these, as it takes more of the load than I2S
 
 
 ## Troubleshooting

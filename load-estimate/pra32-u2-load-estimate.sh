@@ -72,8 +72,8 @@ row() {  # case, variants, options
       *" $v "*)
         n=$((n + 1))
         opts="--brief $*"
-        case $v in u2l|ml)  # The Lite: Osc 1 Wave Sin in #5 Sync Lead, the heaviest there (Sqr is lighter without its Shape and Morph)
-          opts=$(printf '%s' "$opts" | sed -e 's/--cc 46=0,35=127/&,102=77/' -e 's/--cc 1:35=127/&,1:102=77/') ;;
+        case $v in u2l|ml)  # The Lite: #30 PWM Lead (Osc 1 Wave Pls) in place of #5 Sync Lead, the heaviest there (Sqr is lighter without its Shape and Morph)
+          opts=$(printf '%s' "$opts" | sed -e 's/--program 5 /--program 30 /' -e 's/--program 1:5,2:5,3:5,4:5 /--program 1:30,2:30,3:30,4:30 /') ;;
         esac
         if [ "$v" = "$MODULES_OF" ]; then
           opts="$opts --modules"

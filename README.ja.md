@@ -187,7 +187,8 @@
 - **Digital Synth PRA32-U2 (Lite)** と **Digital Synth PRA32-U2/M (Lite)**: Saw、Sqr、Tri、WT で Osc 1 Shape と Morph が効かず、Distortion FX は入力をそのまま通し (Dst は Cho と同じ)、Delay Mode の Rev は Stereo Delay (Ste) になり、Filter Drive は常に 0 (x 1.0) でフィルター出力はハードクリップになる (M Saw Pad のように倍音の多い大きな和音は、Resonance 80 くらいから割れることがあります) 代わりに、シンセを 1 つのコア (コア 0) で処理します
     - "...Lite-Core-0-Only.txt": 通常のスケッチと同じく、MIDI (USB MIDI と UART MIDI)、パネル、デバッグプリントがあります。コア 1 はパネルの更新とデバッグプリントだけを行います
     - "...Lite-Core-1-Only.txt": シンセと音声出力だけで、MIDI、パネル、デバッグプリントはありません (このままでは音が出ません)。`loop()` の `// TODO` に自分のコードを書いて、シンセを鳴らすための雛形です
-    - PRA32-U2/M (Lite): 4 つのシンセとも重い音色 (#18 FM Piano など) だと、負荷が限界に近くなります (実機でノートなし約 92%、Program Change の連打で推定最大 92%)
+    - PRA32-U2/M (Lite): 4 つのシンセとも重い音色だと、負荷が限界に近くなります (#30 PWM Lead で、実機で和音を速く弾いて最大 98%、MIDI メッセージの連打で推定最大 95%)
+    - PWM Audio は I2S より負荷が大きいので、これらでの使用はおすすめしません
 - 詳しくは英語版の [Customization Examples](./README.md#customization-examples) を参照してください
 
 

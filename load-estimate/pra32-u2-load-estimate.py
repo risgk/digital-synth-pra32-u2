@@ -45,7 +45,7 @@ ap.add_argument('--keys', default='', help='pins of the keys of the panel (PRA32
 ap.add_argument('--keys-held', default='', help='pins of the keys of the panel held all the time, e.g. 21 (SW5: Shift)')
 ap.add_argument('--loops', type=int, default=24, help='loops to run in all')
 ap.add_argument('--skip', type=int, default=8, help='loops left out of the statistics (warm-up)')
-ap.add_argument('--mhz', type=float, default=153.6, help='system clock, the sketch\'s 153.6 MHz by default')
+ap.add_argument('--mhz', type=float, default=150, help='system clock, the sketch\'s 150 MHz by default')
 ap.add_argument('--slice', type=int, default=200, help='cycles a core runs at a time')
 ap.add_argument('--profile', action='store_true', help='print the functions that take the most cycles')
 ap.add_argument('--modules', action='store_true', help='print the load of each module (class) of the synth on each core, from the debug info')
@@ -189,7 +189,7 @@ def ret(uc, value=None):
         uc.reg_write(UC_ARM_REG_R0, value & 0xffffffff)
     uc.reg_write(UC_ARM_REG_PC, uc.reg_read(UC_ARM_REG_LR) | 1)
 
-# The hardware is stood in for by functions that return 0 at once: the clocks, the I2S/PWM output,
+# The hardware is stood in for by functions that return 0 at once (but the system clock, and the frames writable): the clocks, the I2S/PWM output,
 # USB and UART, the GPIOs, the ADCs, I2C, the timers, the locks, and the output's wait; never the
 # synth's own functions, the MIDI Library's (on top of the stand-ins for the MIDI input below), the
 # constructors, nor the static initializers.
@@ -204,6 +204,10 @@ for a, size, n in funcs:
         continue
     if (any(p in n for p in STUBBED) and 'PRA32_U2' not in n) or 'wait_for_writable' in n:
         stubs[a] = lambda uc: ret(uc, 0)
+    if 'wait_for_writable' in n:  # A buffer is always writable
+        stubs[a] = lambda uc: ret(uc, 64)
+    if 'clock_get_hz' in n:  # Of which the levels of PWM Audio are made
+        stubs[a] = lambda uc: ret(uc, round(args.mhz * 1e6))
 # The keys of the panel (PRA32-U2/P) are released (high, with the pull-ups), but those of --keys
 # while they are pressed (low): for 16 loops of each 48, as the panel takes a key pressed for 15 loops
 # and released for 30; and those of --keys-held all the time

@@ -710,9 +710,7 @@ void __not_in_flash_func(loop)() {
 #endif  // defined(PRA32_U2_USE_DEBUG_PRINT)
 
 #if defined(PRA32_U2_USE_PWM_AUDIO_INSTEAD_OF_I2S)
-  for (uint32_t i = 0; i < PRA32_U2_I2S_BUFFER_WORDS; i++) {
-    g_pwm_output.write24(left_buffer[i], right_buffer[i]);
-  }
+  g_pwm_output.write24(left_buffer, right_buffer, PRA32_U2_I2S_BUFFER_WORDS);
 #else  // defined(PRA32_U2_USE_PWM_AUDIO_INSTEAD_OF_I2S)
   for (uint32_t i = 0; i < PRA32_U2_I2S_BUFFER_WORDS; i++) {
     if (PRA32_U2_I2S_SWAP_LEFT_AND_RIGHT) {

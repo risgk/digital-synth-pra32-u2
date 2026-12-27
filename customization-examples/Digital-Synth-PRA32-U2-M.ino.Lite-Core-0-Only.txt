@@ -41,7 +41,7 @@
 #define PRA32_U2_I2S_BUFFERS                   (2)   // Output buffer (maximum latency): 2 * 64 = 128 frames (2.7 ms)
 #define PRA32_U2_I2S_BUFFER_WORDS              (64)  // Frames per buffer (= frames processed in each loop)
 
-//#define PRA32_U2_USE_PWM_AUDIO_INSTEAD_OF_I2S
+//#define PRA32_U2_USE_PWM_AUDIO_INSTEAD_OF_I2S  // Not recommended with the Lite (the load)
 
 // for Pimoroni Pico VGA Demo Base (PIM553)
 #define PRA32_U2_PWM_AUDIO_L_PIN               (28)
@@ -477,9 +477,7 @@ void __not_in_flash_func(loop)() {
 #endif  // defined(PRA32_U2_USE_DEBUG_PRINT)
 
 #if defined(PRA32_U2_USE_PWM_AUDIO_INSTEAD_OF_I2S)
-  for (uint32_t i = 0; i < PRA32_U2_I2S_BUFFER_WORDS; i++) {
-    g_pwm_output.write24(left_buffer[i], right_buffer[i]);
-  }
+  g_pwm_output.write24(left_buffer, right_buffer, PRA32_U2_I2S_BUFFER_WORDS);
 #else  // defined(PRA32_U2_USE_PWM_AUDIO_INSTEAD_OF_I2S)
   for (uint32_t i = 0; i < PRA32_U2_I2S_BUFFER_WORDS; i++) {
     if (PRA32_U2_I2S_SWAP_LEFT_AND_RIGHT) {

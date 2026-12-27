@@ -8,7 +8,8 @@
   PRA32-U2/M and PRA32-U2/P differ from these little (as estimated at v3.17.1)
     - And the Lite of the Customization Examples, PRA32-U2 (Lite) and PRA32-U2/M (Lite), Core 0 Only, which process the synth on one core;
       the Core 1 Only ones, without MIDI, cannot be played by the estimate, and process the synth the same.
-      In the cases of #5 Sync Lead, the Lite have Osc 1 Wave Sin instead of Sqr, the heaviest there (Sqr is lighter without its Shape and Morph)
+      In the cases of #5 Sync Lead, the Lite have #30 PWM Lead (Osc 1 Wave Pls) instead, the heaviest there (Sqr is lighter without its Shape and Morph;
+      Osc 1 Wave Sin in #5 before v3.30.0, about 3% lighter with the 4 Synths)
     - All of them are built with Debug Print (USB Serial), as measured on the device, so their RAM is a little more than that of the UF2 files (the buffer of Debug Print);
       PRA32-U2/P and PRA32-U2/M/P with all of the keys of the panel (SW0-5, with SW3-5 that the sketch leaves out by default), released
     - The paths of the files of the core in the asserts are built as "/rp2040/..." (`-ffile-prefix-map`), so that the estimate is the same wherever it is built
@@ -37,7 +38,7 @@
 - How it works
     - The sketch runs on two instances of Unicorn (an instruction emulator: Cortex-M33, Thumb-2, and the FPU), as core 0 and core 1, which share the flash and the SRAM;
       the cores run by turns, a few hundred cycles at a time, so that one waits for the other as on the device
-    - The cycles are counted by a first-order cost model of Cortex-M33 (1 for most instructions, 2 for a load, 2 more after a taken branch, ...), at 153.6 MHz
+    - The cycles are counted by a first-order cost model of Cortex-M33 (1 for most instructions, 2 for a load, 2 more after a taken branch, ...), at 150 MHz (153.6 MHz before v3.30.0, as the sketch)
     - Core 0: the cycles of `loop()`, from its start to its return, against the 1333 us that a loop (64 frames at 48 kHz) lasts; the output never blocks
     - Core 1: the cycles it is busy, but while it waits for core 0
     - The estimate is for comparison: it leaves out the waits of the flash (XIP), the contention of the cores on the bus, the interrupts (e.g. USB),
@@ -74,44 +75,51 @@ The load of each module is the average of core 0 / core 1 (`--modules`), in "Pol
 "Synth" is the rest of the synth (the voices, the parameters, and the mixing), "Sketch" is `loop()` and `loop1()` (MIDI and the panel),
 and "Other" is the rest (e.g. Debug Print).
 
-#### v3.29.2
+#### v3.30.0 (in development)
 
 | Case (core 0 / core 1, max) | PRA32-U2 | PRA32-U2/M/P | PRA32-U2 (Lite) | PRA32-U2/M (Lite) |
 | :-- | --: | --: | --: | --: |
-| #0 Synth Pad, 4 notes | 68% / 65% | 74% / 69% | 72% / 1% | 88% / 1% |
-| Poly: #5 Sync Lead (Osc 1 Wave Sqr) in Poly with Delay Mode Rev, 4 notes | 80% / 75% | 83% / 78% | 74% / 1% | 88% / 1% |
-| Poly, with Note On and Off of another note by UART MIDI (Running Status) and USB MIDI | 81% / 75% | 84% / 78% | 75% / 1% | 90% / 1% |
-| Poly, with Program Change #0 (Poly itself) back to back by UART MIDI (Running Status) and USB MIDI | 84% / 75% | 86% / 78% | 78% / 1% | 91% / 1% |
-| Poly, with Program Change by CC #112 (#0) back to back by UART MIDI (Running Status) and USB MIDI | 84% / 75% | 86% / 78% | 78% / 1% | 91% / 1% |
-| Poly, with Program Change #0 and #16 by turns, each with Note On and Off right after it, by UART MIDI and USB MIDI | 87% / 75% | 86% / 78% | 81% / 1% | 90% / 1% |
-| 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes | - | 83% / 81% | - | 87% / 1% |
-| 4 Synths, with Note On and Off of another note by MIDI Channel 16 by UART MIDI (Running Status) and USB MIDI | - | 87% / 81% | - | 91% / 1% |
-| 4 Synths, with Program Change #0 (4 Synths itself) by MIDI Channel 16 back to back by UART MIDI (Running Status) and USB MIDI | - | 87% / 81% | - | 90% / 1% |
-| 4 Synths, with Program Change by CC #112 (#0) by MIDI Channel 16 back to back by UART MIDI (Running Status) and USB MIDI | - | 86% / 81% | - | 90% / 1% |
-| 4 Synths, with Program Change #0 and #16 by MIDI Channel 16 by turns, each with Note On and Off right after it, by UART MIDI and USB MIDI | - | 91% / 82% | - | 92% / 1% |
+| #0 Synth Pad, 4 notes | 70% / 66% | 75% / 71% | 74% / 1% | 90% / 1% |
+| Poly: #5 Sync Lead (Osc 1 Wave Sqr) in Poly with Delay Mode Rev, 4 notes | 82% / 77% | 85% / 80% | 77% / 1% | 90% / 1% |
+| Poly, with Note On and Off of another note by UART MIDI (Running Status) and USB MIDI | 83% / 77% | 86% / 80% | 78% / 1% | 92% / 1% |
+| Poly, with Program Change #0 (Poly itself) back to back by UART MIDI (Running Status) and USB MIDI | 86% / 77% | 88% / 80% | 81% / 1% | 93% / 1% |
+| Poly, with Program Change by CC #112 (#0) back to back by UART MIDI (Running Status) and USB MIDI | 86% / 77% | 88% / 80% | 81% / 1% | 93% / 1% |
+| Poly, with Program Change #0 and #16 by turns, each with Note On and Off right after it, by UART MIDI and USB MIDI | 89% / 77% | 88% / 80% | 84% / 1% | 93% / 1% |
+| 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev) by MIDI Channel 16 (Layering), 4 notes | - | 85% / 83% | - | 91% / 1% |
+| 4 Synths, with Note On and Off of another note by MIDI Channel 16 by UART MIDI (Running Status) and USB MIDI | - | 89% / 83% | - | 95% △ / 1% |
+| 4 Synths, with Program Change #0 (4 Synths itself) by MIDI Channel 16 back to back by UART MIDI (Running Status) and USB MIDI | - | 89% / 83% | - | 95% / 1% |
+| 4 Synths, with Program Change by CC #112 (#0) by MIDI Channel 16 back to back by UART MIDI (Running Status) and USB MIDI | - | 88% / 83% | - | 94% / 1% |
+| 4 Synths, with Program Change #0 and #16 by MIDI Channel 16 by turns, each with Note On and Off right after it, by UART MIDI and USB MIDI | - | 93% / 84% | - | 95% △ / 1% |
 
 ⚠: over 100% (1333 us), △: over 95%
 
 | Module (core 0 / core 1, avg) | PRA32-U2, Poly | PRA32-U2/M/P, 4 Synths |
 | :-- | --: | --: |
-| Osc | 39.6% / 23.0% | 32.4% / 32.3% |
-| Filter | 18.4% / 8.5% | 15.2% / 15.2% |
-| Synth | 8.9% / 17.6% | 5.4% / 13.7% |
-| Sketch | 3.8% / 5.7% | 9.8% / 6.9% |
-| DelayFx | 0.0% / 8.5% | 8.5% / 0.0% |
-| ChorusFx | 0.0% / 5.8% | 0.0% / 5.8% |
-| OutputCompressor | 0.0% / 4.2% | 4.2% / 0.0% |
-| Amp | 2.3% / 1.1% | 2.2% / 2.1% |
-| LFO | 3.3% / 0.0% | 2.1% / 1.8% |
-| EG | 1.6% / 0.0% | 0.8% / 0.7% |
+| Osc | 40.5% / 23.5% | 33.2% / 33.1% |
+| Filter | 18.8% / 8.7% | 15.6% / 15.6% |
+| Synth | 9.1% / 18.0% | 5.5% / 14.0% |
+| Sketch | 3.9% / 5.8% | 10.0% / 7.1% |
+| DelayFx | 0.0% / 8.7% | 8.7% / 0.0% |
+| ChorusFx | 0.0% / 5.9% | 0.0% / 5.9% |
+| OutputCompressor | 0.0% / 4.3% | 4.3% / 0.0% |
+| Amp | 2.3% / 1.2% | 2.2% / 2.2% |
+| LFO | 3.4% / 0.0% | 2.1% / 1.8% |
+| EG | 1.7% / 0.0% | 0.8% / 0.7% |
 | NoiseGen | 0.6% / 0.0% | 0.8% / 0.8% |
 | Panner | 0.6% / 0.0% | 1.2% / 1.1% |
-| OutputFader | 0.3% / 0.0% | 0.5% / 0.0% |
-| Other | 0.1% / 0.1% | 1.3% / 0.3% |
+| OutputFader | 0.3% / 0.0% | 0.6% / 0.0% |
+| Other | 0.1% / 0.1% | 1.4% / 0.3% |
 
 | RAM (global variables) | PRA32-U2 | PRA32-U2/M | PRA32-U2/P | PRA32-U2/M/P | PRA32-U2 (Lite) | PRA32-U2/M (Lite) |
 | :-- | --: | --: | --: | --: | --: | --: |
-| | 395576 (75%) | 445040 (84%) | 417332 (79%) | 467576 (89%) | 347732 (66%) | 381608 (72%) |
+| | 395584 (75%) | 445056 (84%) | 417332 (79%) | 467592 (89%) | 347740 (66%) | 381616 (72%) |
+
+On the device on the way to v3.30.0 (at 150 MHz, with Arduino-Pico 6.5.0, Debug Print; `underruns` 0 in all):
+PRA32-U2/M/P Headless, 4 Synths: #21 Sync Lead (Mono, and Delay Mode Rev), I2S: `max(loop)` 1122 us (84%; `min(loop)` 1096 us; `max(audio)` 1112 us), and
+PWM Audio (GP20 and GP21): 1121 us (84%; `min(loop)` 1097 us; `max(audio)` 1113 us);
+PRA32-U2/M (Lite), I2S, 4 Synths: #30 PWM Lead (Legato, and Delay Mode Rev), with chords played fast by MIDI Channel 16: 1303 us (98%; `min(loop)` 1271 us; `max(audio)` 1280 us), against the estimate (91%).
+`max(loop)` leaves out the writing of the output, which is more with PWM Audio (about 4% of a loop, as estimated), so see `underruns` too.
+PWM Audio by the default pins (GP28 and GP27) is not checked on the device
 
 On the device on the way to v3.29.1 (3443a65, with Arduino-Pico 6.5.0, the synth the same as at v3.29.0, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev), 1139 us (85%; `min(loop)` 1086 us; `max(audio)` 1099 us; `underruns` 0), `min(loop)` and `max(audio)` about the same as with Arduino-Pico 6.4.0 (below).
 
