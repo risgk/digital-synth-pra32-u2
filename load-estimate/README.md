@@ -116,10 +116,9 @@ and "Other" is the rest (e.g. Debug Print).
 
 On the device on the way to v3.30.0 (at 150 MHz, with Arduino-Pico 6.5.0, Debug Print; `underruns` 0 in all):
 PRA32-U2/M/P Headless, 4 Synths: #21 Sync Lead (Mono, and Delay Mode Rev), I2S: `max(loop)` 1122 us (84%; `min(loop)` 1096 us; `max(audio)` 1112 us), and
-PWM Audio (GP20 and GP21): 1121 us (84%; `min(loop)` 1097 us; `max(audio)` 1113 us);
+PWM Audio (GP20 and GP21): 1121 us (84%; `min(loop)` 1097 us; `max(audio)` 1113 us), and by the default pins (GP28 and GP27): 1160 us (87%; `min(loop)` 1097 us; `max(audio)` 1109 us);
 PRA32-U2/M (Lite), I2S, 4 Synths: #30 PWM Lead (Legato, and Delay Mode Rev), with chords played fast by MIDI Channel 16: 1303 us (98%; `min(loop)` 1271 us; `max(audio)` 1280 us), against the estimate (91%).
-`max(loop)` leaves out the writing of the output, which is more with PWM Audio (about 4% of a loop, as estimated), so see `underruns` too.
-PWM Audio by the default pins (GP28 and GP27) is not checked on the device
+`max(loop)` leaves out the writing of the output, which is more with PWM Audio (about 4% of a loop, as estimated), so see `underruns` too
 
 On the device on the way to v3.29.1 (3443a65, with Arduino-Pico 6.5.0, the synth the same as at v3.29.0, PRA32-U2/M/P, Debug Print `max(loop)`): 4 Synths: #5 Sync Lead (Mono, and Delay Mode Rev), 1139 us (85%; `min(loop)` 1086 us; `max(audio)` 1099 us; `underruns` 0), `min(loop)` and `max(audio)` about the same as with Arduino-Pico 6.4.0 (below).
 
